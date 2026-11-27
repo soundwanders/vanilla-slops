@@ -156,7 +156,7 @@ describe('security headers come from exactly one place', () => {
   const headerBlock = new RegExp(`^${vercel.headers.find((h) => h.source.includes('(?!')).source}$`);
 
   it.each([
-    '/', '/nope', '/favicon.ico', '/catalog-grain.js', '/assets/index-abc.js', '/fonts/a.woff2',
+    '/', '/nope', '/favicon.ico', '/catalog-grain.js', '/assets/index-abc.js', '/fonts/a.woff2', '/alley/v1/base.png',
     '/api', '/api/games', '/api/games/440/launch-options', '/apiary', '/api-docs', '/api.txt', '/apix/y',
     '/game', '/game/440', '/game/440/team-fortress-2/extra', '/gameplay',
     '/engine', '/engine/source-engine', '/enginex',
@@ -167,5 +167,20 @@ describe('security headers come from exactly one place', () => {
     const toFunction = rewrites.some((re) => re.test(p));
     const edgeHeaders = headerBlock.test(p);
     expect({ toFunction, edgeHeaders }).toEqual({ toFunction, edgeHeaders: !toFunction });
+  });
+});
+
+/**
+ * The alley scene's layers are cached for a year as immutable, like /fonts/ and
+ * /assets/. That is safe only because a changed scene ships in a new version
+ * folder (/alley/v2/), never over the old files. The rule carries nothing but
+ * Cache-Control: a CSP here would be a second one on top of the static block's.
+ */
+describe('the alley scene\'s images', () => {
+  it('are cached for a year, and get no headers but that', () => {
+    const vercel = JSON.parse(read('vercel.json'));
+    const rule = vercel.headers.find((h) => h.source === '/alley/(.*)');
+    expect(rule).toBeTruthy();
+    expect(rule.headers).toEqual([{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]);
   });
 });
