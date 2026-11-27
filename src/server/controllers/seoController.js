@@ -18,6 +18,7 @@ import { jsonLdScript } from '../utils/jsonLdScript.js';
 import { safeHttpUrl } from '../../shared/safeUrl.js';
 import { descriptionPointerHTML } from '../../shared/descriptionPointer.js';
 import { reportError } from '../instrument.js';
+import { DEAD_ENDS, deadEndBodyHTML } from '../utils/deadEnds.js';
 
 // Edge-cached for a day, then served stale for up to a week while one request
 // refreshes it: the content moves only when the scraper runs. It was six hours
@@ -586,7 +587,7 @@ function renderOption(opt) {
 }
 
 function render404() {
-  return renderNotice('Game not found', 'We couldn\'t find that game.');
+  return renderNotice('game');
 }
 
 /**
@@ -602,7 +603,7 @@ export function pageNotFoundController(req, res) {
   // one is a function invocation. Unlike a missing game, which can appear after
   // a scrape and so is never cached.
   res.set('Cache-Control', process.env.NODE_ENV === 'production' ? LONG_CACHE : 'no-store');
-  res.status(404).type('html').send(renderNotice('Page not found', 'There\'s no page at this address.'));
+  res.status(404).type('html').send(renderNotice('page'));
 }
 
 /**
@@ -612,29 +613,29 @@ export function pageNotFoundController(req, res) {
  */
 function sendUnavailable(res) {
   return res.status(503).set('Retry-After', '300').type('html')
-    .send(renderNotice('Briefly unavailable', 'This page could not be loaded just now.'));
+    .send(renderNotice('unavailable'));
 }
 
 /**
- * A bare, noindexed page for a request with nothing to show: a 404, or a 503
- * while the database is unreachable.
+ * A noindexed dead end for a request with nothing to show: a 404, or a 503
+ * while the database is unreachable. Each opens onto the ramen alley with its
+ * own line and a way back in (utils/deadEnds.js).
+ *
+ * @param {'page'|'game'|'engine'|'unavailable'} kind
  */
-function renderNotice(heading, message) {
+function renderNotice(kind) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
-  <title>${escapeHtml(heading)} — Vanilla Slops</title>
+  <title>${DEAD_ENDS[kind].title} — Vanilla Slops</title>
   ${getCssHref() ? `<link rel="stylesheet" href="${getCssHref()}" />` : ''}
   <script src="/game-theme.js"></script>
 </head>
-<body class="seo-page">
-  <main class="seo-main">
-    <h1 class="seo-title">${escapeHtml(heading)}</h1>
-    <p class="seo-subtitle">${escapeHtml(message)} <a href="/">Search the full database →</a></p>
-  </main>
+<body class="seo-page dead-end-page">
+  ${deadEndBodyHTML(kind)}
 </body>
 </html>`;
 }
@@ -1145,7 +1146,7 @@ export async function engineHubController(req, res) {
   if (!hub) {
     res.set('Cache-Control', production ? MISSING_CACHE : 'no-store');
     return res.status(404).type('html')
-      .send(renderNotice('Engine not found', 'We don\'t have a page for that engine.'));
+      .send(renderNotice('engine'));
   }
   // A bare path, never the query: Vercel's `/engine/:path*` rewrite writes the
   // slug into it as `path=`, the parameter that leaked out of the game-page
