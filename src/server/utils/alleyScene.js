@@ -1,0 +1,30 @@
+/**
+ * The ramen-alley scene at the top of every dead-end page.
+ *
+ * Empty layers, stacked in this order, that alley.css paints with the PNGs in
+ * /alley/v1/ and animates without script. The static 404 page carries a copy
+ * of this exact markup, kept equal by static404.test.js, so this module stays
+ * dependency-free.
+ */
+
+const OPEN_LAYERS = ['base', 'lantern', 'neon', 'vend', 'cat', 'critter', 'ripples', 'steam', 'rain-far', 'rain-near'];
+
+// The shop is shut on the 503: its neon is dark and no steam rises from a
+// door that isn't open.
+const CLOSED_LAYERS = OPEN_LAYERS.filter((l) => l !== 'neon' && l !== 'steam');
+
+const LABELS = {
+  open: 'A rainy alley at night. A door stands ajar, and a tanuki peeks out of a warm ramen shop.',
+  closed: 'A rainy alley at night. The ramen shop\'s door is shut, with a sign that reads Closed.',
+};
+
+/**
+ * @param {{ closed?: boolean }} [options] - `closed` for the 503's shut shop
+ * @returns {string} the scene's markup
+ */
+export function alleySceneHTML({ closed = false } = {}) {
+  const layers = (closed ? CLOSED_LAYERS : OPEN_LAYERS)
+    .map((l) => `<div class="alley-${l}"></div>`).join('');
+  const cls = closed ? 'alley alley--closed' : 'alley';
+  return `<div class="${cls}" role="img" aria-label="${closed ? LABELS.closed : LABELS.open}">${layers}</div>`;
+}
