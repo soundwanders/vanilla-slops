@@ -41,8 +41,10 @@ docs/supabase-setup.md
 .env.staging
 .env.testing
 
-# scripts directory
+# scripts directory (local one-offs), except the art generator, which is
+# the source of the committed images in src/client/public/alley/
 scripts/*
+!scripts/art/
 src/scripts
 
 # PostgreSQL database backup files
