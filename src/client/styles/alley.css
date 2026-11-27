@@ -1,0 +1,102 @@
+/*
+ * The ramen-alley scene at the top of every dead-end page.
+ *
+ * Empty layers from alleySceneHTML (src/server/utils/alleyScene.js), each
+ * painted with a 160x112 PNG from /alley/v1/ (drawn by
+ * scripts/art/ramen-alley.py) and animated here without script.
+ *
+ * - Crisp: the scene is only ever 2x, 3x or 4x, every background size and
+ *   offset is a multiple of --s, and image-rendering keeps pixels square.
+ * - Safe: each flicker is one slow dip of about half a second per cycle, on
+ *   cycles 7-11 s long, well under three flashes a second.
+ * - Self-contained: the static 404 page inlines this file verbatim
+ *   (static404.test.js), so it uses no tokens and no other variables.
+ */
+
+.alley {
+  --s: 2;
+  position: relative;
+  width: calc(160px * var(--s));
+  height: calc(112px * var(--s));
+  max-width: none; /* responsive.css caps every div at 100% on phones */
+  /* Centred in any container, even one narrower than the scene, where
+     margin: auto would collapse to 0. On a 320px phone it bleeds to the
+     edges rather than scrolling sideways. */
+  margin-inline: calc(50% - 80px * var(--s));
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: #100f1e;
+}
+
+@media (min-width: 560px) {
+  .alley { --s: 3; }
+}
+
+/* 4x only where the way out below it still fits above the fold. */
+@media (min-width: 760px) and (min-height: 860px) {
+  .alley { --s: 4; }
+}
+
+/* Edge to edge on the narrowest phones: square corners. */
+@media (max-width: 364px) {
+  .alley { border-radius: 0; }
+}
+
+.alley > * {
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.alley-base { background-image: url(/alley/v1/base.png); }
+
+/* Overlays: only the pixels that change, shown for one moment per cycle. */
+.alley-lantern { background-image: url(/alley/v1/lantern-dim.png); opacity: 0; animation: alley-lantern 7.3s step-end infinite; }
+.alley-neon { background-image: url(/alley/v1/neon-off.png); opacity: 0; animation: alley-neon 9.7s step-end infinite; }
+.alley-vend { background-image: url(/alley/v1/vend-dim.png); opacity: 0; animation: alley-vend 11.3s step-end infinite; }
+.alley-cat { background-image: url(/alley/v1/cat-blink.png); opacity: 0; animation: alley-cat 6.1s step-end infinite; }
+.alley-critter { background-image: url(/alley/v1/critter-blink.png); opacity: 0; animation: alley-critter 7.7s step-end infinite; }
+
+/* Sprite sheets, stepped a whole frame at a time. */
+.alley-ripples {
+  background-image: url(/alley/v1/ripples.png);
+  background-size: calc(160px * 8 * var(--s)) 100%;
+  animation: alley-frames8 1.2s steps(8) infinite;
+}
+.alley-steam {
+  background-image: url(/alley/v1/steam.png);
+  background-size: calc(160px * 16 * var(--s)) 100%;
+  animation: alley-frames16 2.4s steps(16) infinite;
+}
+
+/* Rain: two seamless tiles at different speeds, 4px and 7px a step. */
+.alley-rain-far,
+.alley-rain-near {
+  background-repeat: repeat;
+  background-size: calc(160px * var(--s)) calc(224px * var(--s));
+}
+.alley-rain-far { background-image: url(/alley/v1/rain-far.png); animation: alley-rain 5.6s steps(56) infinite; }
+.alley-rain-near { background-image: url(/alley/v1/rain-near.png); animation: alley-rain 1.6s steps(32) infinite; }
+
+/* The 503: the shop is shut and the door's light is gone. */
+.alley--closed .alley-base { background-image: url(/alley/v1/closed-base.png); }
+.alley--closed .alley-lantern { background-image: url(/alley/v1/closed-lantern-dim.png); }
+.alley--closed .alley-vend { background-image: url(/alley/v1/closed-vend-dim.png); }
+.alley--closed .alley-cat { background-image: url(/alley/v1/closed-cat-blink.png); }
+.alley--closed .alley-critter { background-image: url(/alley/v1/closed-critter-blink.png); }
+
+@keyframes alley-frames8 { to { background-position-x: calc(-160px * 8 * var(--s)); } }
+@keyframes alley-frames16 { to { background-position-x: calc(-160px * 16 * var(--s)); } }
+@keyframes alley-rain { to { background-position-y: calc(224px * var(--s)); } }
+@keyframes alley-lantern { 0% { opacity: 0; } 40% { opacity: 1; } 46% { opacity: 0; } }
+@keyframes alley-neon { 0% { opacity: 0; } 62% { opacity: 1; } 67% { opacity: 0; } }
+@keyframes alley-vend { 0% { opacity: 0; } 70% { opacity: 1; } 75% { opacity: 0; } }
+@keyframes alley-cat { 0% { opacity: 0; } 86% { opacity: 1; } 88% { opacity: 0; } 92% { opacity: 1; } 94% { opacity: 0; } }
+@keyframes alley-critter { 0% { opacity: 0; } 30% { opacity: 1; } 31.5% { opacity: 0; } 81% { opacity: 1; } 82.5% { opacity: 0; } }
+
+/* Every layer stays on its first frame, rain included. */
+@media (prefers-reduced-motion: reduce) {
+  .alley * { animation: none !important; }
+}
