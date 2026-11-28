@@ -121,3 +121,16 @@ describe('the tanuki on "nothing matched"', () => {
     expect(css).toMatch(/@media \(min-width: 560px\)\s*\{\s*\.empty-icon--tanuki\s*\{\s*--ts:\s*5;/);
   });
 });
+
+describe('the closed sign on the failure panels', () => {
+  // One rule paints the sign on both panels.
+  it('hangs the sign at 4x, never dimmed or floated', () => {
+    const m = css.match(/\n\.empty-icon--sign,\s*\.table-error-icon--sign\s*\{([^}]*)\}/);
+    expect(m).not.toBeNull();
+    expect(m[1]).toMatch(/width:\s*100px/);
+    expect(m[1]).toMatch(/height:\s*52px/);
+    expect(m[1]).toMatch(/animation:\s*none/);
+    expect(m[1]).toMatch(/opacity:\s*1/);
+    expect(m[1]).toMatch(/font-size:\s*0/);
+  });
+});

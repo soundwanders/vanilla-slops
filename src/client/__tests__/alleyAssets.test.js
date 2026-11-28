@@ -16,8 +16,8 @@ const SIZES = {
   'rain-far.png': [160, 224], 'rain-near.png': [160, 224],
   // The homepage's touches: three 12x20 frames of the cat on the ledge,
   'cat-ledge.png': [36, 20], 'cat-ledge-moon.png': [36, 20],
-  // and the tanuki leaning on its counter.
-  'tanuki-counter.png': [21, 15],
+  // the tanuki leaning on its counter, and the 503's CLOSED sign.
+  'tanuki-counter.png': [21, 15], 'closed-sign.png': [25, 13],
 };
 
 const ALL_FILES = [...ALLEY_FILES, ...TOUCH_FILES];

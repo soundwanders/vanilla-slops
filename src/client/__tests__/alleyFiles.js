@@ -9,4 +9,4 @@ export const ALLEY_FILES = [
 ];
 
 // Drawn by the same generator, painted on the homepage by world.css.
-export const TOUCH_FILES = ['cat-ledge.png', 'cat-ledge-moon.png', 'tanuki-counter.png'];
+export const TOUCH_FILES = ['cat-ledge.png', 'cat-ledge-moon.png', 'tanuki-counter.png', 'closed-sign.png'];

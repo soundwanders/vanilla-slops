@@ -32,6 +32,7 @@ Homepage touches (world.css), small sprites from the same characters:
   cat-ledge.png        the cat on the catalogue's edge: three 12x20 frames,
   cat-ledge-moon.png   eyes open, shut and glancing up; moonlit for dark
   tanuki-counter.png   the tanuki peeking over its counter, for "nothing matched"
+  closed-sign.png      the 503 door's CLOSED sign, for the failure panels
 """
 import math
 import os
@@ -165,6 +166,48 @@ def outline_d1(c, x0, y0, art):
 
 def headband_tails(c, x0, y0):
     c[y0 + 3, x0 - 1] = I('r4'); c[y0 + 4, x0 - 2] = I('r4'); c[y0 + 5, x0 - 2] = I('r3')
+
+def draw_sign(c, nx, ny, sign):
+    """The shop's sign, hung from a nail at nx, ny by two cords: CLOSED in
+    3x5 letters ('en'), or クローズ."""
+    bw, bh = (25 if sign == 'en' else 27), 9
+    bx_, by_ = nx - bw // 2, ny + 4
+    for ex in (bx_ + 3, bx_ + bw - 4):                       # two cords, nail to board
+        steps = max(abs(ex - nx), by_ - ny)
+        for k in range(1, steps):
+            c[ny + round(k * (by_ - ny) / steps), nx + round(k * (ex - nx) / steps)] = I('w3')
+    c[ny, nx] = I('n6')                                    # nail
+    c[by_:by_ + bh, bx_:bx_ + bw] = I('w2')                  # board
+    c[by_, bx_:bx_ + bw] = I('w3')                           # top edge
+    c[by_ + bh - 1, bx_:bx_ + bw] = I('k1')                  # bottom edge
+    c[by_:by_ + bh, bx_] = I('w3'); c[by_:by_ + bh, bx_ + bw - 1] = I('k1')
+    c[by_ + 7, bx_ + 3:bx_ + 6] = I('k1'); c[by_ + 7, bx_ + bw - 8:bx_ + bw - 6] = I('k1')   # grain, below the letters
+    if sign == 'en':
+        font = {
+            'C': ['###', '#..', '#..', '#..', '###'],
+            'L': ['#..', '#..', '#..', '#..', '###'],
+            'O': ['###', '#.#', '#.#', '#.#', '###'],
+            'S': ['###', '#..', '###', '..#', '###'],
+            'E': ['###', '#..', '##.', '#..', '###'],
+            'D': ['##.', '#.#', '#.#', '#.#', '##.'],
+        }
+        glyphs, gw = [font[ch] for ch in 'CLOSED'], 3
+    else:
+        glyphs, gw = [
+            ['.#...', '.####', '#...#', '...#.', '.##..'],       # ク
+            ['#####', '#...#', '#...#', '#...#', '#####'],       # ロ
+            ['.....', '.....', '#####', '.....', '.....'],       # ー
+            ['####.', '...#.', '..#..', '.#.#.', '#...#'],       # ス, dakuten added below
+        ], 5
+    total = len(glyphs) * gw + (len(glyphs) - 1)
+    gx = bx_ + (bw - total) // 2 + ((bw - total) % 2) - (0 if sign == 'en' else 1)   # room for ズ's dots
+    for g in glyphs:
+        put(c, gx, by_ + 2, g, {'#': 'bun2'})
+        gx += gw + 1
+    if sign != 'en':
+        lx_ = gx - gw - 1                                    # the last glyph's left edge
+        c[by_ + 1, lx_ + 4] = I('bun2'); c[by_ + 1, lx_ + 6] = I('bun2')   # ズ's dakuten
+    return c
 
 # The cat on the bin, its tail curled up its side.
 SCENE_CAT = [
@@ -311,44 +354,7 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
         c[DOOR_Y0 + 19, DOOR_X0 + 2] = I('w6')
         c[DOOR_Y0 - 1, DOOR_X0:DOOR_X1] = I('d1')                 # no light under the lintel
         # the sign, hung from a nail by two cords
-        nx_, ny_ = (DOOR_X0 + DOOR_X1) // 2, DOOR_Y0 + 3
-        bw, bh = (25 if sign == 'en' else 27), 9
-        bx_, by_ = nx_ - bw // 2, ny_ + 4
-        for ex in (bx_ + 3, bx_ + bw - 4):                       # two cords, nail to board
-            steps = max(abs(ex - nx_), by_ - ny_)
-            for k in range(1, steps):
-                c[ny_ + round(k * (by_ - ny_) / steps), nx_ + round(k * (ex - nx_) / steps)] = I('w3')
-        c[ny_, nx_] = I('n6')                                    # nail
-        c[by_:by_ + bh, bx_:bx_ + bw] = I('w2')                  # board
-        c[by_, bx_:bx_ + bw] = I('w3')                           # top edge
-        c[by_ + bh - 1, bx_:bx_ + bw] = I('k1')                  # bottom edge
-        c[by_:by_ + bh, bx_] = I('w3'); c[by_:by_ + bh, bx_ + bw - 1] = I('k1')
-        c[by_ + 7, bx_ + 3:bx_ + 6] = I('k1'); c[by_ + 7, bx_ + bw - 8:bx_ + bw - 6] = I('k1')   # grain, below the letters
-        if sign == 'en':
-            font = {
-                'C': ['###', '#..', '#..', '#..', '###'],
-                'L': ['#..', '#..', '#..', '#..', '###'],
-                'O': ['###', '#.#', '#.#', '#.#', '###'],
-                'S': ['###', '#..', '###', '..#', '###'],
-                'E': ['###', '#..', '##.', '#..', '###'],
-                'D': ['##.', '#.#', '#.#', '#.#', '##.'],
-            }
-            glyphs, gw = [font[ch] for ch in 'CLOSED'], 3
-        else:
-            glyphs, gw = [
-                ['.#...', '.####', '#...#', '...#.', '.##..'],       # ク
-                ['#####', '#...#', '#...#', '#...#', '#####'],       # ロ
-                ['.....', '.....', '#####', '.....', '.....'],       # ー
-                ['####.', '...#.', '..#..', '.#.#.', '#...#'],       # ス, dakuten added below
-            ], 5
-        total = len(glyphs) * gw + (len(glyphs) - 1)
-        gx = bx_ + (bw - total) // 2 + ((bw - total) % 2) - (0 if sign == 'en' else 1)   # room for ズ's dots
-        for g in glyphs:
-            put(c, gx, by_ + 2, g, {'#': 'bun2'})
-            gx += gw + 1
-        if sign != 'en':
-            lx_ = gx - gw - 1                                    # the last glyph's left edge
-            c[by_ + 1, lx_ + 4] = I('bun2'); c[by_ + 1, lx_ + 6] = I('bun2')   # ズ's dakuten
+        draw_sign(c, (DOOR_X0 + DOOR_X1) // 2, DOOR_Y0 + 3, sign)
 
     # lantern
     lx, ly = LANTERN
@@ -872,3 +878,4 @@ save(diff(closed, paint(door='shut', critter='closed')), 'closed-critter-blink.p
 save(ledge_cat_sheet(moon=False), 'cat-ledge.png')
 save(ledge_cat_sheet(moon=True), 'cat-ledge-moon.png')
 save(tanuki_counter(), 'tanuki-counter.png')
+save(draw_sign(np.full((13, 25), T), 12, 0, 'en'), 'closed-sign.png')

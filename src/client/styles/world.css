@@ -114,3 +114,23 @@ body:has(#searchInput:not(:placeholder-shown)) .world-cat::before {
 @media (min-width: 560px) {
   .empty-icon--tanuki { --ts: 5; }
 }
+
+/* -----------------------------------------------------------------------------
+   The closed sign where the catalogue couldn't be reached
+
+   The 503 door's sign on its nail, in place of the warning icon on the
+   failed-load panel and the empty-catalogue state. 4x, never dimmed or
+   floated.
+   ----------------------------------------------------------------------------- */
+
+.empty-icon--sign,
+.table-error-icon--sign {
+  width: 100px;
+  height: 52px;
+  margin-inline: auto;
+  background: url(/alley/v1/closed-sign.png) no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  opacity: 1;
+  animation: none;
+  font-size: 0;
+}

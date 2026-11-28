@@ -586,7 +586,7 @@ function showErrorState(message) {
 
   tableContainer.innerHTML = `
     <div class="table-error">
-      <div class="table-error-icon" aria-hidden="true">⚠</div>
+      <div class="table-error-icon table-error-icon--sign" aria-hidden="true"></div>
       <h3 class="table-error-title">Failed to Load Games</h3>
       <p class="table-error-message">${escapeHtml(message)}</p>
       <button class="table-error-retry" type="button">Try Again</button>

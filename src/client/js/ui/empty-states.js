@@ -155,7 +155,7 @@ function createAllFilteredHTML(filters) {
 function createDatabaseEmptyHTML() {
   const btn = TableState.isMobile ? 'btn mobile-btn' : 'btn';
   return `
-    <div class="empty-icon">🗄️</div>
+    <div class="empty-icon empty-icon--sign" aria-hidden="true"></div>
     <h3 class="empty-title">Couldn't load any games</h3>
     <p class="empty-description">Nothing came back from the catalogue. That is usually a connection problem rather than an empty database, so it is worth trying again.</p>
     <div class="empty-actions ${TableState.isMobile ? 'mobile-actions' : ''}">
