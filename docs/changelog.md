@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.8.3] - 2026-11-28 — Back in five
+
+### Changed
+- **The shop's CLOSED sign hangs where the catalogue fails to load.** When
+  the games list can't be reached, its panel shows the sign from the
+  alley's shut door, on its nail, in place of a warning icon. The message
+  and the "Try again" button are unchanged.
+
 ## [1.8.2] - 2026-11-28 — Nobody here but us
 
 ### Changed
