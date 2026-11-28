@@ -28,6 +28,9 @@ Open scene (missing game, missing engine, unknown page):
 Closed scene (the 503), the door shut and its light gone:
   closed-base.png, closed-lantern-dim.png, closed-vend-dim.png,
   closed-cat-blink.png, closed-critter-blink.png
+Homepage touches (world.css), small sprites from the same characters:
+  cat-ledge.png        the cat on the catalogue's edge: three 12x20 frames,
+  cat-ledge-moon.png   eyes open, shut and glancing up; moonlit for dark
 """
 import math
 import os
@@ -131,6 +134,24 @@ def glow(c, cx, cy, r, lift, strength):
             if d < 1:
                 for _ in range(band((1 - d) ** 2 * strength, x, y, 3)):
                     c[y, x] = lift[c[y, x]]
+
+# The cat on the bin, its tail curled up its side.
+SCENE_CAT = [
+    '..#....#...',
+    '..##..##...',
+    '.########..',
+    '.##e##e##..',
+    '.########..',
+    '..######...',
+    '...####..#.',
+    '..#####...#',
+    '.#######..#',
+    '.########.#',
+    '.##.######.#',
+    '.##.#######.',
+    '.##.######..',
+    '##########..',
+]
 
 def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', door='open', sign='en'):
     shut = door == 'shut'
@@ -581,24 +602,8 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
     c[82, 139] = I('w5'); c[85, 138] = I('w5')
     c[86, 141:145] = I('n1')                                   # its shadow
 
-    cat = [
-        '..#....#...',
-        '..##..##...',
-        '.########..',
-        '.##e##e##..',
-        '.########..',
-        '..######...',
-        '...####..#.',
-        '..#####...#',
-        '.#######..#',
-        '.########.#',
-        '.##.######.#',
-        '.##.#######.',
-        '.##.######..',
-        '##########..',
-    ]
-    put(c, 128, 55, cat, {'#': 'ink', 'e': 'eye' if eyes == 'open' else 'ink'})
-    for j, row in enumerate(cat):              # rim light from the door
+    put(c, 128, 55, SCENE_CAT, {'#': 'ink', 'e': 'eye' if eyes == 'open' else 'ink'})
+    for j, row in enumerate(SCENE_CAT):              # rim light from the door
         first = next(i for i, ch in enumerate(row) if ch != '.')
         c[55 + j, 128 + first] = I('n5' if shut else 'w4')
     if shut:
@@ -775,6 +780,39 @@ def rain_tile(count, length, color, seed, th=2 * H):
             c[(y0 + k) % th, (x0 - k // 3) % W] = I(color)
     return c
 
+# The homepage's cat sits on the catalogue's top edge with its tail hanging
+# over it: the scene cat's body, its own tail lifted out, and a new one that
+# leaves the haunch two pixels thick, then thins and curls in at the tip.
+SCENE_CAT_TAIL = ((6, 9), (7, 10), (8, 10), (9, 10), (10, 11), (11, 10))   # (row, col)
+LEDGE_TAIL = ((12, 10), (13, 10), (13, 11), (14, 10), (14, 11),
+              (15, 11), (16, 11), (17, 11), (18, 11), (19, 10))
+LEDGE_ROW = 13   # the row its paws sit on; the rest of the tail hangs below
+
+def ledge_cat_sheet(moon):
+    """Three 12x20 frames side by side: eyes open, shut, and glancing up-left.
+
+    The dark theme's sheet catches moonlight (n5) on every edge that faces up,
+    which sets the cat off from a dark page without outlining it."""
+    body = np.full((20, 12), T)
+    for j, row in enumerate(SCENE_CAT):
+        for i, ch in enumerate(row):
+            if ch != '.' and (j, i) not in SCENE_CAT_TAIL:
+                body[j, i] = I('ink')
+    for j, i in LEDGE_TAIL:
+        body[j, i] = I('ink')
+    if moon:
+        top = [(j, i) for j in range(LEDGE_ROW + 1) for i in range(12)
+               if body[j, i] == I('ink') and (j == 0 or body[j - 1, i] == T)]
+        for j, i in top:
+            body[j, i] = I('n5')
+    frames = []
+    for eyes in ((3, 6), (), (2, 5)):
+        f = body.copy()
+        for i in eyes:
+            f[3, i] = I('eye')
+        frames.append(f)
+    return np.hstack(frames)
+
 def save(c, name):
     rgba = np.zeros((c.shape[0], c.shape[1], 4), np.uint8)
     solid = c >= 0
@@ -802,3 +840,5 @@ save(diff(closed, paint(door='shut', lantern='dim')), 'closed-lantern-dim.png')
 save(diff(closed, paint(door='shut', eyes='closed')), 'closed-cat-blink.png')
 save(diff(closed, paint(door='shut', vend='dim')), 'closed-vend-dim.png')
 save(diff(closed, paint(door='shut', critter='closed')), 'closed-critter-blink.png')
+save(ledge_cat_sheet(moon=False), 'cat-ledge.png')
+save(ledge_cat_sheet(moon=True), 'cat-ledge-moon.png')

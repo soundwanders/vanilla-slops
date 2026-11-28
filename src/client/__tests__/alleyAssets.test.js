@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { ALLEY_FILES } from './alleyFiles.js';
+import { ALLEY_FILES, TOUCH_FILES } from './alleyFiles.js';
 
 // The ramen-alley scene on every dead-end page is a stack of PNG layers that
 // CSS animates (alley.css). scripts/art/ramen-alley.py draws them; the
@@ -14,7 +14,11 @@ const DIR = fileURLToPath(new URL('../public/alley/v1/', import.meta.url));
 const SIZES = {
   'steam.png': [2560, 112], 'ripples.png': [1280, 112],
   'rain-far.png': [160, 224], 'rain-near.png': [160, 224],
+  // The homepage's touches: three 12x20 frames of the cat on the ledge.
+  'cat-ledge.png': [36, 20], 'cat-ledge-moon.png': [36, 20],
 };
+
+const ALL_FILES = [...ALLEY_FILES, ...TOUCH_FILES];
 
 function pngSize(file) {
   const bytes = readFileSync(DIR + file);
@@ -22,12 +26,12 @@ function pngSize(file) {
 }
 
 describe('the alley scene\'s layers', () => {
-  it.each(ALLEY_FILES)('%s exists at its size', (file) => {
+  it.each(ALL_FILES)('%s exists at its size', (file) => {
     expect(existsSync(DIR + file)).toBe(true);
     expect(pngSize(file)).toEqual(SIZES[file] || [160, 112]);
   });
 
   it('are the only files in the folder', () => {
-    expect(existsSync(DIR) ? readdirSync(DIR).sort() : []).toEqual([...ALLEY_FILES].sort());
+    expect(existsSync(DIR) ? readdirSync(DIR).sort() : []).toEqual([...ALL_FILES].sort());
   });
 });

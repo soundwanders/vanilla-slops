@@ -31,7 +31,12 @@
     padding: 0 !important;
     margin: 0 !important;
     box-sizing: border-box !important;
-    overflow-x: hidden !important;
+    /* `clip`, as on html and body: `hidden` would clip vertically too, and cut
+       off the cat that sits on the catalogue's top edge (world.css). flow-root
+       keeps what `hidden` also did, holding the pagination's bottom margin
+       inside #app, which sets the gap above the footer. */
+    overflow-x: clip !important;
+    display: flow-root;
   }
 
   h1, h2, h3, h4, h5, h6 {

@@ -1,0 +1,92 @@
+/*
+ * Small pieces of the ramen alley on the homepage.
+ *
+ * Each one is an empty, aria-hidden element painted with a sprite from
+ * /alley/v1/, drawn by scripts/art/ramen-alley.py from the scene's own
+ * characters and palette. The whole scene only appears on a dead end
+ * (alley.css); here it is only hinted at.
+ *
+ * - Crisp: every size and offset is a whole multiple of the sprite's scale,
+ *   and image-rendering keeps pixels square.
+ * - Out of the way: nothing here takes a click or covers a control.
+ * - Kept apart from alley.css, which the static 404 inlines byte for byte.
+ */
+
+/* -----------------------------------------------------------------------------
+   The cat on the catalogue
+
+   The card clips its overflow, so the cat can't sit inside it. It sits in an
+   empty perch just before the card, which has no height, so its top is the
+   card's top edge. The cat's paws overlap that edge by one art pixel, and its
+   tail hangs over the card's face, clear of the results header's controls.
+   ----------------------------------------------------------------------------- */
+
+.world-cat {
+  --cs: 2;
+  position: relative;
+  height: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (min-width: 560px) {
+  .world-cat { --cs: 3; }
+}
+
+.world-cat::before {
+  content: '';
+  position: absolute;
+  top: calc(-13px * var(--cs));
+  right: 44px;
+  width: calc(12px * var(--cs));
+  height: calc(20px * var(--cs));
+  background: url(/alley/v1/cat-ledge.png) no-repeat 0 0;
+  background-size: calc(36px * var(--cs)) calc(20px * var(--cs));
+  image-rendering: pixelated;
+  animation: world-cat-blink 6.1s step-end infinite;
+}
+
+/* Beside the single-row results header, just left of Sort. Sort is as wide as
+   its text, so the offset is in rem and grows with the visitor's text size:
+   Sort measures about 11.25rem with the webfont and 12rem with the fallback.
+   Rounded to a whole pixel; the px line is for browsers without round(). */
+@media (min-width: 769px) {
+  .world-cat::before {
+    right: 204px;
+    right: round(12.75rem, 1px);
+  }
+}
+
+[data-theme="dark"] .world-cat::before {
+  background-image: url(/alley/v1/cat-ledge-moon.png);
+}
+
+/* A double blink once a cycle, the scene cat's own. */
+@keyframes world-cat-blink {
+  0% { background-position-x: 0; }
+  86% { background-position-x: calc(-12px * var(--cs)); }
+  88% { background-position-x: 0; }
+  92% { background-position-x: calc(-12px * var(--cs)); }
+  94% { background-position-x: 0; }
+}
+
+/* It looks up at the search box while there's something in it. A state, not
+   motion, so it holds under reduced motion too. */
+body:has(#searchInput:not(:placeholder-shown)) .world-cat::before {
+  animation: none;
+  background-position-x: calc(-24px * var(--cs));
+}
+
+/* Where `overflow: clip` is unknown, the page's sideways guard on phones clips
+   vertically as well, and would leave only the paws and tail. No cat then. */
+@supports not (overflow: clip) {
+  .world-cat { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-cat::before { animation: none; }
+}
+
+@media print {
+  .world-cat { display: none; }
+}
