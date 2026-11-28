@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.8.2] - 2026-11-28 — Nobody here but us
+
+### Changed
+- **The tanuki peeks over its counter when nothing matches.** When a
+  search or a set of filters finds no games, the tanuki from the alley's
+  ramen shop looks over its counter in place of an emoji. The message and
+  the buttons underneath are unchanged.
+
 ## [1.8.1] - 2026-11-28 — A cat on the shelf
 
 ### Added
