@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.8.1] - 2026-11-28 — A cat on the shelf
+
+### Added
+- **The alley's cat sits on the catalogue.** The black cat from the
+  dead-end pages sits on the top edge of the games list with its tail
+  hanging over, blinks now and then, and looks up at the search box while
+  there's something typed in it. It holds still for anyone who has asked
+  their device for reduced motion, never covers a control, and stays out of
+  printouts.
+
 ## [1.8.0] - 2026-11-28 — Down the alley
 
 ### Added
