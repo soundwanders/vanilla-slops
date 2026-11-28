@@ -18,6 +18,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.8.0] - 2026-11-28 — Down the alley
+
+### Added
+- **Every dead end opens onto a little alley.** A page that doesn't exist,
+  a game or engine we have no page for, and the "briefly unavailable" page
+  now show an original animated pixel-art scene: a rainy back street with a
+  ramen shop, a cat on a bin and something peeking out of the door. Each
+  has its own line underneath and a search box to get back to the
+  catalogue. When the site is briefly unavailable the shop is shut, with a
+  CLOSED sign on the door. The scene runs no script, and holds still for
+  anyone who has asked their device for reduced motion.
+
+### Changed
+- **Error reports name the database's own error code.** A report for a
+  failed catalogue read now says which error the database gave, so a
+  stalled read and a refused one no longer look the same.
+
 ## [1.7.16] - 2026-11-25 — Need to know
 
 ### Security
