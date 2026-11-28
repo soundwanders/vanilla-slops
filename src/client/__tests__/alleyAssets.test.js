@@ -14,8 +14,10 @@ const DIR = fileURLToPath(new URL('../public/alley/v1/', import.meta.url));
 const SIZES = {
   'steam.png': [2560, 112], 'ripples.png': [1280, 112],
   'rain-far.png': [160, 224], 'rain-near.png': [160, 224],
-  // The homepage's touches: three 12x20 frames of the cat on the ledge.
+  // The homepage's touches: three 12x20 frames of the cat on the ledge,
   'cat-ledge.png': [36, 20], 'cat-ledge-moon.png': [36, 20],
+  // and the tanuki leaning on its counter.
+  'tanuki-counter.png': [21, 15],
 };
 
 const ALL_FILES = [...ALLEY_FILES, ...TOUCH_FILES];

@@ -106,3 +106,18 @@ describe('the cat on the catalogue', () => {
     expect(css).toMatch(/@media print\s*\{\s*\.world-cat\s*\{\s*display:\s*none/);
   });
 });
+
+describe('the tanuki on "nothing matched"', () => {
+  // .empty-icon floats and sits at 0.7 opacity for the emoji it used to hold.
+  // Either would resample or dim the sprite, so the tanuki undoes both.
+  it('paints the tanuki whole: 4x, 5x from 560px, never dimmed or floated', () => {
+    const r = rule('.empty-icon--tanuki');
+    expect(r).toMatch(/--ts:\s*4;/);
+    expect(r).toMatch(/width:\s*calc\(21px \* var\(--ts\)\)/);
+    expect(r).toMatch(/height:\s*calc\(15px \* var\(--ts\)\)/);
+    expect(r).toMatch(/opacity:\s*1/);
+    expect(r).toMatch(/animation:\s*none/);
+    expect(r).toMatch(/font-size:\s*0/);
+    expect(css).toMatch(/@media \(min-width: 560px\)\s*\{\s*\.empty-icon--tanuki\s*\{\s*--ts:\s*5;/);
+  });
+});

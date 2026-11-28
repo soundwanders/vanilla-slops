@@ -17,7 +17,7 @@ export function renderEmptyState(filters = {}) {
 export function renderBasicEmptyState(container) {
   container.innerHTML = `
     <div class="no-results ${TableState.isMobile ? 'mobile-no-results' : ''}">
-      <div class="empty-icon">🎮</div>
+      <div class="empty-icon empty-icon--tanuki" aria-hidden="true"></div>
       <h3>No games found</h3>
       <p>Try adjusting your search criteria or filters.</p>
       ${TableState.isMobile ? '<p class="mobile-hint">Tap the filter button to adjust your search.</p>' : ''}
@@ -99,7 +99,7 @@ function createSearchNoResultsHTML(filters) {
   const btn = TableState.isMobile ? 'btn mobile-btn' : 'btn';
 
   return `
-    <div class="empty-icon">🔍</div>
+    <div class="empty-icon empty-icon--tanuki" aria-hidden="true"></div>
     <h3 class="empty-title">No results found${searchTerm ? ` for "${searchTerm}"` : ''}</h3>
     <p class="empty-description">No games match your search criteria.</p>
     <div class="empty-actions ${TableState.isMobile ? 'mobile-actions' : ''}">
@@ -123,7 +123,7 @@ function createAllFilteredHTML(filters) {
   const btn = TableState.isMobile ? 'btn mobile-btn' : 'btn';
 
   return `
-    <div class="empty-icon">🎛️</div>
+    <div class="empty-icon empty-icon--tanuki" aria-hidden="true"></div>
     <h3 class="empty-title">No games match your filters</h3>
     <p class="empty-description">Your current filters are too restrictive. Try adjusting them to see more results.</p>
     <div class="active-filters-summary ${TableState.isMobile ? 'mobile-filters' : ''}">

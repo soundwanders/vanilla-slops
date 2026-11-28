@@ -90,3 +90,27 @@ body:has(#searchInput:not(:placeholder-shown)) .world-cat::before {
 @media print {
   .world-cat { display: none; }
 }
+
+/* -----------------------------------------------------------------------------
+   The tanuki on "nothing matched"
+
+   Peeking over its counter in place of the empty state's emoji. It keeps
+   .empty-icon's spacing, but not its float or its dimming, which would
+   resample and fade the sprite.
+   ----------------------------------------------------------------------------- */
+
+.empty-icon--tanuki {
+  --ts: 4;
+  width: calc(21px * var(--ts));
+  height: calc(15px * var(--ts));
+  margin-inline: auto;
+  background: url(/alley/v1/tanuki-counter.png) no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  opacity: 1;
+  animation: none;
+  font-size: 0;
+}
+
+@media (min-width: 560px) {
+  .empty-icon--tanuki { --ts: 5; }
+}

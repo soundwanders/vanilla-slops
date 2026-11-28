@@ -31,6 +31,7 @@ Closed scene (the 503), the door shut and its light gone:
 Homepage touches (world.css), small sprites from the same characters:
   cat-ledge.png        the cat on the catalogue's edge: three 12x20 frames,
   cat-ledge-moon.png   eyes open, shut and glancing up; moonlit for dark
+  tanuki-counter.png   the tanuki peeking over its counter, for "nothing matched"
 """
 import math
 import os
@@ -134,6 +135,36 @@ def glow(c, cx, cy, r, lift, strength):
             if d < 1:
                 for _ in range(band((1 - d) ** 2 * strength, x, y, 3)):
                     c[y, x] = lift[c[y, x]]
+
+# The tanuki in its headband, who runs the shop.
+SCENE_TANUKI = [
+    '.kk.....kk.',
+    '.kpk...kpk.',
+    '.ttttttttt.',
+    'hhhhhhhhhhh',
+    'ttttttttttt',
+    'tkkkkckkkkt',
+    'kkekkckkekk',
+    'tkkcccccckt',
+    '.tcccncccc.',
+    '..ccccccc..',
+    '...ttttt...',
+]
+TANUKI_KEY = {'k': 'tn1', 'p': 'w4', 't': 'tn2', 'h': 'bun', 'c': 'bun2', 'e': 'w8', 'n': 'ink'}
+
+def outline_d1(c, x0, y0, art):
+    """A dark (d1) outline around every filled cell of art placed at x0, y0."""
+    for j, row in enumerate(art):
+        for i, ch in enumerate(row):
+            if ch != '.':
+                for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    x, y = x0 + i + dx, y0 + j + dy
+                    if (0 <= dy + j < len(art) and 0 <= i + dx < len(row) and art[j + dy][i + dx] != '.'):
+                        continue
+                    c[y, x] = I('d1')
+
+def headband_tails(c, x0, y0):
+    c[y0 + 3, x0 - 1] = I('r4'); c[y0 + 4, x0 - 2] = I('r4'); c[y0 + 5, x0 - 2] = I('r3')
 
 # The cat on the bin, its tail curled up its side.
 SCENE_CAT = [
@@ -255,31 +286,10 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
         c[GROUND + 1:GROUND + 3, CRACK_X0 - 1:CRACK_X1 + 1] = I('w4')
 
     # the tanuki, peeking out past the door frame
-    tanuki = [
-        '.kk.....kk.',
-        '.kpk...kpk.',
-        '.ttttttttt.',
-        'hhhhhhhhhhh',
-        'ttttttttttt',
-        'tkkkkckkkkt',
-        'kkekkckkekk',
-        'tkkcccccckt',
-        '.tcccncccc.',
-        '..ccccccc..',
-        '...ttttt...',
-    ]
     tx, ty = CRACK_X0 + 2, 56
-    for j, row in enumerate(tanuki):          # dark outline first
-        for i, ch in enumerate(row):
-            if ch != '.':
-                for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                    x, y = tx + i + dx, ty + j + dy
-                    if (0 <= dy + j < len(tanuki) and 0 <= i + dx < len(row) and tanuki[j + dy][i + dx] != '.'):
-                        continue
-                    c[y, x] = I('d1')
-    put(c, tx, ty, tanuki, {'k': 'tn1', 'p': 'w4', 't': 'tn2', 'h': 'bun', 'c': 'bun2',
-                            'e': 'w8', 'n': 'ink'})
-    c[ty + 3, tx - 1] = I('r4'); c[ty + 4, tx - 2] = I('r4'); c[ty + 5, tx - 2] = I('r3')   # headband tails
+    outline_d1(c, tx, ty, SCENE_TANUKI)
+    put(c, tx, ty, SCENE_TANUKI, TANUKI_KEY)
+    headband_tails(c, tx, ty)
     # the door leaf's edge passes in front of the far side of its head
     c[ty - 1:ty + 12, CRACK_X1] = I('w5')
     c[ty - 1:ty + 12, CRACK_X1 + 1] = I('w2')
@@ -813,6 +823,25 @@ def ledge_cat_sheet(moon):
         frames.append(f)
     return np.hstack(frames)
 
+def tanuki_counter():
+    """The tanuki leaning on a short lamplit counter, 21x15, for the homepage's
+    "nothing matched" states. The counter starts just under its nose, so the
+    ears, headband, eyes and nose show and the rest is hidden; two dark paws
+    hang over the counter's top edge on either side of the muzzle."""
+    c = np.full((15, 21), T)
+    x0, y0 = 5, 1
+    outline_d1(c, x0, y0, SCENE_TANUKI)
+    put(c, x0, y0, SCENE_TANUKI, TANUKI_KEY)
+    headband_tails(c, x0, y0)
+    top = 10
+    c[top:] = T
+    c[top] = I('d1'); c[top + 1] = I('w5'); c[top + 2] = I('w4'); c[top + 3] = I('w3'); c[top + 4] = I('d1')
+    c[top:top + 4, 0] = I('d1'); c[top:top + 4, 20] = I('d1')
+    for x in (5, 13):
+        c[top:top + 3, x:x + 3] = I('d1')
+        c[top:top + 2, x + 1] = I('tn1')
+    return c
+
 def save(c, name):
     rgba = np.zeros((c.shape[0], c.shape[1], 4), np.uint8)
     solid = c >= 0
@@ -842,3 +871,4 @@ save(diff(closed, paint(door='shut', vend='dim')), 'closed-vend-dim.png')
 save(diff(closed, paint(door='shut', critter='closed')), 'closed-critter-blink.png')
 save(ledge_cat_sheet(moon=False), 'cat-ledge.png')
 save(ledge_cat_sheet(moon=True), 'cat-ledge-moon.png')
+save(tanuki_counter(), 'tanuki-counter.png')
