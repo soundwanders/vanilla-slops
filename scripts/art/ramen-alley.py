@@ -4,15 +4,15 @@ Draws a 160x112 pixel-art back alley at night, a ramen shop run by animals,
 in a fixed palette: every pixel is a palette index, and light is stepped along
 hand-picked ramps with ordered dithering, never blended. It writes the layers
 that src/client/styles/alley.css stacks and animates. The committed PNGs in
-src/client/public/alley/v1/ are what ship; this script is how they were made,
+src/client/public/alley/v2/ are what ship; this script is how they were made,
 and it is never run by CI or the build.
 
 Regenerate (Python 3, Pillow, NumPy):
 
-    python3 scripts/art/ramen-alley.py src/client/public/alley/v1
+    python3 scripts/art/ramen-alley.py src/client/public/alley/v2
 
 The output is deterministic, so an unchanged script rewrites identical bytes.
-A changed scene ships in a new folder (v2/), never over v1: the images are
+A changed scene ships in a new folder (v3/), never over v2: the images are
 cached for a year as immutable.
 
 Open scene (missing game, missing engine, unknown page):
@@ -70,6 +70,8 @@ PALETTE = {
     'vi': '#b07cff',
     'ind1': '#1a2244', 'ind2': '#263466', 'ind3': '#34488a',
     'tn1': '#3a2a26', 'tn2': '#7a5a44', 'fg1': '#2f6a3a', 'fg2': '#7cc45a',
+    # the tanuki's leaf on the delivery box: a painted green, between fg1 and fg2
+    'lf': '#5f9a48',
 }
 NAMES = list(PALETTE)
 IDX = {n: i for i, n in enumerate(NAMES)}
@@ -109,6 +111,7 @@ _listed = {I(n) for n in ('w8', 'w7', 'w6', 'w5', 'w4', 'w3', 'w2', 'w1', 'r5', 
 for _i in range(len(NAMES)):
     if _i not in _listed:
         REFLECT[_i] = I('n2')
+SHADE = table({'n3': 'n2', 'n2': 'n1', 'n4': 'n3', 'w1': 'n2', 'w2': 'w1', 'w3': 'w2'})
 LUMA = RGB.astype(float) @ np.array([0.3, 0.59, 0.11])
 
 GROUND = 86
@@ -118,6 +121,16 @@ LIGHT = (95, 64)
 LANTERN = (74, 52)
 SIGN = (104, 33)
 VEND = (6, 46, 28)   # x0, y0, x1
+BANNER_PW, BANNER_GAP, BANNER_ROD_Y = 11, 1, 9
+BANNER_X0 = SIGN[0] - (3 * BANNER_PW + 2 * BANNER_GAP) // 2
+BANNER_LENGTHS = (14, 15, 14)
+
+def banner_mask():
+    m = np.zeros((H, W), bool)
+    for k, length in enumerate(BANNER_LENGTHS):
+        x0 = BANNER_X0 + k * (BANNER_PW + BANNER_GAP)
+        m[BANNER_ROD_Y + 1:BANNER_ROD_Y + 1 + length, x0:x0 + BANNER_PW] = True
+    return m
 
 def light_at(x, y, radius=58.0):
     dx, dy = (x - LIGHT[0]) * 0.9, (y - LIGHT[1]) * 1.1
@@ -364,13 +377,22 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
     else:
         glow(c, lx, ly, 15, RED_LIFT, 0.6)
     bx = lx - 7
+    wall = c.copy()                                              # for the bracket's shadow, below
     c[35:42, bx:bx + 2] = I('n4'); c[35:42, bx] = I('n5')        # wall plate
+    c[34, bx:bx + 2] = I('n5'); c[42, bx:bx + 2] = I('n4')       # flared ends, where it's fixed
+    c[34, bx - 1] = I('n4'); c[42, bx - 1] = I('n3')
     c[36, bx + 1] = I('n6'); c[40, bx + 1] = I('n6')             # bolts
     c[37, bx + 2:lx + 2] = I('n5'); c[36, bx + 2:lx + 2] = I('n6')   # arm
     c[36, lx + 2] = I('n5')                                      # its tip
     for k in range(4):                                           # scroll brace
         c[41 - k, bx + 2 + k] = I('n5')
     c[38, bx + 6] = I('n5'); c[39, bx + 6] = I('n4')
+    # its shadow on the brick, one step darker, one pixel down and to the left:
+    # what ties the iron to the wall instead of floating in front of it
+    iron = c[33:44, bx - 2:lx + 3] != wall[33:44, bx - 2:lx + 3]
+    cast = np.zeros_like(iron); cast[1:, :-1] = iron[:-1, 1:]
+    for j, i in zip(*np.where(cast & ~iron)):
+        c[33 + j, bx - 2 + i] = SHADE[wall[33 + j, bx - 2 + i]]
     for y in range(38, ly - ry - 1):                             # a short chain
         c[y, lx] = I('n6') if y % 2 == 0 else I('n4')
     c[ly - ry - 1, lx - 1:lx + 2] = I('n5')                      # the ring it hangs from
@@ -453,11 +475,10 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
          '....#..',
          '..##...'],
     ]
-    pw, gap, rod_y = 11, 1, 9
-    bx0 = sx - (3 * pw + 2 * gap) // 2
+    pw, gap, rod_y, bx0 = BANNER_PW, BANNER_GAP, BANNER_ROD_Y, BANNER_X0
     c[rod_y, bx0 - 2:bx0 + 3 * pw + 2 * gap + 2] = I('d3')     # rod
     c[rod_y - 1, bx0 - 2] = I('n5'); c[rod_y - 1, bx0 + 3 * pw + 2 * gap + 1] = I('n5')   # wall hooks
-    for k, (g, length) in enumerate(zip(glyphs, (14, 15, 14))):
+    for k, (g, length) in enumerate(zip(glyphs, BANNER_LENGTHS)):
         x0 = bx0 + k * (pw + gap)
         y0, y1 = rod_y + 1, rod_y + 1 + length
         c[y0:y1, x0:x0 + pw] = I('ind2')
@@ -577,14 +598,26 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
     c[72:76, 50:60] = I('r3'); c[72, 50:60] = I('r4')          # body
     c[71, 51:59] = I('d1'); c[70, 52:58] = I('d1')             # seat
     c[65, 42:48] = I('n5'); c[65, 47] = I('ink'); c[64, 42] = I('ink')   # handlebar
-    c[66:68, 40:42] = I('w7'); c[66, 39] = I('w6')             # headlamp
+    put(c, 39, 66, [                                           # headlamp: a round lamp seen
+        '.yhr',                                                # from the side reads as a half-moon,
+        'yHhr',                                                # curved to the front, flat at its rim
+        'yHhr',
+        '.yhr',
+    ], {'y': 'w6', 'h': 'w7', 'H': 'w8', 'r': 'n4'})
     c[69, 56:63] = I('ink'); c[70:72, 62] = I('ink')           # rack
     c[61:69, 53:63] = I('w3')                                  # okamochi box
     c[61, 53:63] = I('w4'); c[68, 53:63] = I('w2')
     c[61:69, 53] = I('w4'); c[61:69, 62] = I('w2')
     c[63, 54:62] = I('w2')
-    put(c, 56, 64, ['#.#', '...', '###', '.#.'], {'#': 'r3'})  # paw on the box
-    glow(c, 37, 72, 8, WARM_LIFT, 0.35)                        # headlamp spill
+    # the box's emblem: a tanuki's leaf, the one it puts on its head to change
+    # shape. The rider in the headband peeking out of the door is no person.
+    put(c, 54, 64, [
+        '.....hm.',
+        '...hmdm.',
+        '..hmdm..',
+        '.ddm....',
+    ], {'h': 'fg2', 'm': 'lf', 'd': 'fg1'})
+    glow(c, 36, 69, 8, WARM_LIFT, 0.35)                        # headlamp spill
 
     # a ribbed metal bin, lid on, the cat on top
     bx0_, bx1_, by0_ = 126, 140, 70
@@ -655,7 +688,7 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
     for j, row in enumerate(rabbit):
         for i, ch in enumerate(row):
             x, y = wx + 2 + i, 20 + j
-            if ch == '#' and y < 31 and x < wx + 10:
+            if ch == '#' and y < 31 and x < wx + 9:   # a sliver of lit glass before the mullion
                 c[y, x] = I('w3')
     c[16, wx - 1:wx + 21] = I('n5'); c[15, wx:wx + 20] = I('n4')   # stone lintel
     c[17:33, wx - 1] = I('n4'); c[17:33, wx + 20] = I('n4')         # jambs
@@ -690,10 +723,18 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
             if d > 0.84:
                 c[y, x] = I('n6')                               # the glass
             elif y >= bcy - 2:
-                c[y, x] = I('n4') if y > bcy - 2 else I('cy')   # water, its surface
+                if y == bcy - 2:
+                    c[y, x] = I('cy')                           # the water's surface
+                else:
+                    c[y, x] = I('ind1') if y >= bcy + 3 else I('ind2')   # water, deeper below
             else:
-                c[y, x] = I('n3')                               # air inside the glass
-    c[bcy - 5, bcx - 3] = I('st2'); c[bcy - 5, bcx + 3] = I('st2')   # the rim
+                c[y, x] = I('n2')                               # air inside the glass
+    # the lip: a rolled glass rim seen a little from above, its far edge dim,
+    # its near edge catching the light
+    c[bcy - 5, bcx - 3] = I('st2'); c[bcy - 5, bcx + 3] = I('st2')
+    c[bcy - 5, bcx - 2:bcx + 3] = I('n6')
+    c[bcy - 4, bcx - 2:bcx + 3] = I('st2')
+    c[bcy + 2, bcx + 5] = I('w4')                               # warm glint from the door, on the curve
     c[bcy - 1:bcy + 1, bcx - 5] = I('cy2'); c[bcy - 2, bcx - 4] = I('cy2')   # glint
     put(c, bcx - 4, bcy - 1, [                                 # the fish, facing left
         '.rrrr...',
@@ -703,12 +744,12 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
     ], {'r': 'r5', 'R': 'r4', 'k': 'ink', 'V': 'vi', 'w': 'w6'})
     c[bcy - 3:bcy - 1, bcx] = I('r5')                          # a fin, up through the surface
     c[bcy + 4, bcx - 3] = I('st1'); c[bcy + 4, bcx + 2] = I('w2')    # pebbles
-    # bird legs, mid-stride: feathered hips, knees bending back, three toes
+    # bird legs, straight: feathered hips, toes forward and a spur behind
     legs = [
         '.ff...ff.',
         '..o....o.',
-        '.o....o..',
-        'ooos.oos.',
+        '..o....o.',
+        'ooos.ooos',
     ]
     put(c, bcx - 4, bcy + 6, legs, {'f': 'bun2', 'o': 'w5', 's': 'w4'})
     # a paper umbrella, upright: ferrule, ribs radiating from the tip,
@@ -745,8 +786,13 @@ def puddle_mask():
                 m[y, x] = True
     return m
 
-def steam_frames(n=16):
+# steam drifting across the banner: a haze that lifts the cloth one step,
+# so the characters stay whole instead of breaking into grey dots
+HAZE = table({'ind1': 'ind2', 'ind2': 'ind3', 'bun2': 'bun'})   # the neon hem stays as it is
+
+def steam_frames(base, n=16):
     frames = []
+    over_banner = banner_mask()
     sources = [  # (x, y, rise, sway, puffs, lit_until)
         (CRACK_X0 + 3, DOOR_Y0 - 1, 36, 3.5, 7, 0.4),
     ]
@@ -764,7 +810,10 @@ def steam_frames(n=16):
                         dist = math.hypot(xx - x, (yy - y) * 1.2)
                         if 0 <= yy < H and 0 <= xx < W and dist <= r:
                             if BAYER[yy % 4, xx % 4] < density * (1.35 - dist / r):
-                                c[yy, xx] = I('st2' if p < lit else 'st1')
+                                if over_banner[yy, xx]:
+                                    c[yy, xx] = HAZE[base[yy, xx]]
+                                else:
+                                    c[yy, xx] = I('st2' if p < lit else 'st1')
         frames.append(c)
     return frames
 
@@ -864,7 +913,7 @@ save(diff(base, paint(lantern='dim')), 'lantern-dim.png')
 save(diff(base, paint(neon='off')), 'neon-off.png')
 save(diff(base, paint(eyes='closed')), 'cat-blink.png')
 save(diff(base, paint(vend='dim')), 'vend-dim.png')
-save(np.hstack(steam_frames()), 'steam.png')
+save(np.hstack(steam_frames(base)), 'steam.png')
 save(diff(base, paint(critter='closed')), 'critter-blink.png')
 save(np.hstack(ripple_frames()), 'ripples.png')
 save(rain_tile(52, 2, 'n4', 1), 'rain-far.png')

@@ -2,7 +2,7 @@
  * Small pieces of the ramen alley on the homepage.
  *
  * Each one is an empty, aria-hidden element painted with a sprite from
- * /alley/v1/, drawn by scripts/art/ramen-alley.py from the scene's own
+ * /alley/v2/, drawn by scripts/art/ramen-alley.py from the scene's own
  * characters and palette. The whole scene only appears on a dead end
  * (alley.css); here it is only hinted at.
  *
@@ -40,7 +40,7 @@
   right: 44px;
   width: calc(12px * var(--cs));
   height: calc(20px * var(--cs));
-  background: url(/alley/v1/cat-ledge.png) no-repeat 0 0;
+  background: url(/alley/v2/cat-ledge.png) no-repeat 0 0;
   background-size: calc(36px * var(--cs)) calc(20px * var(--cs));
   image-rendering: pixelated;
   animation: world-cat-blink 6.1s step-end infinite;
@@ -58,7 +58,7 @@
 }
 
 [data-theme="dark"] .world-cat::before {
-  background-image: url(/alley/v1/cat-ledge-moon.png);
+  background-image: url(/alley/v2/cat-ledge-moon.png);
 }
 
 /* A double blink once a cycle, the scene cat's own. */
@@ -104,7 +104,7 @@ body:has(#searchInput:not(:placeholder-shown)) .world-cat::before {
   width: calc(21px * var(--ts));
   height: calc(15px * var(--ts));
   margin-inline: auto;
-  background: url(/alley/v1/tanuki-counter.png) no-repeat 0 0 / 100% 100%;
+  background: url(/alley/v2/tanuki-counter.png) no-repeat 0 0 / 100% 100%;
   image-rendering: pixelated;
   opacity: 1;
   animation: none;
@@ -128,7 +128,7 @@ body:has(#searchInput:not(:placeholder-shown)) .world-cat::before {
   width: 100px;
   height: 52px;
   margin-inline: auto;
-  background: url(/alley/v1/closed-sign.png) no-repeat 0 0 / 100% 100%;
+  background: url(/alley/v2/closed-sign.png) no-repeat 0 0 / 100% 100%;
   image-rendering: pixelated;
   opacity: 1;
   animation: none;

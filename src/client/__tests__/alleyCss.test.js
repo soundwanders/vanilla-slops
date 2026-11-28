@@ -17,8 +17,8 @@ const rule = (selector) => {
 describe('alley.css', () => {
   it('uses every layer, and only layers that exist', () => {
     const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1].replace(/['"]/g, ''));
-    for (const u of urls) expect(u).toMatch(/^\/alley\/v1\/[a-z-]+\.png$/);
-    expect([...new Set(urls.map((u) => u.replace('/alley/v1/', '')))].sort()).toEqual([...ALLEY_FILES].sort());
+    for (const u of urls) expect(u).toMatch(/^\/alley\/v2\/[a-z-]+\.png$/);
+    expect([...new Set(urls.map((u) => u.replace('/alley/v2/', '')))].sort()).toEqual([...ALLEY_FILES].sort());
   });
 
   it('scales by whole numbers: 2, then 3 from 560px, then 4 from 760x860', () => {

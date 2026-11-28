@@ -23,8 +23,8 @@ describe('world.css', () => {
 
   it('uses only files that exist, and every one of them', () => {
     const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1].replace(/['"]/g, ''));
-    for (const u of urls) expect(u).toMatch(/^\/alley\/v1\/[a-z-]+\.png$/);
-    expect([...new Set(urls.map((u) => u.replace('/alley/v1/', '')))].sort()).toEqual([...TOUCH_FILES].sort());
+    for (const u of urls) expect(u).toMatch(/^\/alley\/v2\/[a-z-]+\.png$/);
+    expect([...new Set(urls.map((u) => u.replace('/alley/v2/', '')))].sort()).toEqual([...TOUCH_FILES].sort());
   });
 
   it('keeps every pixel square', () => {
@@ -65,7 +65,7 @@ describe('the cat on the catalogue', () => {
   });
 
   it('takes the moonlit sheet in the dark theme', () => {
-    expect(css).toMatch(/\[data-theme="dark"\] \.world-cat::before\s*\{\s*background-image:\s*url\(\/alley\/v1\/cat-ledge-moon\.png\)/);
+    expect(css).toMatch(/\[data-theme="dark"\] \.world-cat::before\s*\{\s*background-image:\s*url\(\/alley\/v2\/cat-ledge-moon\.png\)/);
   });
 
   it('blinks twice a 6.1s cycle, never faster', () => {

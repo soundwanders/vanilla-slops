@@ -1,4 +1,4 @@
-// The scene's layer files in public/alley/v1/, shared by alleyAssets.test.js
+// The scene's layer files in public/alley/v2/, shared by alleyAssets.test.js
 // and alleyCss.test.js, and the homepage's touches (world.css) beside them. Not a test file itself, so importing it registers
 // no tests twice.
 export const ALLEY_FILES = [

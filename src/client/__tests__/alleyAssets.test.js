@@ -8,7 +8,7 @@ import { ALLEY_FILES, TOUCH_FILES } from './alleyFiles.js';
 // committed files are what ship. A missing layer or one drawn at the wrong
 // size would blank or shear part of the scene without failing anything else.
 
-const DIR = fileURLToPath(new URL('../public/alley/v1/', import.meta.url));
+const DIR = fileURLToPath(new URL('../public/alley/v2/', import.meta.url));
 
 // Sprite sheets are frames side by side; the rain tiles are two frames tall.
 const SIZES = {
@@ -35,5 +35,11 @@ describe('the alley scene\'s layers', () => {
 
   it('are the only files in the folder', () => {
     expect(existsSync(DIR) ? readdirSync(DIR).sort() : []).toEqual([...ALL_FILES].sort());
+  });
+
+  // A redrawn scene moves to a new folder, because the old one is cached for a
+  // year as immutable. Only the current folder ships.
+  it('ship from one folder, the current one', () => {
+    expect(readdirSync(fileURLToPath(new URL('../public/alley/', import.meta.url)))).toEqual(['v2']);
   });
 });

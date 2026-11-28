@@ -2,7 +2,7 @@
  * The ramen-alley scene at the top of every dead-end page.
  *
  * Empty layers, stacked in this order, that alley.css paints with the PNGs in
- * /alley/v1/ and animates without script. The static 404 page carries a copy
+ * /alley/v2/ and animates without script. The static 404 page carries a copy
  * of this exact markup, kept equal by static404.test.js, so this module stays
  * dependency-free.
  */

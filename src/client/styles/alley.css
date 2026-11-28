@@ -2,7 +2,7 @@
  * The ramen-alley scene at the top of every dead-end page.
  *
  * Empty layers from alleySceneHTML (src/server/utils/alleyScene.js), each
- * painted with a 160x112 PNG from /alley/v1/ (drawn by
+ * painted with a 160x112 PNG from /alley/v2/ (drawn by
  * scripts/art/ramen-alley.py) and animated here without script.
  *
  * - Crisp: the scene is only ever 2x, 3x or 4x, every background size and
@@ -50,23 +50,23 @@
   background-size: 100% 100%;
 }
 
-.alley-base { background-image: url(/alley/v1/base.png); }
+.alley-base { background-image: url(/alley/v2/base.png); }
 
 /* Overlays: only the pixels that change, shown for one moment per cycle. */
-.alley-lantern { background-image: url(/alley/v1/lantern-dim.png); opacity: 0; animation: alley-lantern 7.3s step-end infinite; }
-.alley-neon { background-image: url(/alley/v1/neon-off.png); opacity: 0; animation: alley-neon 9.7s step-end infinite; }
-.alley-vend { background-image: url(/alley/v1/vend-dim.png); opacity: 0; animation: alley-vend 11.3s step-end infinite; }
-.alley-cat { background-image: url(/alley/v1/cat-blink.png); opacity: 0; animation: alley-cat 6.1s step-end infinite; }
-.alley-critter { background-image: url(/alley/v1/critter-blink.png); opacity: 0; animation: alley-critter 7.7s step-end infinite; }
+.alley-lantern { background-image: url(/alley/v2/lantern-dim.png); opacity: 0; animation: alley-lantern 7.3s step-end infinite; }
+.alley-neon { background-image: url(/alley/v2/neon-off.png); opacity: 0; animation: alley-neon 9.7s step-end infinite; }
+.alley-vend { background-image: url(/alley/v2/vend-dim.png); opacity: 0; animation: alley-vend 11.3s step-end infinite; }
+.alley-cat { background-image: url(/alley/v2/cat-blink.png); opacity: 0; animation: alley-cat 6.1s step-end infinite; }
+.alley-critter { background-image: url(/alley/v2/critter-blink.png); opacity: 0; animation: alley-critter 7.7s step-end infinite; }
 
 /* Sprite sheets, stepped a whole frame at a time. */
 .alley-ripples {
-  background-image: url(/alley/v1/ripples.png);
+  background-image: url(/alley/v2/ripples.png);
   background-size: calc(160px * 8 * var(--s)) 100%;
   animation: alley-frames8 1.2s steps(8) infinite;
 }
 .alley-steam {
-  background-image: url(/alley/v1/steam.png);
+  background-image: url(/alley/v2/steam.png);
   background-size: calc(160px * 16 * var(--s)) 100%;
   animation: alley-frames16 2.4s steps(16) infinite;
 }
@@ -77,15 +77,15 @@
   background-repeat: repeat;
   background-size: calc(160px * var(--s)) calc(224px * var(--s));
 }
-.alley-rain-far { background-image: url(/alley/v1/rain-far.png); animation: alley-rain 5.6s steps(56) infinite; }
-.alley-rain-near { background-image: url(/alley/v1/rain-near.png); animation: alley-rain 1.6s steps(32) infinite; }
+.alley-rain-far { background-image: url(/alley/v2/rain-far.png); animation: alley-rain 5.6s steps(56) infinite; }
+.alley-rain-near { background-image: url(/alley/v2/rain-near.png); animation: alley-rain 1.6s steps(32) infinite; }
 
 /* The 503: the shop is shut and the door's light is gone. */
-.alley--closed .alley-base { background-image: url(/alley/v1/closed-base.png); }
-.alley--closed .alley-lantern { background-image: url(/alley/v1/closed-lantern-dim.png); }
-.alley--closed .alley-vend { background-image: url(/alley/v1/closed-vend-dim.png); }
-.alley--closed .alley-cat { background-image: url(/alley/v1/closed-cat-blink.png); }
-.alley--closed .alley-critter { background-image: url(/alley/v1/closed-critter-blink.png); }
+.alley--closed .alley-base { background-image: url(/alley/v2/closed-base.png); }
+.alley--closed .alley-lantern { background-image: url(/alley/v2/closed-lantern-dim.png); }
+.alley--closed .alley-vend { background-image: url(/alley/v2/closed-vend-dim.png); }
+.alley--closed .alley-cat { background-image: url(/alley/v2/closed-cat-blink.png); }
+.alley--closed .alley-critter { background-image: url(/alley/v2/closed-critter-blink.png); }
 
 @keyframes alley-frames8 { to { background-position-x: calc(-160px * 8 * var(--s)); } }
 @keyframes alley-frames16 { to { background-position-x: calc(-160px * 16 * var(--s)); } }

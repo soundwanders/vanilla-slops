@@ -156,7 +156,7 @@ describe('security headers come from exactly one place', () => {
   const headerBlock = new RegExp(`^${vercel.headers.find((h) => h.source.includes('(?!')).source}$`);
 
   it.each([
-    '/', '/nope', '/favicon.ico', '/catalog-grain.js', '/assets/index-abc.js', '/fonts/a.woff2', '/alley/v1/base.png',
+    '/', '/nope', '/favicon.ico', '/catalog-grain.js', '/assets/index-abc.js', '/fonts/a.woff2', '/alley/v2/base.png',
     '/api', '/api/games', '/api/games/440/launch-options', '/apiary', '/api-docs', '/api.txt', '/apix/y',
     '/game', '/game/440', '/game/440/team-fortress-2/extra', '/gameplay',
     '/engine', '/engine/source-engine', '/enginex',
