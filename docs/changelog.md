@@ -18,6 +18,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.8.4] - 2026-11-29 — None yet
+
+### Changed
+- A game with no launch options says **"None yet"** in the table, in place
+  of "— No known options yet". The column header already says what is
+  missing.
+- **The "nothing matched" panels take the accent.** A search or a set of
+  filters that finds nothing gets a blue dashed edge, and "Clear search" is
+  now the primary button. "Couldn't load any games" stays neutral: it is a
+  failure, not a dead end.
+
+### Fixed
+- **Search placeholders pass AA contrast** in both themes: 4.93:1 in light
+  and 4.96:1 in dark, up from 3.54:1 and 3.89:1. The option filter now uses
+  the same colour instead of the browser's default.
+
 ## [1.8.3] - 2026-11-28 — Back in five
 
 ### Changed
