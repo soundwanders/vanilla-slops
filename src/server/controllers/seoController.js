@@ -342,11 +342,19 @@ function renderGamePage(game, slug, related = []) {
     ? `<a href="${hubPath}">${escapeHtml(engine)}</a>`
     : escapeHtml(engine);
   const metaRows = [
-    developer && `<div class="game-meta-row"><span>Developer</span><strong>${escapeHtml(developer)}</strong></div>`,
-    publisher && `<div class="game-meta-row"><span>Publisher</span><strong>${escapeHtml(publisher)}</strong></div>`,
-    releaseDate && `<div class="game-meta-row"><span>Released</span><strong>${escapeHtml(releaseDate)}</strong></div>`,
-    engine && `<div class="game-meta-row"><span>Engine</span><strong>${engineHtml}</strong></div>`,
+    developer && `<div class="game-meta-row"><dt>Developer</dt><dd>${escapeHtml(developer)}</dd></div>`,
+    publisher && `<div class="game-meta-row"><dt>Publisher</dt><dd>${escapeHtml(publisher)}</dd></div>`,
+    releaseDate && `<div class="game-meta-row"><dt>Released</dt><dd>${escapeHtml(releaseDate)}</dd></div>`,
+    engine && `<div class="game-meta-row"><dt>Engine</dt><dd>${engineHtml}</dd></div>`,
   ].filter(Boolean).join('\n');
+  // The side column is about a third of the page. A value longer than this
+  // (Assassin's Creed Syndicate credits 150 characters of studios) would stand
+  // in it as a tall column of one-word lines, so those pages keep the details
+  // stacked under the banner, as on a phone.
+  const META_SIDE_MAX = 48;
+  const heroClass = metaRows && [developer, publisher, releaseDate, engine].every((v) => v.length <= META_SIDE_MAX)
+    ? 'game-hero game-hero--side'
+    : 'game-hero';
 
   const optionsHtml = options.length
     ? `<ul class="launch-options-list">\n${options.map(renderOption).join('\n')}\n</ul>`
@@ -398,7 +406,12 @@ ${seoHeader()}
       <a href="/">Home</a> <span aria-hidden="true">/</span> ${hubPath ? `<a href="${hubPath}">${escapeHtml(game.engine)}</a> <span aria-hidden="true">/</span> ` : ''}<span>${escapeHtml(title)}</span>
     </nav>
 
-    <div class="seo-art" style="background-image:url('${steamImage}')" role="img" aria-label="${escapeHtml(title)} header art"></div>
+    <!-- The banner and the details share the header row: the banner alone
+         left about 40% of the column empty beside it. Below 860px they stack. -->
+    <div class="${heroClass}">
+      <div class="seo-art" style="background-image:url('${steamImage}')" role="img" aria-label="${escapeHtml(title)} header art"></div>
+      ${metaRows ? `<dl class="game-meta">\n${metaRows}\n      </dl>` : ''}
+    </div>
 
     <span class="seo-eyebrow">Launch Options</span>
     <h1 class="seo-title">${escapeHtml(title)}</h1>
@@ -407,15 +420,16 @@ ${seoHeader()}
       for <a href="https://store.steampowered.com/app/${game.app_id}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)} on Steam ↗</a>.
     </p>
 
-    ${metaRows ? `<section class="game-meta">${metaRows}</section>` : ''}
-
     <section aria-label="Launch options">
       ${optionsHtml}
     </section>
 
-    ${options.length ? HOW_TO_APPLY_HTML : ''}
-
+    <!-- Related games follows the options on every page, so on a game with
+         none it sits directly under the notice, and on a game with options it
+         comes before the how-to rather than after it. -->
     ${renderRelatedGames(related)}
+
+    ${options.length ? HOW_TO_APPLY_HTML : ''}
 
     <p class="seo-footer-cta">
       <a href="/" class="seo-cta">Browse ${escapeHtml(title)} and thousands more on Vanilla Slops →</a>
