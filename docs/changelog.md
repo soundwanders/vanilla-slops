@@ -18,6 +18,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.8.5] - 2026-11-29 — Side by side
+
+### Changed
+- **A game's details sit beside its banner** from 860px wide, where the
+  banner alone left about 40% of the row empty. Below that, and on a game
+  whose developer or publisher runs past 48 characters, they stack under
+  the banner as before.
+- **Related games is easier to find.** On a game with no launch options it
+  follows the notice directly. On a game with options it comes before "How
+  to apply" instead of after it.
+
 ## [1.8.4] - 2026-11-29 — None yet
 
 ### Changed
