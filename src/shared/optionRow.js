@@ -102,6 +102,8 @@ function gameEvidenceHTML(option, esc) {
  * @property {(s: string) => string} escapeHtml
  * @property {string} idPrefix - Unique per list in the document
  * @property {(option: Object) => boolean} [isMatch] - Homepage filter match
+ * @property {3|4} [tierLevel] - The Linux heading's level: one below the list
+ *   title (h3 under a page's h2, h4 under the homepage's h3)
  */
 
 /**
@@ -158,7 +160,7 @@ export function renderOptionRow(option, ctx, index) {
       ${sourceHTML(option, esc)}
       ${isMatch ? '<span class="option-match-flag" title="Matches your active filter">Matches filter</span>' : ''}
       ${option.upvotes > 0 ? `<span class="option-votes">👍 ${Number(option.upvotes)}</span>` : ''}
-      <button class="option-detail-toggle" type="button" aria-expanded="false" aria-controls="${detailId}"><span class="odt-label">Details</span>${CHEVRON}</button>
+      <button class="option-detail-toggle" type="button" aria-expanded="false" aria-controls="${detailId}"><span class="odt-label">Details</span><span class="sr-only"> for ${esc(pasteable)}</span>${CHEVRON}</button>
     </div>
     <div class="option-detail" id="${detailId}"><div class="option-detail-inner">
       ${usage}
@@ -189,15 +191,18 @@ export function renderOptionList(options, ctx) {
   const main = [...matched, ...rest.filter((o) => !isLinuxOnly(cmd(o)))];
   const linux = rest.filter((o) => isLinuxOnly(cmd(o)));
 
-  // Every option Linux (or none): one list, no heading to explain.
-  const split = main.length > 0 && linux.length > 0;
+  // The heading says "everything above works anywhere", so it needs a
+  // non-Linux option above it. A matched Linux option floated to the top of
+  // an all-Linux game is not one.
+  const split = linux.length > 0 && main.some((o) => !isLinuxOnly(cmd(o)));
   const first = split ? main : [...main, ...linux];
 
   let i = 0;
   const rows = (list) => list.map((o) => renderOptionRow(o, ctx, i++)).join('\n');
   let html = `<ul class="launch-options-list">\n${rows(first)}\n</ul>`;
   if (split) {
-    html += `\n<h3 class="options-tier">On Linux / Steam Deck</h3>\n<ul class="launch-options-list options-linux">\n${rows(linux)}\n</ul>`;
+    const h = `h${ctx.tierLevel === 4 ? 4 : 3}`;
+    html += `\n<${h} class="options-tier">On Linux / Steam Deck</${h}>\n<ul class="launch-options-list options-linux">\n${rows(linux)}\n</ul>`;
   }
   return html;
 }

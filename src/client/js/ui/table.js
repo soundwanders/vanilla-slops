@@ -469,6 +469,7 @@ function createOptionsHTML(colspan, launchOptions, gameId) {
     escapeHtml,
     idPrefix: `opt-${gameId}`,
     isMatch: filterActive ? optionMatchesActiveFilter : undefined,
+    tierLevel: 4,
   });
 
   return `
@@ -851,11 +852,9 @@ function prefetchLaunchOptionsFromEvent(e) {
 }
 
 /**
- * Per-option "Details" disclosure. Only ever visible on the mobile card — CSS
- * hides the button and keeps `.option-detail` open at desktop widths, so the
- * desktop layout is byte-for-byte what it was and this handler simply never
- * fires there. Doing the collapse in CSS rather than at render time means a
- * rotation or a resize is handled by the media query, with no re-render.
+ * Per-option "Details" disclosure, at every width since 1.9.0. It opens the
+ * Effect, Example, dates and the game's own citation in place. game-copy.js
+ * does the same on the server-rendered pages.
  */
 function handleOptionDetailToggle(e) {
   const btn = e.target.closest('.option-detail-toggle');
@@ -1007,6 +1006,10 @@ function initializeTable() {
 
   setupTableEventListeners();
 }
+
+// Details collapses only on a page with script (options.css): this page has
+// it, or it would have no rows to collapse.
+document.documentElement.classList.add('has-js');
 
 initializeTable();
 

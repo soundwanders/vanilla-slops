@@ -9,6 +9,9 @@
   try { saved = localStorage.getItem('theme'); } catch { /* private mode */ }
   var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.setAttribute('data-theme', theme);
+  // Details collapses only on a page with script (options.css). Set here,
+  // before first paint, so the rows never show open and then snap shut.
+  document.documentElement.classList.add('has-js');
 
   document.addEventListener('DOMContentLoaded', function () {
     var btn = document.getElementById('theme-toggle');

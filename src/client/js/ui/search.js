@@ -87,7 +87,6 @@ export default class SlopSearch {
       '.launch-options-cell',
       '.launch-option',
       '.option-command',
-      '.option-meta',
       '.launch-options-btn',
       '.launch-options-close',
       '.filter-select',

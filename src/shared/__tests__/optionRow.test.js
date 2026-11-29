@@ -187,3 +187,23 @@ describe('renderOptionsHead', () => {
     expect(renderOptionsHead(eight, { escapeHtml, level: 3 })).toContain('<h3 class="options-title">');
   });
 });
+
+describe('review fixes (1.9.0)', () => {
+  const ENV2 = { ...ESYNC, id: 'e2', command: 'DXVK_HUD=fps', usage_example: null, risk_level: 'caution' };
+
+  // A game whose options are all environment variables, filtered by risk: the
+  // matched one floats up, and a heading under it would say it works on Windows.
+  it('draws no Linux heading when only Linux options lead', () => {
+    const html = renderOptionList([ESYNC, ENV2], { ...ctx, isMatch: (o) => o.id === 'e2' });
+    expect(html).not.toContain('options-tier');
+  });
+
+  it('heads the Linux section one level below the list title', () => {
+    expect(renderOptionList([NOVID, ESYNC], ctx)).toContain('<h3 class="options-tier">');
+    expect(renderOptionList([NOVID, ESYNC], { ...ctx, tierLevel: 4 })).toContain('<h4 class="options-tier">On Linux / Steam Deck</h4>');
+  });
+
+  it('names each Details button after its command', () => {
+    expect(renderOptionRow(NOVID, ctx, 0)).toMatch(/<span class="odt-label">Details<\/span><span class="sr-only"> for -novid<\/span>/);
+  });
+});

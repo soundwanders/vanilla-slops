@@ -990,10 +990,6 @@ body {
     animation: none;
   }
   
-  .option-verified {
-    animation: none;
-  }
-  
   /* Keep focus states for accessibility */
   .enhanced-focus:focus-visible::after {
     animation: none;

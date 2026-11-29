@@ -1,7 +1,7 @@
 /* =============================================================================
    SEO GAME LANDING PAGES
-   Styles for the server-rendered /game/:appid/:slug pages. These pages reuse the
-   .launch-option* classes from table.css and add their own page chrome here.
+   Styles for the server-rendered /game/:appid/:slug pages. Their option rows
+   come from options.css (shared with the homepage); this file is page chrome.
    ============================================================================= */
 
 .seo-header {

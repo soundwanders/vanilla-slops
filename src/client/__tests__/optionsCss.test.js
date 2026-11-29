@@ -26,7 +26,7 @@ describe('options.css', () => {
   it('stops the rise, the slide and the shift under reduced motion', () => {
     const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
     expect(block).toMatch(/\.launch-option\s*\{[^}]*animation:\s*none/);
-    expect(block).toMatch(/\.launch-option:hover\s*\{[^}]*transform:\s*none/);
+    expect(block).toMatch(/\.launch-option:hover > \.option-lead,\s*\.launch-option:hover > \.option-body\s*\{[^}]*transform:\s*none/);
     expect(block).toMatch(/\.option-detail,[\s\S]*?transition:\s*none/);
   });
 
@@ -87,5 +87,50 @@ describe('prose code styling stays out of the command box', () => {
 
   it('lets an Example wrap on a narrow screen', () => {
     expect(body('.option-usage-row dd code')).toMatch(/white-space:\s*normal/);
+  });
+});
+
+describe('review fixes (1.9.0)', () => {
+  const read2 = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+
+  // Without script nothing can open Details, so it stays open and the toggle
+  // goes; the collapse applies only once a script has marked the page.
+  it('collapses Details only on a page with script', () => {
+    expect(css).toMatch(/\.has-js \.option-detail\s*\{[^}]*grid-template-rows:\s*0fr[^}]*visibility:\s*hidden/);
+    expect(css).toMatch(/html:not\(\.has-js\) \.option-detail-toggle\s*\{\s*display:\s*none/);
+    expect(strip(css)).not.toMatch(/(^|\n)\.option-detail\s*\{[^}]*visibility:\s*hidden/);
+  });
+
+  it('marks the page before first paint on the server-rendered pages', () => {
+    expect(read2('../public/game-theme.js')).toMatch(/classList\.add\('has-js'\)/);
+  });
+
+  it('marks the page on the homepage', () => {
+    expect(read2('../js/ui/table.js')).toMatch(/classList\.add\('has-js'\)/);
+  });
+
+  it('keeps reduced motion ahead of the script-gated transition', () => {
+    const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(block).toMatch(/\.has-js \.option-detail,/);
+  });
+
+  // `both` held the last keyframe's transform: none, which outranks the hover's
+  // translateX, so the shift never ran.
+  it('lets the hover shift run after the rows rise in', () => {
+    expect(css).toMatch(/animation:\s*optionRise 350ms ease backwards/);
+  });
+
+  it('gives the Linux heading the full width in the homepage phone layout', () => {
+    expect(css).toMatch(/\.options-tier\s*\{[^}]*width:\s*100%/);
+  });
+});
+
+// Moving the hovered row itself let a pointer parked on its left edge fall off
+// it, unhover, slide back under the pointer and hover again: a flicker. The
+// row's box stays put; its contents shift.
+describe('the hover shift', () => {
+  it('moves the row contents, never the row box under the pointer', () => {
+    expect(strip(css)).not.toMatch(/\.launch-option:hover\s*\{[^}]*transform/);
+    expect(css).toMatch(/\.launch-option:hover > \.option-lead,\s*\.launch-option:hover > \.option-body\s*\{\s*transform:\s*translateX\(2px\)/);
   });
 });

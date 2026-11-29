@@ -139,13 +139,27 @@
   border: 1px solid var(--color-border-subtle);
   border-radius: 12px;
   overflow: hidden;
-  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
-  animation: optionRise 350ms ease both;
+  transition: background-color 180ms ease, border-color 180ms ease;
+  /* backwards, not both: a forward fill would hold the last frame's
+     transform: none over the hover's translateX for good. */
+  animation: optionRise 350ms ease backwards;
 }
 
 .launch-option:hover {
   background: var(--row-bg-hover);
   border-color: var(--color-border);
+}
+
+/* The 2px shift moves the row's contents, not the row: a moving row slid out
+   from under a pointer parked on its left edge, unhovered, slid back and
+   hovered again, a flicker. */
+.launch-option > .option-lead,
+.launch-option > .option-body {
+  transition: transform 180ms ease;
+}
+
+.launch-option:hover > .option-lead,
+.launch-option:hover > .option-body {
   transform: translateX(2px);
 }
 
@@ -425,19 +439,29 @@ a.option-source:focus-visible {
   transform: rotate(180deg);
 }
 
-/* Opens by animating the row track from 0fr to 1fr. Closed, it is also
+/* Without script nothing can open Details, so it rests open and the toggle
+   goes. game-theme.js (server pages, before first paint) and table.js (the
+   homepage) set .has-js, and only then does it collapse.
+
+   It opens by animating the row track from 0fr to 1fr. Closed, it is also
    visibility:hidden, so its links are out of the tab order and the
    accessibility tree, not just out of sight. */
 .option-detail {
   display: grid;
-  grid-template-rows: 0fr;
+  grid-template-rows: 1fr;
   /* Cancels the body's gap above it, so a closed row adds no height. */
   margin-top: -7px;
+}
+
+html:not(.has-js) .option-detail-toggle { display: none; }
+
+.has-js .option-detail {
+  grid-template-rows: 0fr;
   visibility: hidden;
   transition: grid-template-rows 250ms ease, visibility 0s linear 250ms;
 }
 
-.launch-option.detail-open .option-detail {
+.has-js .launch-option.detail-open .option-detail {
   grid-template-rows: 1fr;
   visibility: visible;
   transition: grid-template-rows 250ms ease, visibility 0s;
@@ -516,6 +540,9 @@ a.option-source:focus-visible {
 /* ---- The Linux section -------------------------------------------------- */
 
 .options-tier {
+  /* Full width, or the homepage's centred phone layout shrinks it to its
+     text and its rule (::after, flex: 1) to nothing. */
+  width: 100%;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -598,13 +625,15 @@ a.option-source:focus-visible {
     transition: none;
   }
 
-  .launch-option:hover {
+  .launch-option:hover > .option-lead,
+  .launch-option:hover > .option-body {
     transform: none;
+    transition: none;
   }
 
   .launch-option::before,
-  .option-detail,
-  .launch-option.detail-open .option-detail,
+  .has-js .option-detail,
+  .has-js .launch-option.detail-open .option-detail,
   .odt-chevron,
   .option-command .copy-indicator {
     transition: none;
