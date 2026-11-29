@@ -1,5 +1,6 @@
 /*
- * Click-to-copy for launch-option commands on server-rendered /game/ pages.
+ * Click-to-copy, Details and the option filter on the server-rendered pages
+ * (game pages, engine hubs, the guide).
  * Standalone (no bundle, CSP-safe as a same-origin script) — the SPA has its own
  * copy handling in ui/table.js; this covers the static game pages.
  */
@@ -52,7 +53,56 @@
     }
   }
 
+  // Details opens an option's Effect, example, dates and the game's own
+  // citation in place. The homepage's table.js does the same for its rows.
+  function toggleDetail(btn) {
+    var item = btn.closest('.launch-option');
+    if (!item) return;
+    var open = item.classList.toggle('detail-open');
+    btn.setAttribute('aria-expanded', String(open));
+    var label = btn.querySelector('.odt-label');
+    if (label) label.textContent = open ? 'Less' : 'Details';
+  }
+
+  // The filter is rendered hidden, so a page without script never shows a box
+  // that does nothing. Same match as the homepage: command and description.
+  function setupFilter() {
+    var box = document.querySelector('.option-filter');
+    var input = box && box.querySelector('.option-filter-input');
+    if (!input) return;
+    box.hidden = false;
+    var items = document.querySelectorAll('.launch-option');
+    var counter = box.querySelector('.option-filter-count');
+    var empty = document.querySelector('.option-filter-empty');
+    var tier = document.querySelector('.options-tier');
+    var linux = document.querySelector('.options-linux');
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase();
+      var visible = 0;
+      var linuxVisible = 0;
+      for (var i = 0; i < items.length; i++) {
+        var li = items[i];
+        var show = !q || (li.getAttribute('data-search') || '').indexOf(q) !== -1;
+        li.style.display = show ? '' : 'none';
+        if (show) {
+          visible++;
+          if (linux && linux.contains(li)) linuxVisible++;
+        }
+      }
+      if (counter) counter.textContent = q ? visible + ' of ' + items.length + ' shown' : '';
+      if (empty) empty.hidden = !(q && visible === 0);
+      // The Linux heading goes with its last visible row. Same as table.js.
+      if (tier) tier.hidden = !linuxVisible;
+      if (visible) fitCommands();
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('.option-detail-toggle');
+      if (btn) toggleDetail(btn);
+    });
+    setupFilter();
     document.querySelectorAll('.option-command[data-command]').forEach(function (el) {
       el.addEventListener('click', function () { copy(el); });
       el.addEventListener('keydown', function (e) {
@@ -60,6 +110,9 @@
       });
     });
     fitCommands();
+    // Again once the web fonts are in: the fallback face is narrower, so a
+    // command fitted before the swap can overflow after it.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCommands);
     var raf = 0;
     window.addEventListener('resize', function () {
       if (raf) cancelAnimationFrame(raf);

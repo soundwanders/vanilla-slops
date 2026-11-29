@@ -108,19 +108,36 @@ describe('compareGameOptions', () => {
   // slop-scraper rev 24: every wrapper link is report-backed and cites its
   // game's ProtonDB page. Real evidence, but generic: it ranks after the game's
   // other cited options, which it would otherwise beat on the alphabet alone.
-  it('ranks a cited wrapper after the game\'s other cited options, before the rest', () => {
+  // 1.9.0: Linux-only options (an environment variable, or a wrapper around
+  // %command%) do nothing on Windows, so they follow every other option and
+  // the pages set them under their own heading. Each half keeps the tiers.
+  it('ranks a cited wrapper after the game\'s other cited Linux options', () => {
     const protondb = 'https://www.protondb.com/app/457140';
     expect(order([
       row('-windowed'),
       row('gamemoderun %command%', protondb),
       row('mangohud %command%', protondb),
       row('PROTON_USE_WINED3D=1', protondb),
-    ])).toEqual(['PROTON_USE_WINED3D=1', 'gamemoderun %command%', 'mangohud %command%', '-windowed']);
+    ])).toEqual(['-windowed', 'PROTON_USE_WINED3D=1', 'gamemoderun %command%', 'mangohud %command%']);
   });
 
-  it('ranks an uncited wrapper with the rest, not in the wrapper tier', () => {
-    expect(order([row('gamemoderun %command%'), row('-a', null)]))
-      .toEqual(['-a', 'gamemoderun %command%']);
+  it('puts every Linux option after every other one, cited or not', () => {
+    expect(order([
+      row('PROTON_LOG=1', 'https://www.protondb.com/app/1'),
+      row('-a'),
+      row('-b', 'https://example.org/b'),
+      row('DXVK_HUD=fps'),
+    ])).toEqual(['-b', '-a', 'PROTON_LOG=1', 'DXVK_HUD=fps']);
+  });
+
+  it('keeps a plain flag tagged Proton-Deck in the main list', () => {
+    expect(order([row('PROTON_LOG=1'), row('-nomoviestartup')]))
+      .toEqual(['-nomoviestartup', 'PROTON_LOG=1']);
+  });
+
+  it('ranks an uncited wrapper below a cited one', () => {
+    expect(order([row('gamemoderun %command%'), row('mangohud %command%', 'https://www.protondb.com/app/1')]))
+      .toEqual(['mangohud %command%', 'gamemoderun %command%']);
   });
 });
 

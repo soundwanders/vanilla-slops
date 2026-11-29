@@ -1,0 +1,612 @@
+/* =============================================================================
+   LAUNCH OPTION ROWS (1.9.0)
+
+   Every list of launch options on the site: game pages, engine hubs, the guide,
+   and the homepage's expanded rows. The markup is built once, in
+   src/shared/optionRow.js.
+
+   A row, not a card. Two columns of large cards made a 30-option game a sea of
+   boxes, so each option is one soft tile: the command (and its category tags)
+   on the left, what it does on the right, and one quiet line of risk, source
+   and Details below. Effect, Example, dates and the game's own citation wait
+   behind Details.
+
+   The command box itself (.option-command, its fit-to-width rules, the copy
+   icon) stays in table.css. This file adds what changed about it: the tint
+   and the Copy pill.
+
+   Imported after responsive.css, so these rules win at equal specificity.
+   ============================================================================= */
+
+/* ---- The list's header -------------------------------------------------- */
+
+.options-head {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin: 0 0 var(--space-4);
+}
+
+.options-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.options-head-count {
+  margin-left: 0.35em;
+  color: var(--color-text-tertiary);
+  font-weight: var(--font-weight-medium);
+}
+
+.risk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+.risk-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1_5);
+}
+
+.risk-key::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rail);
+}
+
+.risk-key-safe { --rail: var(--color-success); }
+.risk-key-caution { --rail: var(--color-warning); }
+.risk-key-experimental { --rail: var(--color-experimental); }
+
+/* The filter takes the rest of the header row, and a row of its own when the
+   header wraps on a phone. */
+.options-head .option-filter {
+  flex: 1 1 14rem;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+.options-head .option-filter-input {
+  max-width: 18rem;
+  border-radius: var(--radius-full);
+  padding-inline: var(--space-4);
+}
+
+/* On a phone the filter has the header's second row to itself: use all of it. */
+@media (max-width: 640px) {
+  .options-head .option-filter { justify-content: stretch; }
+  .options-head .option-filter-input { max-width: none; }
+}
+
+/* `hidden` must win over the display these elements are given above. */
+.option-filter[hidden],
+.options-tier[hidden] {
+  display: none;
+}
+
+/* ---- The list ----------------------------------------------------------- */
+
+.launch-options-list {
+  /* The row stacks by the width it actually has, not the viewport's: the
+     homepage's expansion is narrower than a game page at the same width. */
+  container-type: inline-size;
+  /* A size container takes no width from its content, so in the homepage's
+     centred phone layout it would shrink to nothing without this. */
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  --row-bg: var(--color-surface);
+  --row-bg-hover: var(--color-surface-raised);
+}
+
+/* The homepage's expansion already sits on a surface, so its rows step up one. */
+.launch-options-cell .launch-options-list {
+  --row-bg: var(--color-surface-raised);
+  --row-bg-hover: var(--color-surface-input);
+}
+
+/* ---- A row -------------------------------------------------------------- */
+
+.launch-option {
+  --rail: transparent;
+  position: relative;
+  display: grid;
+  /* In rem, so the command column grows with the reader's text size: a fixed
+     270px clipped long commands at 200% text. */
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  gap: var(--space-2) 22px;
+  align-items: start;
+  padding: 14px 18px 14px 22px;
+  background: var(--row-bg);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  animation: optionRise 350ms ease both;
+}
+
+.launch-option:hover {
+  background: var(--row-bg-hover);
+  border-color: var(--color-border);
+  transform: translateX(2px);
+}
+
+/* The risk rail: a thin edge in the risk's colour, inset at rest and full
+   height on hover, so risk reads straight down the list. */
+.launch-option::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--rail);
+  opacity: 0.85;
+  transition: top 180ms ease, bottom 180ms ease, opacity 180ms ease;
+}
+
+.launch-option:hover::before {
+  top: 0;
+  bottom: 0;
+  opacity: 1;
+}
+
+.risk-rail-safe { --rail: var(--color-success); }
+.risk-rail-caution { --rail: var(--color-warning); }
+.risk-rail-experimental { --rail: var(--color-experimental); }
+
+/* Options that satisfy the homepage's category/risk filter lead the list and
+   are ringed, so the reader sees why the game matched. */
+.launch-option.option-match {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+/* Rows settle in one after another, the first twelve staggered. */
+@keyframes optionRise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.launch-option:nth-child(2) { animation-delay: 30ms; }
+.launch-option:nth-child(3) { animation-delay: 60ms; }
+.launch-option:nth-child(4) { animation-delay: 90ms; }
+.launch-option:nth-child(5) { animation-delay: 120ms; }
+.launch-option:nth-child(6) { animation-delay: 150ms; }
+.launch-option:nth-child(7) { animation-delay: 180ms; }
+.launch-option:nth-child(8) { animation-delay: 210ms; }
+.launch-option:nth-child(9) { animation-delay: 240ms; }
+.launch-option:nth-child(10) { animation-delay: 270ms; }
+.launch-option:nth-child(11) { animation-delay: 300ms; }
+.launch-option:nth-child(n+12) { animation-delay: 330ms; }
+
+/* ---- Left: the command and its tags ------------------------------------- */
+
+.option-lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.option-lead .option-command {
+  margin-bottom: 0;
+}
+
+.option-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1_5);
+}
+
+.cat-chip {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-subtle);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-md);
+}
+
+/* How it works and the guide style every <code> in their prose sections as a
+   pale, unbreakable pill, and the guide's rows sit inside those sections. The
+   command box is not prose: its code keeps the box's own look, and still
+   wraps when the fit says so. */
+.launch-option .option-command code {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--font-size-base);
+  color: inherit;
+  white-space: nowrap;
+}
+
+.launch-option .option-command code.command-wraps {
+  white-space: normal;
+}
+
+/* Syntax tint. The command box is the dark code panel in both themes, so one
+   set of colours serves both: 9.10:1, 14.26:1 and 7.03:1 on it. The copied
+   text comes from data-command and never from these spans. */
+.option-command .tk-key { color: var(--ice-400); }
+.option-command .tk-val { color: var(--cream-300); }
+.option-command .tk-wrap { color: var(--gray-400); }
+
+/* The Copy pill: fills with the accent while the command is hovered, and with
+   green once copied. The box keeps its dark panel so the tint stays readable. */
+.option-command .copy-indicator {
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.option-command:hover .copy-indicator,
+.option-command:focus-visible .copy-indicator {
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.option-command.copied .copy-indicator {
+  background: var(--color-success);
+  color: var(--color-code-background);
+}
+
+.option-command.copy-failed .copy-indicator {
+  background: none;
+  color: var(--color-error);
+}
+
+/* ---- Right: what it does, and the line under it ------------------------- */
+
+.option-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.option-description {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: calc((var(--font-size-sm) + var(--font-size-base)) / 2);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* In place of a missing description: where the option is explained. Muted so
+   it never passes for a description; a real link so the slot still helps. */
+.option-description-pointer {
+  color: var(--color-text-secondary);
+}
+
+.option-description-pointer a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.option-description-pointer a:hover,
+.option-description-pointer a:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
+.option-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+.option-risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.option-risk::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.option-risk-safe { color: var(--color-success-text); }
+.option-risk-caution { color: var(--color-warning-text); }
+.option-risk-experimental { color: var(--color-experimental); }
+
+/* Brighter than the line around it and underlined, so it reads as the link it
+   is and the line is not one flat grey. */
+.option-source {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+a.option-source {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+}
+
+a.option-source:hover,
+a.option-source:focus-visible {
+  color: var(--color-accent);
+  text-decoration-color: currentColor;
+}
+
+.option-match-flag {
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-accent);
+  background: var(--color-accent-subtle);
+  padding: 0.1em 0.55em;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.option-votes {
+  color: var(--color-success-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ---- Details ------------------------------------------------------------ */
+
+.option-detail-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  padding: 3px 10px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+/* A 44px-tall touch target over a ~26px control, spent in overflow rather
+   than in the line's height. */
+.option-detail-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
+}
+
+.option-detail-toggle:hover,
+.option-detail-toggle:focus-visible {
+  color: var(--color-accent);
+  border-color: var(--color-border);
+}
+
+.option-detail-toggle:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+.odt-chevron {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--transition-fast);
+}
+
+.launch-option.detail-open .odt-chevron {
+  transform: rotate(180deg);
+}
+
+/* Opens by animating the row track from 0fr to 1fr. Closed, it is also
+   visibility:hidden, so its links are out of the tab order and the
+   accessibility tree, not just out of sight. */
+.option-detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  /* Cancels the body's gap above it, so a closed row adds no height. */
+  margin-top: -7px;
+  visibility: hidden;
+  transition: grid-template-rows 250ms ease, visibility 0s linear 250ms;
+}
+
+.launch-option.detail-open .option-detail {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 250ms ease, visibility 0s;
+}
+
+.option-detail-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.option-usage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-1_5) 0 0;
+  padding: var(--space-3);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.option-usage-row {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.option-usage-row dt {
+  flex-shrink: 0;
+  min-width: 4.5em;
+  padding-top: 0.15em;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-tertiary);
+}
+
+.option-usage-row dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.option-usage-row dd code {
+  white-space: normal;
+  font-family: var(--font-family-mono);
+  background: var(--color-code-background);
+  color: var(--color-code-text);
+  padding: 0.1em 0.4em;
+  border-radius: var(--radius-sm);
+  font-size: 0.95em;
+}
+
+.option-provenance {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
+}
+
+.option-provenance a {
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.option-provenance a:hover,
+.option-provenance a:focus-visible {
+  color: var(--color-accent);
+}
+
+/* ---- The Linux section -------------------------------------------------- */
+
+.options-tier {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.options-tier::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-border), transparent);
+}
+
+/* ---- Risk badges --------------------------------------------------------
+   The pill form, used by How it works' glossary. Rows use .option-risk. */
+
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+.risk-safe {
+  color: var(--color-success-text);
+  background: var(--color-success-subtle);
+}
+
+.risk-caution {
+  color: var(--color-warning-text);
+  background: var(--color-warning-subtle);
+}
+
+.risk-experimental {
+  color: var(--color-experimental);
+  background: var(--color-experimental-subtle);
+  border: 1px solid transparent;
+}
+
+/* ---- Narrow ------------------------------------------------------------- */
+
+/* Below ~34rem of list width the two columns stop paying for themselves: the
+   row stacks, command first. */
+@container (max-width: 34rem) {
+  .launch-option {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2_5);
+    padding: 12px 14px 12px 18px;
+  }
+
+  .option-body {
+    padding-top: 0;
+  }
+}
+
+/* On a phone the homepage's collapsed rows hold the description to two lines;
+   Details shows the rest. Game pages always show it in full. */
+@media (max-width: 768px) {
+  .launch-options-cell .launch-option:not(.detail-open) .option-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* ---- Motion ------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .launch-option {
+    animation: none;
+    transition: none;
+  }
+
+  .launch-option:hover {
+    transform: none;
+  }
+
+  .launch-option::before,
+  .option-detail,
+  .launch-option.detail-open .option-detail,
+  .odt-chevron,
+  .option-command .copy-indicator {
+    transition: none;
+  }
+}

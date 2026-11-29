@@ -15,8 +15,7 @@ import { canonicalAppId } from '../utils/appId.js';
 import { slugify } from '../../shared/slugify.js';
 import { engineSlug, resolveHub, gameHasEngineHub } from '../utils/engineHubs.js';
 import { jsonLdScript } from '../utils/jsonLdScript.js';
-import { safeHttpUrl } from '../../shared/safeUrl.js';
-import { descriptionPointerHTML } from '../../shared/descriptionPointer.js';
+import { renderOptionList, renderOptionsHead, formatAddedDate } from '../../shared/optionRow.js';
 import { reportError } from '../instrument.js';
 import { DEAD_ENDS, deadEndBodyHTML } from '../utils/deadEnds.js';
 
@@ -356,8 +355,12 @@ function renderGamePage(game, slug, related = []) {
     ? 'game-hero game-hero--side'
     : 'game-hero';
 
+  // The filter renders hidden: game-copy.js reveals it, so a page without
+  // script never shows a box that does nothing.
   const optionsHtml = options.length
-    ? `<ul class="launch-options-list">\n${options.map(renderOption).join('\n')}\n</ul>`
+    ? `${renderOptionsHead(options, { escapeHtml, filterHidden: true })}
+      ${renderOptionList(options, { escapeHtml, idPrefix: 'opt' })}
+      <p class="option-filter-empty" hidden>No options match that filter.</p>`
     : `<p class="seo-empty">No launch options for ${escapeHtml(title)} yet.</p>`;
 
   return `<!DOCTYPE html>
@@ -469,8 +472,6 @@ ${items}
     </section>`;
 }
 
-const RISK_LABELS = { safe: 'Safe', caution: 'Caution', experimental: 'Experimental' };
-
 // Static, game-agnostic explainer for feedback #5 (general usage docs). The
 // steps are identical for every game, so this is rendered once per page rather
 // than per option.
@@ -487,118 +488,6 @@ const HOW_TO_APPLY_HTML = `
       <p class="how-to-note">To remove one, reopen the same field and delete the text. Options are game-specific; an option that helps one game may do nothing (or misbehave) in another.</p>
       <p class="how-to-warning"><strong>Worth knowing:</strong> a launch option can break a game's rendering, reset local settings, or trip anti-cheat in multiplayer. Read the description first, add one at a time, and treat anything rated above <strong>Safe</strong> as a deliberate experiment.</p>
     </section>`;
-
-// Turn a raw source slug into a readable label. `manual_curation` was the only
-// underscored value and it is gone — its rows became PCGamingWiki, Steam
-// Community and Universal — so this is now defensive against a future slug
-// rather than something the current data exercises.
-function humanizeSource(src) {
-  // 'Source' rather than a name: an unnamed source is not "Community".
-  const s = (src || 'Source').trim();
-  if (s.includes('_')) {
-    const spaced = s.replace(/_/g, ' ');
-    return spaced.charAt(0).toUpperCase() + spaced.slice(1);
-  }
-  return s;
-}
-
-// Render the source as a real link when a URL exists (slop-scraper's future
-// source_url column), otherwise plain, honest text — no fake affordance.
-function renderSource(opt) {
-  const label = escapeHtml(humanizeSource(opt.source));
-  // A scheme the browser would treat as code has no business in an href, and
-  // escaping does not stop it — `javascript:` is valid attribute syntax. A
-  // rejected URL degrades to the same plain-text branch as a missing one, which
-  // is the honest outcome: no fake affordance.
-  const href = safeHttpUrl(opt.source_url);
-  if (href) {
-    return `<a class="option-source" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="Source: ${label} (opens in a new tab)">${label}</a>`;
-  }
-  return `<span class="option-source" title="Where this launch option was sourced from">${label}</span>`;
-}
-
-// This game's own page for the flag, when it is extra evidence rather than the
-// citation above (slop-scraper rev 21 §1g). Nothing renders without a safe URL:
-// the line exists to point at the page, so there is no plain-text fallback.
-// Mirrors table.js's renderGameEvidence(); keep the two in step.
-function renderGameEvidence(opt) {
-  const href = safeHttpUrl(opt.game_source_url);
-  if (!href) return '';
-  const label = escapeHtml(humanizeSource(opt.game_source));
-  const checked = formatAddedDate(opt.game_verified_at);
-  return `<span class="option-date option-game-source">Also documented for this game on ` +
-    `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${label}</a>` +
-    `${checked ? ` · checked ${checked}` : ''}</span>`;
-}
-
-function formatAddedDate(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-function renderOption(opt) {
-  const command = opt.command || opt.option || '';
-  // Wrapper tools (`gamemoderun %command%`, `mangohud %command%`) and Proton environment variables
-  // store a form that does nothing pasted on its own — Steam substitutes
-  // %command% with the executable, so the working form is the usage example.
-  // Same rule as the SPA's pasteableCommand(), and it must stay in step with it.
-  // Both conditions matter: an example may document a *different* setting than
-  // the row it hangs off (`-w 640` is documented as `-w 1920 -h 1080`, and
-  // `PROTON_NO_ESYNC=0` as `PROTON_NO_ESYNC=1 %command%`), so the example is
-  // only used when it starts with this command — i.e. is the same option,
-  // spelled runnably.
-  const example = opt.usage_example || '';
-  const pasteable = example.includes('%command%') && example.startsWith(command)
-    ? example
-    : command;
-  const showExample = opt.usage_example && opt.usage_example !== pasteable;
-  // Drop a non-answer the scraper once left behind (no rows on 2026-11-22,
-  // kept as a guard), so the pointer to the source shows instead.
-  const rawDesc = (opt.description || '').trim();
-  const isPlaceholder = rawDesc.toLowerCase() === 'launch option from pcgamingwiki';
-  const description = isPlaceholder ? '' : rawDesc;
-  const addedDate = formatAddedDate(opt.created_at);
-  const verifiedDate = formatAddedDate(opt.last_verified_at);
-  // `verified` retired in favour of risk_level + future community votes
-  const votes = opt.upvotes > 0 ? `<span class="option-votes">👍 ${opt.upvotes}</span>` : '';
-  // Metadata badges. risk_level is set on every published row; categories can be
-  // absent or Uncategorized (36% of rows — obscure game-specific flags, not a
-  // classifier gap). Render nothing when absent.
-  const risk = RISK_LABELS[opt.risk_level] ? `<span class="risk-badge risk-${opt.risk_level}">${RISK_LABELS[opt.risk_level]}</span>` : '';
-  const cats = Array.isArray(opt.categories)
-    ? opt.categories.filter(c => c && c !== 'Uncategorized').map(c => `<span class="cat-chip">${escapeHtml(c)}</span>`).join('')
-    : '';
-  return `  <li class="launch-option">
-    <div class="option-command" data-command="${escapeHtml(pasteable)}" role="button" tabindex="0" aria-label="Copy launch option: ${escapeHtml(pasteable)}">
-      <code>${escapeHtml(pasteable)}</code>
-      <span class="copy-indicator" aria-hidden="true">
-        <svg class="ci-icon ci-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <svg class="ci-icon ci-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-        <span class="copy-word">Copy</span>
-      </span>
-    </div>
-    ${description
-    ? `<div class="option-description">${escapeHtml(description)}</div>`
-    : descriptionPointerHTML({ label: opt.source ? humanizeSource(opt.source) : '', href: safeHttpUrl(opt.source_url) }, escapeHtml)}
-    ${(opt.effect || showExample) ? `
-    <dl class="option-usage">
-      ${opt.effect ? `<div class="option-usage-row"><dt>Effect</dt><dd>${escapeHtml(opt.effect)}</dd></div>` : ''}
-      ${showExample ? `<div class="option-usage-row"><dt>Example</dt><dd><code>${escapeHtml(opt.usage_example)}</code></dd></div>` : ''}
-    </dl>` : ''}
-    ${cats ? `<div class="option-cats">${cats}</div>` : ''}
-    <div class="option-meta">
-      <div class="option-provenance">
-        ${renderSource(opt)}
-        ${addedDate ? `<span class="option-date">Added ${addedDate}</span>` : ''}
-        ${verifiedDate ? `<span class="option-date option-verified" title="Last re-checked against its source">Last checked ${verifiedDate}</span>` : ''}
-        ${renderGameEvidence(opt)}
-      </div>
-      <div class="option-badges">${risk}${votes}</div>
-    </div>
-  </li>`;
-}
 
 function render404() {
   return renderNotice('game');
@@ -1251,9 +1140,7 @@ ${seoHeader()}
 
     <section class="hub-section" aria-labelledby="hub-options-heading">
       <h2 id="hub-options-heading">Documented for ${escapeHtml(engine)}</h2>
-      <ul class="launch-options-list">
-${options.map(renderOption).join('\n')}
-      </ul>
+      ${renderOptionList(options, { escapeHtml, idPrefix: 'hub' })}
       <p class="hub-note">An engine flag is read by the engine, so it usually
       carries across the games built on it. Not always: engine versions differ,
       and a developer can change what their build accepts. Each game's own page
@@ -1334,10 +1221,12 @@ function renderGuide({ options, featured }, hubs) {
     ],
   };
 
-  const cards = (commands) => {
-    const html = commands.map((c) => options.get(c)).filter(Boolean).map(renderOption).join('\n');
-    return html ? `<ul class="launch-options-list">\n${html}\n</ul>` : '';
-  };
+  // Each list gets its own id prefix: the guide shows more than one.
+  let cardList = 0;
+  const cards = (commands) => renderOptionList(
+    commands.map((c) => options.get(c)).filter(Boolean),
+    { escapeHtml, idPrefix: `guide${++cardList}` },
+  );
   const readFirstCards = cards(GUIDE_READ_FIRST);
 
   const linkCard = (href, title, meta) => `        <li class="related-game">

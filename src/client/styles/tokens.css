@@ -349,6 +349,9 @@
   --color-warning: var(--warning-600);
   --color-warning-hover: var(--warning-700);
   --color-warning-subtle: var(--warning-50);
+  /* For warning-coloured text. --color-warning (warning-600) is 2.95:1 on the
+     surface; this is 4.65:1. */
+  --color-warning-text: var(--warning-700);
 
   /* Experimental risk — a striking violet, its own category apart from caution's
      amber. On light a deeper violet holds contrast; dark gets the neon sheen. */
@@ -465,6 +468,7 @@
   --color-warning: var(--warning-500);
   --color-warning-hover: var(--warning-400);
   --color-warning-subtle: rgba(245, 158, 11, 0.1);
+  --color-warning-text: var(--color-warning);   /* 8.04:1 on the surface */
 
   /* Luminous neon violet — the dark-theme counterpart to the ice-blue accent. */
   --color-experimental: #b794ff;

@@ -96,3 +96,33 @@ describe('where Related games sits', () => {
     before(page, 'class="related-games"', 'class="how-to-apply"');
   });
 });
+
+describe('the option list on a game page', () => {
+  const many = (n) => Array.from({ length: n }, (_, i) => ({ ...OPTION, id: `o${i}`, command: `-flag${i}` }));
+
+  it('heads the list with its count', async () => {
+    const page = await html(CS2, many(3));
+    expect(page).toContain('<h2 class="options-title">Launch options <span class="options-head-count">3</span></h2>');
+    before(page, 'class="options-head"', 'class="launch-options-list');
+  });
+
+  it('renders the filter hidden from 8 options, for game-copy.js to reveal', async () => {
+    expect(await html(CS2, many(8))).toMatch(/<div class="option-filter" hidden>/);
+    expect(await html(CS2, many(7))).not.toContain('class="option-filter"');
+  });
+
+  it('draws rows through the shared builder', async () => {
+    expect(await html(CS2, [OPTION])).toContain('<div class="option-lead">');
+  });
+
+  it('sets Linux-only options under their own heading, after the rest', async () => {
+    const esync = { ...OPTION, id: 'e', command: 'PROTON_NO_ESYNC=1', categories: ['Proton-Deck'] };
+    const page = await html(CS2, [OPTION, esync]);
+    before(page, '-novid', 'On Linux / Steam Deck');
+    before(page, 'On Linux / Steam Deck', 'PROTON_NO_ESYNC');
+  });
+
+  it('shows no list header on a game with no options', async () => {
+    expect(await html(CS2, [])).not.toContain('options-head');
+  });
+});

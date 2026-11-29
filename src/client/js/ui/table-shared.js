@@ -119,12 +119,9 @@ export function escapeHtml(text) {
  * @param {string} command - The stored command, already resolved
  * @returns {string} The command as it should be pasted
  */
-export function pasteableCommand(option, command) {
-  const example = option.usage_example || '';
-  const isRunnableFormOfThisCommand =
-    example.includes('%command%') && example.startsWith(command);
-  return isRunnableFormOfThisCommand ? example : command;
-}
+// Lives in src/shared/optionRow.js since 1.9.0, where the server-rendered
+// pages use the same rule; re-exported so its importers here need not move.
+export { pasteableCommand } from '../../../shared/optionRow.js';
 
 /**
  * The launch options cell of a game with none. The column header already

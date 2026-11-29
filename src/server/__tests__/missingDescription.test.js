@@ -68,13 +68,26 @@ describe('both renderers', () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
   const table = fs.readFileSync(path.join(root, 'src/client/js/ui/table.js'), 'utf8');
   const seo = fs.readFileSync(path.join(root, 'src/server/controllers/seoController.js'), 'utf8');
+  const row = fs.readFileSync(path.join(root, 'src/shared/optionRow.js'), 'utf8');
 
-  it.each([['table.js', table], ['seoController.js', seo]])(
-    '%s fills an empty description slot with the shared pointer',
+  // Since 1.9.0 both renderers draw options through the shared row, so the
+  // pointer is written once, there.
+  it('the shared row fills an empty description slot with the shared pointer', () => {
+    expect(row).toMatch(/: descriptionPointerHTML\(\{ label: \w+\.source \? humanizeSource\(\w+\.source\) : '', href: safeHttpUrl\(\w+\.source_url\) \}, esc\)/);
+  });
+
+  it.each([['table.js', table], ['seoController.js', seo], ['optionRow.js', row]])(
+    '%s invents no description or source',
     (_, source) => {
-      expect(source).toMatch(/: descriptionPointerHTML\(\{ label: \w+\.source \? humanizeSource\(\w+\.source\) : '', href: safeHttpUrl\(\w+\.source_url\) \}, escapeHtml\)/);
       expect(source).not.toContain('no description available');
       expect(source).not.toMatch(/\|\| 'Community'/);
+    },
+  );
+
+  it.each([['table.js', table], ['seoController.js', seo]])(
+    '%s draws options through the shared row',
+    (_, source) => {
+      expect(source).toMatch(/import \{[^}]*renderOptionList[^}]*\} from '[./]+\/shared\/optionRow\.js'/);
     },
   );
 });

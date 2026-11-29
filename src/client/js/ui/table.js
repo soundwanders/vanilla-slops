@@ -5,10 +5,9 @@ import { visitorMessage } from '../apiError.js';
 // transcribed: this was a hand-copied duplicate until 2026-08-22, and while the
 // two copies still matched, nothing anywhere checked that they did.
 import { slugify } from '../../../shared/slugify.js';
-import { safeHttpUrl } from '../../../shared/safeUrl.js';
-import { descriptionPointerHTML } from '../../../shared/descriptionPointer.js';
+import { renderOptionList, renderOptionsHead } from '../../../shared/optionRow.js';
 import { MOBILE_BREAKPOINT } from '../constants.js';
-import { CONFIG, TableState, getTableContainer, getOpenLaunchOptionsCount, escapeHtml, pasteableCommand, isCopyActivationKey, noOptionsCellHTML } from './table-shared.js';
+import { CONFIG, TableState, getTableContainer, getOpenLaunchOptionsCount, escapeHtml, isCopyActivationKey, noOptionsCellHTML } from './table-shared.js';
 import {
   buffMobileTableView, buffMobileTouch, buffMobileOptions,
   isMobileDevice, getSafeAreaInsets, ensureTouchTarget, setupMobileEventListeners
@@ -367,6 +366,9 @@ function displayLaunchOptions(gameId, launchOptions) {
     fitCommandText(launchOptionsRow);
     bindCommandFitResize();
   });
+  // Again once the web fonts are in, as game-copy.js does: a command fitted in
+  // the narrower fallback face can overflow after the swap.
+  document.fonts?.ready.then(() => fitCommandText(launchOptionsRow));
 }
 
 // Keep single-line command codes fitted as the viewport reflows. Scales the
@@ -411,8 +413,6 @@ function fitCommandText(scope) {
   });
 }
 
-// A game's expansion this size or larger gets an in-place filter input.
-const OPTION_FILTER_THRESHOLD = 8;
 
 // Wire the in-expansion filter input to show/hide options as the user types.
 function setupOptionFilter(row) {
@@ -433,7 +433,18 @@ function setupOptionFilter(row) {
     });
     if (counter) counter.textContent = q ? `${visible} of ${items.length} shown` : '';
     if (empty) empty.hidden = !(q && visible === 0);
+    hideEmptyTier(row);
   });
+}
+
+// The "On Linux / Steam Deck" heading goes when the filter leaves its list
+// empty, and comes back when it does not. Same rule as game-copy.js.
+function hideEmptyTier(scope) {
+  const tier = scope.querySelector('.options-tier');
+  const list = scope.querySelector('.options-linux');
+  if (!tier || !list) return;
+  const any = [...list.querySelectorAll('.launch-option')].some((li) => li.style.display !== 'none');
+  tier.hidden = !any;
 }
 
 // True when a category/risk filter is active and this option satisfies all of
@@ -450,35 +461,20 @@ function optionMatchesActiveFilter(option) {
 
 function createOptionsHTML(colspan, launchOptions, gameId) {
   const f = TableState.activeOptionFilter || {};
-  const filterActive = Boolean(f.category || f.risk);
+  const filterActive = Boolean(f.category || f.risk || f.command);
 
-  // When a filter is active, float the matching options to the top so the user
-  // immediately sees why this game matched. (Array sort is stable in modern JS.)
-  const ordered = filterActive
-    ? [...launchOptions].sort((a, b) =>
-        (optionMatchesActiveFilter(b) ? 1 : 0) - (optionMatchesActiveFilter(a) ? 1 : 0))
-    : launchOptions;
-
-  const optionsHTML = ordered.map(option => createLaunchOptionHTML(option)).join('');
-  const mobileClass = TableState.isMobile ? 'mobile-options-content' : '';
-
-  // For long lists, offer an in-place filter so users can narrow to a command
-  // without scrolling the whole set.
-  const showFilter = launchOptions.length >= OPTION_FILTER_THRESHOLD;
-  const filterHTML = showFilter ? `
-      <div class="option-filter">
-        <input type="search" class="option-filter-input"
-               placeholder="Filter these ${launchOptions.length} options…"
-               aria-label="Filter this game's launch options" />
-        <span class="option-filter-count" role="status" aria-live="polite"></span>
-      </div>` : '';
+  // When a filter is active, the options that match it lead the list (and
+  // are flagged) so the user sees at once why this game matched.
+  const listHTML = renderOptionList(launchOptions, {
+    escapeHtml,
+    idPrefix: `opt-${gameId}`,
+    isMatch: filterActive ? optionMatchesActiveFilter : undefined,
+  });
 
   return `
-    <td colspan="${colspan}" class="${CONFIG.CLASSES.launchOptionsCell} ${mobileClass}" data-label="Launch Options Details">
-      ${filterHTML}
-      <ul class="launch-options-list ${TableState.isMobile ? 'mobile-options-list' : ''}">
-        ${optionsHTML}
-      </ul>
+    <td colspan="${colspan}" class="${CONFIG.CLASSES.launchOptionsCell}" data-label="Launch Options Details">
+      ${renderOptionsHead(launchOptions, { escapeHtml, level: 3 })}
+      ${listHTML}
       <p class="option-filter-empty" hidden>No options match that filter.</p>
       <div class="launch-options-close-container ${TableState.isMobile ? 'mobile-close-container' : ''}">
         <button class="launch-options-close ${TableState.isMobile ? 'mobile-close-btn' : ''}" data-game-id="${gameId}">
@@ -535,163 +531,6 @@ function createNoOptionsHTML(colspan, gameId, gameTitle = '') {
       </div>
     </td>
   `;
-}
-
-// A non-answer the scraper once left behind (no rows on 2026-11-22, kept as a
-// guard). Shown as the pointer to the source instead, like a missing one.
-const PLACEHOLDER_DESCRIPTIONS = new Set([
-  'launch option from pcgamingwiki'
-]);
-function cleanDescription(desc) {
-  const d = (desc || '').trim();
-  return PLACEHOLDER_DESCRIPTIONS.has(d.toLowerCase()) ? '' : d;
-}
-
-// Ties each option's disclosure button to the block it controls via aria-controls.
-// A counter rather than option.id: the id only has to be unique within the
-// document for the lifetime of the render, and this does not care what shape
-// the row arrives in.
-let _detailSeq = 0;
-
-function createLaunchOptionHTML(option) {
-  const detailId = `opt-detail-${++_detailSeq}`;
-  // `verified` retired in favour of risk_level (consistent, computed) + community
-  // votes as the future human signal — see the metadata trust model.
-  const votesBadge = option.upvotes > 0 ? `<span class="option-votes">👍 ${option.upvotes}</span>` : '';
-  const riskBadge = renderRiskBadge(option.risk_level);
-  const categoryChips = renderCategoryChips(option.categories);
-  const addedDate = formatAddedDate(option.created_at);
-  const verifiedDate = formatAddedDate(option.last_verified_at);
-  const command = option.command || option.option || '';
-  const pasteable = pasteableCommand(option, command);
-  const mobileClass = TableState.isMobile ? 'mobile-launch-option' : '';
-  const isMatch = optionMatchesActiveFilter(option);
-  const matchFlag = isMatch
-    ? '<span class="option-match-flag" title="Matches your active filter">Matches filter</span>'
-    : '';
-  const description = cleanDescription(option.description);
-  // A wrapper tool now shows its working form as the command itself, so the
-  // Example row would just repeat it — drop the row rather than print it twice.
-  const showExample = option.usage_example && option.usage_example !== pasteable;
-  // Lowercased haystack for the in-expansion filter (command + description).
-  // Keyed on the stored command, which since slop-scraper rev 15 is already
-  // the working `gamemoderun %command%` form.
-  const searchText = escapeHtml(`${command} ${description}`.toLowerCase().trim());
-
-  return `
-    <li class="${CONFIG.CLASSES.launchOption} ${mobileClass}${isMatch ? ' option-match' : ''}" data-search="${searchText}">
-      <div class="${CONFIG.CLASSES.optionCommand} ${TableState.isMobile ? 'mobile-command' : ''}"
-           data-command="${escapeHtml(pasteable)}"
-           role="button"
-           tabindex="0"
-           aria-label="Copy launch option command: ${escapeHtml(pasteable)}"
-           ${TableState.touchDevice ? 'ontouchstart=""' : ''}>
-        <code>${escapeHtml(pasteable)}</code>
-        <span class="copy-indicator" aria-hidden="true">
-          <svg class="ci-icon ci-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <svg class="ci-icon ci-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          <span class="copy-word">Copy</span>
-        </span>
-      </div>
-      ${description ? `
-        <div class="option-description ${TableState.isMobile ? 'mobile-description' : ''}">
-          ${escapeHtml(description)}
-        </div>
-      ` : descriptionPointerHTML({ label: option.source ? humanizeSource(option.source) : '', href: safeHttpUrl(option.source_url) }, escapeHtml)}
-      <button class="option-detail-toggle"
-              type="button"
-              aria-expanded="false"
-              aria-controls="${detailId}">
-        <span class="odt-label">Details</span>
-        <svg class="odt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <div class="option-detail" id="${detailId}">
-        ${(option.effect || showExample) ? `
-          <dl class="option-usage">
-            ${option.effect ? `<div class="option-usage-row"><dt>Effect</dt><dd>${escapeHtml(option.effect)}</dd></div>` : ''}
-            ${showExample ? `<div class="option-usage-row"><dt>Example</dt><dd><code>${escapeHtml(option.usage_example)}</code></dd></div>` : ''}
-          </dl>
-        ` : ''}
-        ${categoryChips ? `<div class="option-cats">${categoryChips}</div>` : ''}
-        <div class="option-meta ${TableState.isMobile ? 'mobile-meta' : ''}">
-          <div class="option-provenance">
-            ${renderSource(option)}
-            ${addedDate ? `<span class="option-date">Added ${addedDate}</span>` : ''}
-            ${verifiedDate ? `<span class="option-date option-verified" title="Last re-checked against its source">Last checked ${verifiedDate}</span>` : ''}
-            ${renderGameEvidence(option)}
-          </div>
-          <div class="option-badges">${matchFlag}${riskBadge}${votesBadge}</div>
-        </div>
-      </div>
-    </li>
-  `;
-}
-
-// --- Metadata badges (slop-scraper columns) --------------------------------
-// risk_level and categories are live and selected by fetchLaunchOptionsForGame.
-// risk_level is set on every published row; categories is often absent or
-// Uncategorized (36% — genuinely obscure game-specific flags), so both renderers
-// stay defensive and emit nothing rather than an empty badge.
-const RISK_LABELS = { safe: 'Safe', caution: 'Caution', experimental: 'Experimental' };
-
-function renderRiskBadge(level) {
-  const label = RISK_LABELS[level];
-  return label ? `<span class="risk-badge risk-${level}">${label}</span>` : '';
-}
-
-function renderCategoryChips(categories) {
-  if (!Array.isArray(categories) || categories.length === 0) return '';
-  return categories
-    .filter(c => c && c !== 'Uncategorized')
-    .map(c => `<span class="cat-chip">${escapeHtml(c)}</span>`)
-    .join('');
-}
-
-// Raw source values are sometimes slugs (e.g. "manual_curation"); present them
-// readably while leaving already-clean names (PCGamingWiki, ProtonDB) untouched.
-function humanizeSource(src) {
-  // 'Source' rather than a name: an unnamed source is not "Community".
-  const s = (src || 'Source').trim();
-  if (s.includes('_')) {
-    const spaced = s.replace(/_/g, ' ');
-    return spaced.charAt(0).toUpperCase() + spaced.slice(1);
-  }
-  return s;
-}
-
-// Link-ready: renders a real link when the scraper provides source_url (see the
-// slop-scraper handoff), otherwise a plain, honest provenance label — no fake
-// "clickable" affordance. safeHttpUrl rejects any scheme but http(s): escaping
-// keeps a URL inside its attribute but cannot stop `javascript:`.
-function renderSource(option) {
-  const label = escapeHtml(humanizeSource(option.source));
-  const href = safeHttpUrl(option.source_url);
-  if (href) {
-    return `<a class="option-source" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="Source: ${label} (opens in a new tab)">${label}</a>`;
-  }
-  return `<span class="option-source" title="Where this launch option was sourced from">${label}</span>`;
-}
-
-// This game's own page for the flag, when it is extra evidence rather than the
-// citation above (slop-scraper rev 21 §1g). Mirrors seoController's
-// renderGameEvidence(); keep the two in step.
-function renderGameEvidence(option) {
-  const href = safeHttpUrl(option.game_source_url);
-  if (!href) return '';
-  const label = escapeHtml(humanizeSource(option.game_source));
-  const checked = formatAddedDate(option.game_verified_at);
-  return `<span class="option-date option-game-source">Also documented for this game on ` +
-    `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${label}</a>` +
-    `${checked ? ` · checked ${checked}` : ''}</span>`;
-}
-
-// created_at is the date the scraper added the option to the database — a real
-// per-batch signal, shown as an "Added" date so users can gauge freshness.
-function formatAddedDate(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 // ============================================================================

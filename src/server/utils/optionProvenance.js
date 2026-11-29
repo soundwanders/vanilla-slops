@@ -19,6 +19,8 @@
  * Kept free of the Supabase client so it is importable from a test.
  */
 
+import { isLinuxOnly } from '../../shared/commandTokens.js';
+
 /**
  * Linux wrappers: tools that run any game, not flags any one game documents.
  *
@@ -59,9 +61,12 @@ export function resolveProvenance(link, option) {
 }
 
 /**
- * Order for one game's options: those the game's own page lists first, then
- * cited Linux wrappers, then the rest; within a tier by votes, then command,
- * so the order is stable.
+ * Order for one game's options. First every option that works on any
+ * platform, then the Linux-only ones (an environment variable or a wrapper
+ * around %command%, per isLinuxOnly), which do nothing on Windows and which
+ * the pages set under their own heading. Within each half: the options the
+ * game's own page lists first, then cited Linux wrappers, then the rest; within
+ * a tier by votes, then command, so the order is stable.
  *
  * Votes are all zero, so ordering by them alone left the list in whatever order
  * PostgREST returned it, and a game's own flags sat among the ones that reach
@@ -80,7 +85,9 @@ export function compareGameOptions(a, b) {
     if (!row.source_url) return 0;
     return LINUX_WRAPPERS.has(row.public_launch_options.command) ? 1 : 2;
   };
-  return (tier(b) - tier(a))
+  const linux = (row) => (isLinuxOnly(row.public_launch_options.command) ? 1 : 0);
+  return (linux(a) - linux(b))
+    || (tier(b) - tier(a))
     || ((b.public_launch_options.upvotes || 0) - (a.public_launch_options.upvotes || 0))
     || a.public_launch_options.command.localeCompare(b.public_launch_options.command);
 }

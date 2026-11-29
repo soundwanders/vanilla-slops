@@ -62,7 +62,9 @@ export function enhanceMobileEmptyState(container) {
 
 export function buffMobileOptions(container) {
   container.classList.add('mobile-enhanced');
-  const interactiveElements = container.querySelectorAll('button, [role="button"]');
+  // Not the Details toggle: its ::after already gives it a 44px hit area, and
+  // an inline 44px min-height would stretch every option's line to fit it.
+  const interactiveElements = container.querySelectorAll('button:not(.option-detail-toggle), [role="button"]');
   interactiveElements.forEach(el => ensureTouchTarget(el));
   // No swipe-to-close: on a scrollable list, "swipe down to dismiss" and
   // "scroll down" are the same motion and fight each other. The Hide Options

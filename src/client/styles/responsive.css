@@ -358,127 +358,6 @@
     box-sizing: border-box;
   }
 
-  .table-container .launch-options-list {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-5);
-    width: 100%;
-    max-width: 100%;
-    padding: 0;
-    margin: 0;
-    list-style: none;
-    box-sizing: border-box;
-  }
-
-  .table-container .launch-option {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    max-width: var(--space-96);
-    padding: var(--space-4);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    gap: var(--space-3);
-    transition: all var(--transition-fast);
-  }
-
-  .table-container .launch-option:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-1px);
-  }
-
-  /* =========================================================================
-     Option card density.
-
-     Measured before this existed: one option card was 520px tall, and 24 of
-     them made a 10,082px list — 11.9 phone screens to read one game. The
-     breakdown was the argument for changing it. Of those 520px, the command
-     itself — the only thing anyone is here to copy — was 52px, or 10%. The
-     Effect/Example block was 176px (34%) and the provenance/risk footer 92px
-     (18%). Two thirds of every card was supporting material, rendered at full
-     size whether or not the reader had asked for it.
-
-     So the card now rests at command + description and puts the rest behind
-     one tap. Nothing is removed; it is the same content, deferred. That takes
-     the list to roughly a quarter of its height, and — the part that matters
-     more than the number — it makes the list skimmable, because a short row
-     reads as an item in a list while a 520px block reads as a page.
-     ========================================================================= */
-
-  /* The accent bar is charming once and oppressive twenty-four times: it is
-     what turned the expansion into a wall of blue. The card already has a
-     border and a shadow, which is enough separation at this size. */
-  .table-container .launch-option::before {
-    content: none;
-  }
-
-  .table-container .option-detail {
-    display: none;
-  }
-
-  .table-container .launch-option.detail-open .option-detail {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .table-container .option-detail-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-1);
-    align-self: flex-start;
-    /* Was 48px to match the other mobile buttons. Dropped to 36px and the touch
-       target restored by the ::after below, which costs no layout height.
-       12px per card does not sound like much until you are on a game with 24
-       options, where it is most of a phone screen of pure scrolling. The copy
-       target above is NOT shrunk — that one is the primary action and keeps its
-       full 44px. */
-    min-height: var(--space-9);
-    padding: var(--space-1) var(--space-3);
-    position: relative;
-    background: none;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-semibold);
-    font-family: inherit;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: color var(--transition-fast), border-color var(--transition-fast);
-  }
-
-  /* Restores a 48px-tall touch target over a 36px-tall control, the same
-     trick .steam-link uses in table.css — the hit area is spent in overflow,
-     not in layout height. */
-  .table-container .option-detail-toggle::after {
-    content: '';
-    position: absolute;
-    inset: -6px -4px;
-  }
-
-  .table-container .option-detail-toggle:hover,
-  .table-container .option-detail-toggle:focus-visible {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-
-  .table-container .odt-chevron {
-    width: 14px;
-    height: 14px;
-    transition: transform var(--transition-fast);
-  }
-
-  .table-container .launch-option.detail-open .odt-chevron {
-    transform: rotate(180deg);
-  }
-
   .table-container .option-command {
     padding: var(--space-3);
     background: var(--color-code-background);
@@ -486,7 +365,7 @@
     border-radius: var(--radius-md);
     font-family: var(--font-family-mono);
     font-size: var(--font-size-xs);
-    color: var(--color-text-primary);
+    color: var(--color-code-text);
     cursor: pointer;
     transition: all var(--transition-fast);
     user-select: all;
@@ -495,7 +374,6 @@
   }
 
   .table-container .option-command:hover {
-    background: var(--color-interactive-hover);
     border-color: var(--color-accent);
   }
 
@@ -719,11 +597,6 @@
       border-color: var(--color-border) !important;
     }
 
-    .launch-option {
-      background: var(--color-surface-raised) !important;
-      border-color: var(--color-border) !important;
-    }
-
     .option-command {
       background: var(--color-code-background) !important;
       border-color: rgba(255, 255, 255, 0.1) !important;
@@ -935,43 +808,9 @@
     background: var(--color-surface);
   }
 
-  .table-container .launch-option {
-    background: var(--color-surface-raised);
-    border-radius: var(--radius-lg);
-    /* Tightened from --space-4/--space-3. A card holding one flag, one line of
-       description and a toggle does not need 16px of breathing room on every
-       side; the border and the surface change already separate it from its
-       neighbour. */
-    padding: var(--space-3);
-    margin-bottom: var(--space-2);
-    border: 1px solid var(--color-border-subtle);
-    transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    transform: translateZ(0);
-  }
-
-  .table-container .launch-option:last-child { margin-bottom: 0; }
-
-  /* The description is the single biggest variable in card height — a two-line
-     flag and a six-line flag produced wildly different cards, which is what
-     made a long list feel like work. Clamped to two lines while collapsed; the
-     Details toggle already exists to reveal the rest, so nothing is lost, it is
-     just no longer all shouted at once. */
-  .table-container .launch-option:not(.detail-open) .option-description {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin-bottom: var(--space-2);
-  }
-
-  .table-container .launch-option.detail-open .option-description {
-    margin-bottom: var(--space-2);
-  }
-
+  /* Background, border and text colour come from the base rule: the box is the
+     dark code panel in both themes, which the tinted command needs. */
   .table-container .option-command {
-    background: var(--color-surface-subtle, #f8f9fa);
-    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     /* Horizontal padding trimmed; the 44px min-height below is untouched, so
        the copy target keeps its full size. */
@@ -979,7 +818,6 @@
     margin-bottom: var(--space-2);
     font-family: var(--font-family-mono);
     font-size: var(--font-size-sm);
-    color: var(--color-text-primary);
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     transform: translateZ(0);
@@ -1004,13 +842,7 @@
 
   .table-container .option-command:active {
     transform: scale(0.98) translateZ(0);
-    background: var(--color-interactive-active, var(--color-accent-subtle));
     border-color: var(--color-accent);
-  }
-
-  .table-container .option-command.copied {
-    background: var(--color-success-subtle, #d1fae5);
-    border-color: var(--color-success, #10b981);
   }
 
   .table-container .close-launch-options {
@@ -1121,7 +953,6 @@
   }
 
   .table-container .games-table tbody tr,
-  .table-container .launch-option,
   .table-container .option-command,
   .suggestion-item {
     will-change: transform;
@@ -1173,7 +1004,6 @@
   .games-table tbody tr:hover { transform: none !important; }
 
 
-  .launch-option:hover,
   .option-command:hover { transform: none !important; }
 
   *:focus-visible {

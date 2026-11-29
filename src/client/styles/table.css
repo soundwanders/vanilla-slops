@@ -522,86 +522,8 @@
   color: var(--color-text-secondary);
 }
 
-.launch-options-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--space-4);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  opacity: 1;
-  animation: launchOptionsFadeIn 0.6s ease-out;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-}
-
-/* Individual launch option cards */
-.launch-option {
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-4);
-  transition: all var(--transition-base);
-  position: relative;
-  overflow: hidden;
-  cursor: default;
-  opacity: 1;
-}
-
-.launch-option::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--space-1);
-  background: var(--gradient-accent);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-}
-
-.launch-option:hover {
-  box-shadow: var(--shadow-xl);
-  transform: scale(1.00375);
-  border-color: var(--color-accent);
-  z-index: var(--z-raised);
-}
-
-/* Prevent hover effects when copying */
-.launch-option:has(.option-command.copied),
-.launch-option:has(.option-command.copy-failed) {
-  transform: none;
-}
-
-/* Per-option disclosure. Desktop shows everything at once and always has, so
-   the button is hidden here and `.option-detail` is left alone — this whole
-   feature exists only inside the mobile media query, where a 520px card times
-   24 options came to 11.9 screens of scrolling. Collapsing in CSS rather than
-   at render time keeps a rotation or a resize correct with no re-render. */
-.option-detail-toggle {
-  display: none;
-}
-
-/* Options that satisfy the active category/risk filter are floated to the top
-   (see createOptionsHTML) and ringed so the user sees why the game matched. */
-.launch-option.option-match {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent);
-}
-
-.option-match-flag {
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-accent);
-  background: var(--color-accent-subtle);
-  padding: 0.1em 0.55em;
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-  letter-spacing: 0.01em;
-}
+/* The option rows (.launch-options-list, .launch-option and everything inside
+   a row except the command box) live in options.css since 1.9.0. */
 
 /* Command display — code on the left, an always-visible copy affordance on the right */
 .option-command {
@@ -703,223 +625,14 @@
 
 .option-command.copy-failed .copy-indicator { color: var(--color-error); }
 
+/* No background change: the box is the dark code panel in both themes, and
+   swapping in --color-interactive-hover left its light text on a pale box. */
 .option-command[tabindex]:focus {
-  background: var(--color-interactive-hover);
   border-color: var(--color-accent);
   outline: 2px solid var(--color-interactive-focus);
   outline-offset: 2px;
   z-index: var(--z-raised);
 }
-
-/* Option description — the primary human answer ("what does this do"), so it
-   reads a step above the muted supporting metadata below it. */
-.option-description {
-  color: var(--color-text-primary);
-  margin-bottom: var(--space-3);
-  line-height: var(--line-height-relaxed);
-  font-size: var(--font-size-sm);
-  -webkit-user-select: text;
-  -moz-user-select: text;
-  -ms-user-select: text;
-  user-select: text;
-}
-
-/* In place of a missing description: where the option is explained. Muted so
-   it never passes for a description; a real link so the slot still helps. */
-.option-description-pointer {
-  color: var(--color-text-secondary);
-}
-
-.option-description-pointer a {
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-
-.option-description-pointer a:hover,
-.option-description-pointer a:focus-visible {
-  text-decoration-thickness: 2px;
-}
-
-/* Per-option usage docs (Effect / Example) — rendered only when the scraper has
-   populated usage_example/effect, so it's simply absent until then. */
-.option-usage {
-  margin: 0 0 var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  /* Grouped into its own inset panel so the curated how-to reads as a distinct
-     block instead of blending into the free-text description above it. */
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3);
-}
-
-.option-usage-row {
-  display: flex;
-  gap: var(--space-2);
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-}
-
-.option-usage-row dt {
-  flex-shrink: 0;
-  min-width: 4.5em;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-text-tertiary);
-  padding-top: 0.15em;
-}
-
-.option-usage-row dd {
-  margin: 0;
-  color: var(--color-text-secondary);
-}
-
-.option-usage-row dd code {
-  font-family: var(--font-family-mono);
-  background: var(--color-code-background);
-  color: var(--color-code-text);
-  padding: 0.1em 0.4em;
-  border-radius: var(--radius-sm);
-  font-size: 0.95em;
-}
-
-/* Option meta information */
-.option-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-/* Metadata badges (slop-scraper: risk_level, categories) — hidden until data lands */
-.option-badges {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.risk-badge {
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-full);
-}
-
-.risk-safe {
-  color: var(--color-success-text);
-  background: var(--color-success-subtle);
-}
-
-.risk-caution {
-  color: var(--color-warning);
-  background: var(--color-warning-subtle);
-}
-
-/* Striking violet — its own risk category, never mistaken for "safe" gray. */
-.risk-experimental {
-  color: var(--color-experimental);
-  background: var(--color-experimental-subtle);
-  border: 1px solid transparent;
-}
-
-.option-cats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1_5);
-  margin-bottom: var(--space-3);
-}
-
-.cat-chip {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-accent);
-  background: var(--color-accent-subtle);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-full);
-}
-
-.option-provenance {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-}
-
-.option-date {
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-}
-
-/* "Last checked {date}" — a positive freshness signal, shown only when the
-   scraper has re-verified the option (null is simply omitted, never "stale"). */
-.option-verified {
-  color: var(--color-success-text);
-}
-
-.option-source {
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  text-decoration: none;
-}
-
-/* Only a real link (source_url present) gets an interactive affordance — a
-   plain provenance label must not pretend to be clickable. */
-a.option-source { cursor: pointer; }
-a.option-source:hover {
-  color: var(--color-accent);
-  text-decoration: underline;
-}
-
-/* This game's own page for the flag, when it is extra evidence rather than the
-   citation (slop-scraper rev 21 §1g). Its own line, below source and dates, and
-   quieter than the citation: it supports the text, it is not what the text
-   says. */
-.option-game-source {
-  flex-basis: 100%;
-}
-
-.option-game-source a {
-  color: var(--color-text-secondary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.option-game-source a:hover {
-  color: var(--color-accent);
-}
-
-/* Icon comes from CSS only — table.js renders the source name as plain text */
-.option-source::before {
-  content: '📝';
-  font-size: var(--font-size-xs);
-}
-
-.option-votes {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--color-success-text);
-  font-weight: var(--font-weight-semibold);
-}
-
-/* No ::before icon — table.js already renders '👍 N' in the badge text */
-
 
 /* Close button */
 .launch-options-close-container {
@@ -975,18 +688,15 @@ a.option-source:hover {
   z-index: var(--z-raised);
 }
 
-/* Copy success and error feedback */
+/* Copy success and error feedback. The box keeps its dark panel, so the tinted
+   command stays readable, and the Copy pill (options.css) carries the colour. */
 .option-command.copied {
   animation: copySuccessAnimation 0.6s ease-out;
-  background-color: var(--color-success) !important;
-  color: var(--color-text-inverse) !important;
   border-color: var(--color-success) !important;
 }
 
 .option-command.copy-failed {
   animation: copyFailedAnimation 0.6s ease-out;
-  background-color: var(--color-error) !important;
-  color: var(--color-text-inverse) !important;
   border-color: var(--color-error) !important;
 }
 
@@ -1321,17 +1031,6 @@ a.option-source:hover {
   .games-table th,
   .games-table td {
     padding: var(--space-3) var(--space-4);
-  }
-  
-  .launch-options-list {
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  }
-}
-
-/* Tablet launch options */
-@media (min-width: 768px) and (max-width: 1024px) {
-  .launch-options-list {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -1946,7 +1645,6 @@ a.option-source:hover {
    11. PERFORMANCE OPTIMIZATIONS
    ============================================================================= */
 
-.launch-option,
 .option-command,
 .launch-options-btn {
   transform: translateZ(0);
@@ -1970,25 +1668,11 @@ a.option-source:hover {
   background: var(--gradient-dark) !important;
 }
 
-[data-theme="dark"] .launch-option {
-  background: var(--color-surface-raised);
-  border-color: var(--color-border);
-}
-
 [data-theme="dark"] .option-command {
   background: var(--color-code-background);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-[data-theme="dark"] .option-command.copied {
-  background-color: var(--color-success) !important;
-  color: var(--color-text-inverse) !important;
-}
-
-[data-theme="dark"] .option-command.copy-failed {
-  background-color: var(--color-error) !important;
-  color: var(--color-text-inverse) !important;
-}
 
 [data-theme="dark"] .launch-options-cell .error {
   background: var(--color-surface);
