@@ -18,6 +18,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.9.0] - 2026-11-29 — Down the list
+
+### Changed
+- **Launch options are a list, not a wall of cards.** Each option is one
+  row: the command and its category on the left, what it does on the right,
+  and one line of risk, source and Details underneath. Effect, example,
+  dates and the game's own citation open in place under Details. Left 4
+  Dead 2's 34 options went from 6,968px of cards to 3,882px at 1440px wide,
+  and from 13,585px to 7,014px on a 390px phone. The same row draws every
+  list on the site: game pages, engine hubs, the guide and the homepage's
+  expanded games.
+- **Risk reads down the left edge** of each row in green, amber or violet,
+  with a key beside the list's title. Commands are tinted (the flag in
+  blue, its value in cream, `%command%` dimmed), and what is copied is
+  unchanged.
+- **Linux-only options have their own section** at the end of a game's
+  list, under "On Linux / Steam Deck": environment variables
+  (`PROTON_NO_ESYNC=1`) and wrappers (`gamemoderun %command%`), which do
+  nothing on Windows. Decided by the command's shape rather than the
+  Proton-Deck tag, because 32 of the 109 tagged options are ordinary game
+  flags.
+- **Game pages get the option filter** the homepage's expanded rows
+  already had, from 8 options up.
+
+### Fixed
+- In light theme, a command box turned pale on keyboard focus (and on
+  hover in the homepage's phone layout) while its text stayed light, so the
+  command was unreadable at the moment of copying.
+- The guide's inline-code styling showed as a pale pill inside its command
+  boxes.
+- A command fitted to its box before the web font loaded could overflow
+  after it. Commands are fitted again once fonts are in.
+
 ## [1.8.5] - 2026-11-29 — Side by side
 
 ### Changed
