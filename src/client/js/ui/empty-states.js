@@ -103,7 +103,7 @@ function createSearchNoResultsHTML(filters) {
     <h3 class="empty-title">No results found${searchTerm ? ` for "${searchTerm}"` : ''}</h3>
     <p class="empty-description">No games match your search criteria.</p>
     <div class="empty-actions ${TableState.isMobile ? 'mobile-actions' : ''}">
-      <button class="${btn} btn-secondary" data-action="clear-search">Clear search</button>
+      <button class="${btn} btn-primary" data-action="clear-search">Clear search</button>
       <button class="${btn} btn-secondary" data-action="clear-filters">Clear all filters</button>
     </div>
     <div class="search-tips ${TableState.isMobile ? 'mobile-tips' : ''}">

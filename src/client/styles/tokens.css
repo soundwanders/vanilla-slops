@@ -278,8 +278,9 @@
   /* Was #7c8797 (3.18:1), then #5f6978 (4.85:1). Still lighter than
      secondary, so the hierarchy holds. 6.59:1 on the page. */
   --color-text-tertiary: #4b5563;
-  /* Was gray-400, 2.56:1 on the white field. */
-  --color-text-placeholder: #7d8898;
+  /* Was gray-400, 2.56:1 on the white field, then #7d8898 (3.54:1). Now
+     4.93:1 on the field and still lighter than tertiary. */
+  --color-text-placeholder: #667080;
   --color-text-disabled: var(--gray-300);
   --color-text-inverse: var(--color-white);
 
@@ -418,9 +419,10 @@
   --color-text-secondary: #b6c0cc;  /* was #9aa6b4 (7.69:1); 10.33:1 */
   /* Was #69737f (3.20:1), then #828c98 (5.58:1). 7.62:1 on the page. */
   --color-text-tertiary: #9ba5b1;
-  /* Was gray-500 (#64748b), 2.83:1 on the search field — hard to read.
-     Now 3.89:1, kept just under tertiary so a hint never reads as a value. */
-  --color-text-placeholder: #808b99;
+  /* Was gray-500 (#64748b), 2.83:1 on the search field, then #808b99
+     (3.89:1). Now 4.96:1, kept just under tertiary so a hint never reads as
+     a value. */
+  --color-text-placeholder: #949eab;
   --color-text-disabled: var(--gray-600);
   --color-text-inverse: var(--gray-900);
 

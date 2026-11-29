@@ -125,3 +125,18 @@ export function pasteableCommand(option, command) {
     example.includes('%command%') && example.startsWith(command);
   return isRunnableFormOfThisCommand ? example : command;
 }
+
+/**
+ * The launch options cell of a game with none. The column header already
+ * says "Launch options", so the cell only says there are none yet.
+ *
+ * @param {string} gameTitle
+ * @returns {string}
+ */
+export function noOptionsCellHTML(gameTitle) {
+  return `
+    <span class="no-options-text" aria-label="No launch options for ${escapeHtml(gameTitle)} yet">
+      <span class="no-options-label">None yet</span>
+    </span>
+  `;
+}

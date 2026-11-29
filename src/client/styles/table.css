@@ -499,6 +499,10 @@
   border-radius: var(--radius-lg);
 }
 
+.option-filter-input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
 .option-filter-input:focus {
   outline: none;
   border-color: var(--color-accent);
@@ -1366,6 +1370,14 @@ a.option-source:hover {
   margin: var(--space-8) 0;
 }
 
+/* The two "nothing matched" panels are dead ends with a way out, so their edge
+   is the primary button's blue. "Couldn't load any games" (database-empty) is a
+   failure, not a dead end, and keeps the neutral edge. */
+.empty-table-state.search-no-results,
+.empty-table-state.all-games-filtered {
+  border-color: var(--color-accent);
+}
+
 .empty-icon {
   font-size: 4rem;
   margin-bottom: var(--space-6);
@@ -2011,6 +2023,11 @@ a.option-source:hover {
 [data-theme="dark"] .empty-table-state {
   background: var(--gradient-dark);
   border-color: var(--color-border);
+}
+
+[data-theme="dark"] .empty-table-state.search-no-results,
+[data-theme="dark"] .empty-table-state.all-games-filtered {
+  border-color: var(--color-accent);
 }
 
 [data-theme="dark"] .stat-card {

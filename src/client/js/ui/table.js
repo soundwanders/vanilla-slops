@@ -8,7 +8,7 @@ import { slugify } from '../../../shared/slugify.js';
 import { safeHttpUrl } from '../../../shared/safeUrl.js';
 import { descriptionPointerHTML } from '../../../shared/descriptionPointer.js';
 import { MOBILE_BREAKPOINT } from '../constants.js';
-import { CONFIG, TableState, getTableContainer, getOpenLaunchOptionsCount, escapeHtml, pasteableCommand, isCopyActivationKey } from './table-shared.js';
+import { CONFIG, TableState, getTableContainer, getOpenLaunchOptionsCount, escapeHtml, pasteableCommand, isCopyActivationKey, noOptionsCellHTML } from './table-shared.js';
 import {
   buffMobileTableView, buffMobileTouch, buffMobileOptions,
   isMobileDevice, getSafeAreaInsets, ensureTouchTarget, setupMobileEventListeners
@@ -196,12 +196,7 @@ function generateLaunchOptionsButton(gameId, gameTitle, optionsCount) {
       </button>
     `;
   }
-  return `
-    <span class="no-options-text" aria-label="No known launch options for ${escapeHtml(gameTitle)} yet">
-      <span class="no-options-icon" aria-hidden="true">—</span>
-      <span class="no-options-label">No known options yet</span>
-    </span>
-  `;
+  return noOptionsCellHTML(gameTitle);
 }
 
 // ============================================================================
