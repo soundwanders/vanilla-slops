@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  renderOptionRow, renderOptionList, renderOptionsHead, OPTION_FILTER_THRESHOLD,
+  renderOptionRow, renderOptionList, renderOptionsHead, OPTION_FILTER_THRESHOLD, optionMatches,
   humanizeSource, formatAddedDate, pasteableCommand,
 } from '../optionRow.js';
 
@@ -205,5 +205,68 @@ describe('review fixes (1.9.0)', () => {
 
   it('names each Details button after its command', () => {
     expect(renderOptionRow(NOVID, ctx, 0)).toMatch(/<span class="odt-label">Details<\/span><span class="sr-only"> for -novid<\/span>/);
+  });
+});
+
+// 1.10.0: category chips narrow a long list in place, and the lists sit in one
+// block whose own width lays them out (one column or two).
+describe('category chips', () => {
+  const PERF = { ...HIGH, id: 'p', command: '-threads', categories: ['Performance'] };
+  const DUAL = { ...NOVID, id: 'x', command: '-dual', categories: ['Display', 'Performance'] };
+  const NONE = { ...HIGH, id: 'n', command: '-none', categories: ['Uncategorized'] };
+  const many = [NOVID, PERF, DUAL, NONE, HIGH, { ...PERF, id: 'p2', command: '-p2' }, { ...DUAL, id: 'x2', command: '-x2' }, { ...NONE, id: 'n2', command: '-n2' }];
+
+  it('tags each row with its groups, "Other" when it has none', () => {
+    expect(renderOptionRow(DUAL, ctx, 0)).toContain('data-groups="Display|Performance"');
+    expect(renderOptionRow(NONE, ctx, 0)).toContain('data-groups="Other"');
+    expect(renderOptionRow(HIGH, ctx, 0)).toContain('data-groups="Other"');
+  });
+
+  it('offers All plus one chip per group, most options first and Other last', () => {
+    const html = renderOptionsHead(many, { escapeHtml });
+    const chips = [...html.matchAll(/<button type="button" class="option-chip" data-group="([^"]*)" aria-pressed="(true|false)">([^<]+)<span class="option-chip-count">(\d+)<\/span>/g)]
+      .map((m) => [m[1], m[2], m[3].trim(), Number(m[4])]);
+    expect(chips).toEqual([
+      ['', 'true', 'All', 8],
+      ['Performance', 'false', 'Performance', 4],
+      ['Display', 'false', 'Display', 2],
+      ['Skip-Intro', 'false', 'Skip-Intro', 1],
+      ['Other', 'false', 'Other', 3],
+    ]);
+    expect(html).toContain('<div class="option-chips" role="group" aria-label="Show by category">');
+  });
+
+  it('offers no chips below the filter threshold, or with only one group', () => {
+    expect(renderOptionsHead(many.slice(0, 7), { escapeHtml })).not.toContain('option-chips');
+    const oneGroup = many.map((o, i) => ({ ...o, id: `g${i}`, categories: ['Display'] }));
+    expect(renderOptionsHead(oneGroup, { escapeHtml })).not.toContain('option-chips');
+  });
+
+  it('renders the chips hidden alongside the filter, for script to reveal', () => {
+    expect(renderOptionsHead(many, { escapeHtml, filterHidden: true })).toContain('<div class="option-chips" role="group" aria-label="Show by category" hidden>');
+  });
+
+  it('escapes a group name', () => {
+    const evil = { ...NOVID, id: 'e', categories: ['"><img src=x>'] };
+    const html = renderOptionsHead([...many, evil], { escapeHtml }) + renderOptionRow(evil, ctx, 0);
+    expect(html).not.toContain('<img');
+  });
+
+  it('wraps the lists in one block, the width the layout reads', () => {
+    const html = renderOptionList([NOVID, ESYNC], ctx);
+    expect(html.startsWith('<div class="options-block">')).toBe(true);
+    expect(html.trim().endsWith('</div>')).toBe(true);
+  });
+});
+
+describe('optionMatches', () => {
+  it('matches the query against command and description, and the chip against the groups', () => {
+    expect(optionMatches({ search: '-novid skip intro', groups: 'Skip-Intro' }, '', '')).toBe(true);
+    expect(optionMatches({ search: '-novid skip intro', groups: 'Skip-Intro' }, 'skip', '')).toBe(true);
+    expect(optionMatches({ search: '-novid skip intro', groups: 'Skip-Intro' }, 'vulkan', '')).toBe(false);
+    expect(optionMatches({ search: '-dual', groups: 'Display|Performance' }, '', 'Performance')).toBe(true);
+    expect(optionMatches({ search: '-dual', groups: 'Display|Performance' }, '', 'Audio')).toBe(false);
+    expect(optionMatches({ search: '-dual', groups: 'Display|Performance' }, 'dual', 'Display')).toBe(true);
+    expect(optionMatches({ search: '-dual', groups: 'Display|Performance' }, 'nope', 'Display')).toBe(false);
   });
 });

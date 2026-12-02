@@ -353,6 +353,16 @@
      surface; this is 4.65:1. */
   --color-warning-text: var(--warning-700);
 
+  /* The one fill for every control that carries text (1.10.0): Options/Hide,
+     primary buttons, pagination, applied chips. Solid, never a gradient: the
+     old gradient's middle, where the label sat, gave white 4.1:1 and
+     near-black 4.33:1. White on this is 7.56:1, and 9.46:1 on hover. A dark
+     fill with light text is also what forced-dark phones leave alone. */
+  --color-action: #075985;
+  --color-action-hover: #0c4a6e;
+  --color-on-action: #ffffff;
+  --color-action-edge: #075985;
+
   /* Experimental risk — a striking violet, its own category apart from caution's
      amber. On light a deeper violet holds contrast; dark gets the neon sheen. */
   --color-experimental: #6d28d9;
@@ -469,6 +479,15 @@
   --color-warning-hover: var(--warning-400);
   --color-warning-subtle: rgba(245, 158, 11, 0.1);
   --color-warning-text: var(--color-warning);   /* 8.04:1 on the surface */
+
+  /* Same fill as light. Against this page it is only 2.52:1, so the edge is a
+     lighter blue (5.33:1 on the page, 4.32:1 on raised surfaces) that keeps
+     a button's outline crisp; the "nothing matched" panels' dashed edge uses
+     it too, so the two always match. */
+  --color-action: #075985;
+  --color-action-hover: #0c4a6e;
+  --color-on-action: #ffffff;
+  --color-action-edge: #2a8fca;
 
   /* Luminous neon violet — the dark-theme counterpart to the ice-blue accent. */
   --color-experimental: #b794ff;

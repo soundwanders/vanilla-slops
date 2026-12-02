@@ -334,9 +334,9 @@
   justify-content: center;
   align-items: center;
   gap: var(--space-2);
-  background: var(--gradient-accent);
-  color: var(--color-text-inverse);
-  border: none;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  border: 1px solid var(--color-action-edge);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-lg);
   touch-action: manipulation;
@@ -366,7 +366,7 @@
    translateZ(0) in responsive.css outranks it) and bloom from shadow-sm to
    shadow-lg, which read as the button swelling under the pointer. */
 .launch-options-btn:hover {
-  background: linear-gradient(135deg, var(--brand-500) 0%, var(--brand-700) 100%);
+  background: var(--color-action-hover);
 }
 
 /* The label toggles between "Options" and "Hide". Reserving the longer word's
@@ -440,7 +440,7 @@
   min-width: var(--space-6);
   height: var(--space-6);
   background: var(--color-white);
-  color: var(--brand-700);
+  color: var(--color-action);
   border-radius: var(--radius-full);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
@@ -776,8 +776,8 @@
   padding: var(--space-3) var(--space-6);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-white);
-  background: var(--color-accent);
+  color: var(--color-on-action);
+  background: var(--color-action);
   border: none;
   border-radius: var(--radius-lg);
   cursor: pointer;
@@ -785,7 +785,7 @@
 }
 
 .table-error-retry:hover {
-  background: var(--color-accent-hover);
+  background: var(--color-action-hover);
   transform: translateY(-1px);
 }
 
@@ -965,7 +965,7 @@
 }
 
 .toggle-checkbox:checked + .toggle-slider {
-  background: var(--color-accent);
+  background: var(--color-action);
 }
 
 .toggle-checkbox:checked + .toggle-slider::before {
@@ -1070,11 +1070,11 @@
 }
 
 /* The two "nothing matched" panels are dead ends with a way out, so their edge
-   is the primary button's blue. "Couldn't load any games" (database-empty) is a
-   failure, not a dead end, and keeps the neutral edge. */
+   is the primary button's edge colour. "Couldn't load any games"
+   (database-empty) is a failure, not a dead end, and keeps the neutral edge. */
 .empty-table-state.search-no-results,
 .empty-table-state.all-games-filtered {
-  border-color: var(--color-accent);
+  border-color: var(--color-action-edge);
 }
 
 .empty-icon {
@@ -1166,9 +1166,9 @@
 }
 
 .suggestion-chip:hover {
-  background: var(--color-accent);
-  color: var(--color-text-inverse);
-  border-color: var(--color-accent);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  border-color: var(--color-action-edge);
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
 }
@@ -1198,15 +1198,15 @@
 }
 
 .btn-primary {
-  background: var(--gradient-accent);
-  color: var(--color-text-inverse);
-  border-color: var(--color-accent);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  border-color: var(--color-action-edge);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
-  background: linear-gradient(135deg, var(--brand-500) 0%, var(--brand-700) 100%);
+  background: var(--color-action-hover);
 }
 
 .btn-secondary {
@@ -1711,7 +1711,7 @@
 
 [data-theme="dark"] .empty-table-state.search-no-results,
 [data-theme="dark"] .empty-table-state.all-games-filtered {
-  border-color: var(--color-accent);
+  border-color: var(--color-action-edge);
 }
 
 [data-theme="dark"] .stat-card {

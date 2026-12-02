@@ -47,8 +47,8 @@ textarea:focus-visible {
   position: absolute;
   top: -60px;
   left: 6px;
-  background: var(--color-accent);
-  color: var(--color-text-inverse);
+  background: var(--color-action);
+  color: var(--color-on-action);
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
   text-decoration: none;

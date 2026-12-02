@@ -739,15 +739,15 @@ fieldset,
 }
 
 .pagination-btn-active {
-  background-color: var(--color-accent);
-  color: var(--color-text-inverse);
-  border-color: var(--color-accent);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+  border-color: var(--color-action-edge);
   font-weight: var(--font-weight-semibold);
 }
 
 .pagination-btn-active:hover {
-  background-color: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
+  background-color: var(--color-action-hover);
+  border-color: var(--color-action-edge);
 }
 
 .pagination-btn-prev,
@@ -762,9 +762,9 @@ fieldset,
 
 .pagination-btn-prev:hover,
 .pagination-btn-next:hover {
-  background-color: var(--color-accent);
-  color: var(--color-text-inverse);
-  border-color: var(--color-accent);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+  border-color: var(--color-action-edge);
 }
 
 .pagination-btn-page:hover:not(.pagination-btn-active) {
@@ -838,14 +838,14 @@ fieldset,
   font-size: var(--font-size-xs);
   min-width: auto;
   height: 2rem;
-  background-color: var(--color-accent);
-  color: var(--color-text-inverse);
-  border-color: var(--color-accent);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+  border-color: var(--color-action-edge);
 }
 
 .pagination-btn-go:hover {
-  background-color: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
+  background-color: var(--color-action-hover);
+  border-color: var(--color-action-edge);
 }
 
 /* Pagination responsive */
@@ -875,16 +875,15 @@ fieldset,
   border-color: var(--color-border);
   color: var(--color-text-primary);
 }
-/* The accent-filled buttons need dark text on the bright ice-blue accent — the
-   rule above (same specificity as .pagination-btn-active/-go) was overriding
-   their color to muted gray, killing contrast. Restore the inverse text. */
+/* The rule above (same specificity as .pagination-btn-active/-go) would turn
+   the filled buttons' text muted grey. Restore the action text. */
 [data-theme="dark"] .pagination-btn-active,
 [data-theme="dark"] .pagination-btn-go {
-  color: var(--color-text-inverse);
+  color: var(--color-on-action);
 }
 [data-theme="dark"] .pagination-btn-active:hover,
 [data-theme="dark"] .pagination-btn-go:hover {
-  color: var(--color-text-inverse);
+  color: var(--color-on-action);
 }
 [data-theme="dark"] .pagination-jump-input {
   background-color: var(--color-surface);
@@ -999,9 +998,9 @@ fieldset,
    it again releases the filter, so the title reflects that: the control is a
    toggle, and looking like a toggle is what makes the second click findable. */
 .ob-chip.is-applied {
-  color: var(--color-white, #fff);
-  background: var(--color-accent);
-  border-color: var(--color-accent);
+  color: var(--color-on-action);
+  background: var(--color-action);
+  border-color: var(--color-action-edge);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -1012,9 +1011,9 @@ fieldset,
 
 .ob-chip.is-applied:hover,
 .ob-chip.is-applied:focus-visible {
-  color: var(--color-white, #fff);
-  background: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
+  color: var(--color-on-action);
+  background: var(--color-action-hover);
+  border-color: var(--color-action-edge);
 }
 
 /* The command keeps its real syntax. `-novid` is the string that gets pasted

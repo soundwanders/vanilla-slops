@@ -193,36 +193,19 @@
   }
 }
 
+/* The copied pulse is a ring around the command box, never a fill: the box
+   stays the dark code panel so the tinted command stays readable, and the Copy
+   pill carries the green (options.css). */
 @keyframes copySuccessAnimation {
-  0% {
-    transform: scale(1);
-    background-color: var(--color-code-background);
-  }
-  50% {
-    transform: scale(1.02);
-    background-color: var(--color-success);
-    color: var(--color-text-inverse);
-  }
-  100% {
-    transform: scale(1);
-    background-color: var(--color-code-background);
-  }
+  0% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+  50% { transform: scale(1.02); box-shadow: 0 0 0 3px var(--color-success-subtle); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
 }
 
 @keyframes copyFailedAnimation {
-  0% {
-    transform: scale(1);
-    background-color: var(--color-code-background);
-  }
-  50% {
-    transform: scale(1.02);
-    background-color: var(--color-error);
-    color: var(--color-text-inverse);
-  }
-  100% {
-    transform: scale(1);
-    background-color: var(--color-code-background);
-  }
+  0% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+  50% { transform: scale(1.02); box-shadow: 0 0 0 3px var(--color-error-subtle); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
 }
 
 @keyframes checkmark {
@@ -291,8 +274,8 @@
 /* Search suggestion highlight animation */
 @keyframes highlightGlow {
   from {
-    background: var(--color-accent);
-    color: var(--color-text-inverse);
+    background: var(--color-action);
+    color: var(--color-on-action);
   }
   to {
     background: var(--color-accent-subtle);
@@ -316,16 +299,6 @@
 @keyframes loadingStripes {
   0% { background-position: right var(--space-3) center, 0 0; }
   100% { background-position: right var(--space-3) center, 15px 0; }
-}
-
-/* Close all button pulse animation */
-@keyframes closeAllPulse {
-  0%, 100% {
-    transform: translateX(0) scale(1);
-  }
-  50% {
-    transform: translateX(0) scale(1.05);
-  }
 }
 
 /* Success feedback animation */

@@ -126,3 +126,12 @@ describe('the option list on a game page', () => {
     expect(await html(CS2, [])).not.toContain('options-head');
   });
 });
+
+// 1.10.0: the options section may run wider than the 900px prose column, so a
+// desktop gets two columns of side-by-side rows.
+describe('the options section', () => {
+  it('is its own section, which the stylesheet lets run wider', async () => {
+    const page = await html(CS2, [OPTION]);
+    expect(page).toContain('<section class="game-options" aria-label="Launch options">');
+  });
+});

@@ -1,7 +1,6 @@
 import { MOBILE_BREAKPOINT, TOUCH_TARGET_MIN_PX } from '../constants.js';
 
 export const CONFIG = {
-  CLOSE_ALL_THRESHOLD: 2,
   ANIMATION_DELAY: 300,
   FEEDBACK_DURATION: 2000,
   MOBILE_BREAKPOINT,
@@ -9,8 +8,7 @@ export const CONFIG = {
   SELECTORS: {
     tableContainer: '#table-container',
     launchOptionsRow: '.launch-options-row.is-open',
-    launchOptionsBtn: '.launch-options-btn',
-    closeAllBtn: '#close-all-launch-options-btn'
+    launchOptionsBtn: '.launch-options-btn'
   },
   CLASSES: {
     gamesTable: 'games-table',
@@ -18,7 +16,6 @@ export const CONFIG = {
     launchOptionsCell: 'launch-options-cell',
     launchOption: 'launch-option',
     optionCommand: 'option-command',
-    closeAllBtn: 'close-all-btn',
     emptyTableState: 'empty-table-state',
     mobileResponsive: 'mobile-responsive-table'
   },

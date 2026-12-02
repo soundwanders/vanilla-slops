@@ -140,10 +140,11 @@ export function renderOptionRow(option, ctx, index) {
     gameEvidenceHTML(option, esc),
   ].filter(Boolean).join(' · ');
 
+  const groups = esc(optionGroups(option).join('|'));
   const itemClass = ['launch-option', risk && `risk-rail-${risk}`, isMatch && 'option-match'].filter(Boolean).join(' ');
   const searchText = esc(`${command} ${description}`.toLowerCase().trim());
 
-  return `<li class="${itemClass}" data-search="${searchText}">
+  return `<li class="${itemClass}" data-search="${searchText}" data-groups="${groups}">
   <div class="option-lead">
     <div class="option-command" data-command="${esc(pasteable)}" role="button" tabindex="0" aria-label="Copy launch option: ${esc(pasteable)}">
       <code>${tintCommandHTML(pasteable, esc)}</code>
@@ -199,16 +200,68 @@ export function renderOptionList(options, ctx) {
 
   let i = 0;
   const rows = (list) => list.map((o) => renderOptionRow(o, ctx, i++)).join('\n');
-  let html = `<ul class="launch-options-list">\n${rows(first)}\n</ul>`;
+  let html = `<div class="options-block">\n<ul class="launch-options-list">\n${rows(first)}\n</ul>`;
   if (split) {
     const h = `h${ctx.tierLevel === 4 ? 4 : 3}`;
     html += `\n<${h} class="options-tier">On Linux / Steam Deck</${h}>\n<ul class="launch-options-list options-linux">\n${rows(linux)}\n</ul>`;
   }
-  return html;
+  // One block around the lists: its width, not the viewport's, decides one
+  // column or two (options.css), because the homepage's expansion is narrower
+  // than a game page at the same window width.
+  return `${html}\n</div>`;
 }
 
-/** A list this long or longer gets an in-place filter. */
+/** A list this long or longer gets an in-place filter and category chips. */
 export const OPTION_FILTER_THRESHOLD = 8;
+
+/** The chip for options with no category. */
+export const OTHER_GROUP = 'Other';
+
+/**
+ * The groups an option belongs to, for the category chips: its categories
+ * except "Uncategorized", or "Other" when that leaves none.
+ * @param {{categories?: string[]}} option
+ * @returns {string[]}
+ */
+export function optionGroups(option) {
+  const cats = Array.isArray(option.categories)
+    ? option.categories.filter((c) => c && c !== 'Uncategorized')
+    : [];
+  return cats.length ? cats : [OTHER_GROUP];
+}
+
+/**
+ * Whether a row shows under the filter text and the chosen chip. Both pages'
+ * scripts use the same rule (game-copy.js keeps a copy; keep them in step).
+ * @param {{search: string, groups: string}} row - data-search and data-groups
+ * @param {string} query - Lowercased, trimmed filter text ('' for none)
+ * @param {string} group - The chosen chip's group ('' for All)
+ * @returns {boolean}
+ */
+export function optionMatches(row, query, group) {
+  if (query && !(row.search || '').includes(query)) return false;
+  if (group && !(row.groups || '').split('|').includes(group)) return false;
+  return true;
+}
+
+// "All N", then one chip per group (most options first, "Other" last). Only
+// worth offering when there are two groups to choose between.
+function chipsMarkup(options, ctx) {
+  const esc = ctx.escapeHtml;
+  const counts = new Map();
+  for (const o of options) for (const g of optionGroups(o)) counts.set(g, (counts.get(g) || 0) + 1);
+  if (counts.size < 2) return '';
+  const order = [...counts.entries()]
+    .filter(([g]) => g !== OTHER_GROUP)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  if (counts.has(OTHER_GROUP)) order.push([OTHER_GROUP, counts.get(OTHER_GROUP)]);
+  const chip = (group, label, n, on) =>
+    `<button type="button" class="option-chip" data-group="${esc(group)}" aria-pressed="${on}">${esc(label)} <span class="option-chip-count">${n}</span></button>`;
+  return `<div class="option-chips" role="group" aria-label="Show by category"${ctx.filterHidden ? ' hidden' : ''}>` +
+    chip('', 'All', options.length, true) +
+    order.map(([g, n]) => chip(g, g, n, false)).join('') +
+    '</div>';
+}
 
 /**
  * The list's header: its title and count, a key to the risk colours the rows
@@ -228,6 +281,7 @@ export function renderOptionsHead(options, ctx) {
     .filter(([level]) => present.has(level))
     .map(([level, label]) => `<li class="risk-key risk-key-${level}">${label}</li>`)
     .join('');
+  const chips = count >= OPTION_FILTER_THRESHOLD ? chipsMarkup(options, ctx) : '';
   const filter = count >= OPTION_FILTER_THRESHOLD
     ? `<div class="option-filter"${ctx.filterHidden ? ' hidden' : ''}>` +
       `<input type="search" class="option-filter-input" placeholder="Filter these ${count} options…" aria-label="Filter these launch options" />` +
@@ -237,5 +291,6 @@ export function renderOptionsHead(options, ctx) {
   <${h} class="options-title">Launch options <span class="options-head-count">${count}</span></${h}>
   ${legend ? `<ul class="risk-legend" aria-label="Risk levels">${legend}</ul>` : ''}
   ${filter}
+  ${chips}
 </div>`;
 }

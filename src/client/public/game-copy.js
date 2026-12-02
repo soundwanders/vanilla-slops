@@ -64,37 +64,58 @@
     if (label) label.textContent = open ? 'Less' : 'Details';
   }
 
-  // The filter is rendered hidden, so a page without script never shows a box
-  // that does nothing. Same match as the homepage: command and description.
+  // The filter and the category chips are rendered hidden, so a page without
+  // script never shows a control that does nothing. The match is the
+  // homepage's (optionMatches in src/shared/optionRow.js); keep them in step.
+  function matches(li, query, group) {
+    if (query && (li.getAttribute('data-search') || '').indexOf(query) === -1) return false;
+    if (group && (li.getAttribute('data-groups') || '').split('|').indexOf(group) === -1) return false;
+    return true;
+  }
+
   function setupFilter() {
     var box = document.querySelector('.option-filter');
     var input = box && box.querySelector('.option-filter-input');
     if (!input) return;
     box.hidden = false;
+    var chipRow = document.querySelector('.option-chips');
+    if (chipRow) chipRow.hidden = false;
+    var chips = chipRow ? chipRow.querySelectorAll('.option-chip') : [];
     var items = document.querySelectorAll('.launch-option');
     var counter = box.querySelector('.option-filter-count');
     var empty = document.querySelector('.option-filter-empty');
     var tier = document.querySelector('.options-tier');
     var linux = document.querySelector('.options-linux');
-    input.addEventListener('input', function () {
+    var group = '';
+    function apply() {
       var q = input.value.trim().toLowerCase();
       var visible = 0;
       var linuxVisible = 0;
       for (var i = 0; i < items.length; i++) {
         var li = items[i];
-        var show = !q || (li.getAttribute('data-search') || '').indexOf(q) !== -1;
+        var show = matches(li, q, group);
         li.style.display = show ? '' : 'none';
         if (show) {
           visible++;
           if (linux && linux.contains(li)) linuxVisible++;
         }
       }
-      if (counter) counter.textContent = q ? visible + ' of ' + items.length + ' shown' : '';
-      if (empty) empty.hidden = !(q && visible === 0);
+      var narrowed = Boolean(q || group);
+      if (counter) counter.textContent = narrowed ? visible + ' of ' + items.length + ' shown' : '';
+      if (empty) empty.hidden = !(narrowed && visible === 0);
       // The Linux heading goes with its last visible row. Same as table.js.
       if (tier) tier.hidden = !linuxVisible;
       if (visible) fitCommands();
-    });
+    }
+    input.addEventListener('input', apply);
+    for (var c = 0; c < chips.length; c++) {
+      chips[c].addEventListener('click', function (e) {
+        var chosen = e.currentTarget;
+        group = chosen.getAttribute('data-group') || '';
+        for (var k = 0; k < chips.length; k++) chips[k].setAttribute('aria-pressed', String(chips[k] === chosen));
+        apply();
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', function () {

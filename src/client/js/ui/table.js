@@ -5,7 +5,8 @@ import { visitorMessage } from '../apiError.js';
 // transcribed: this was a hand-copied duplicate until 2026-08-22, and while the
 // two copies still matched, nothing anywhere checked that they did.
 import { slugify } from '../../../shared/slugify.js';
-import { renderOptionList, renderOptionsHead } from '../../../shared/optionRow.js';
+import { renderOptionList, renderOptionsHead, optionMatches } from '../../../shared/optionRow.js';
+import { mountHomingBar } from './homing.js';
 import { MOBILE_BREAKPOINT } from '../constants.js';
 import { CONFIG, TableState, getTableContainer, getOpenLaunchOptionsCount, escapeHtml, isCopyActivationKey, noOptionsCellHTML } from './table-shared.js';
 import {
@@ -279,12 +280,13 @@ async function handleLaunchOptionsClick(e) {
     button.classList.add('loading');
     button.setAttribute('aria-busy', 'true');
     showLaunchOptionsLoading(gameId);
+    markActiveGame(gameId, true);
 
     const launchOptions = await fetchLaunchOptions(gameId, true);
     displayLaunchOptions(gameId, launchOptions);
     setButtonHideState(button, originalContent);
     TableState.openLaunchOptionsRows.add(gameId);
-    updateCloseAllButton();
+    refreshHoming();
   } catch (error) {
     showLaunchOptionsError(gameId, visitorMessage(error));
     setButtonShowState(button, originalContent);
@@ -419,22 +421,33 @@ function setupOptionFilter(row) {
   const input = row.querySelector('.option-filter-input');
   if (!input) return;
   const items = [...row.querySelectorAll('.launch-option')];
+  const chips = [...row.querySelectorAll('.option-chip')];
   const counter = row.querySelector('.option-filter-count');
   const empty = row.querySelector('.option-filter-empty');
+  let group = '';
 
-  input.addEventListener('input', () => {
-    const q = input.value.trim().toLowerCase();
+  // The filter text and the chosen chip narrow together (optionMatches).
+  const apply = () => {
+    const query = input.value.trim().toLowerCase();
     let visible = 0;
     items.forEach((li) => {
-      const hay = li.dataset.search || li.textContent.toLowerCase();
-      const show = !q || hay.includes(q);
+      const show = optionMatches({ search: li.dataset.search || '', groups: li.dataset.groups || '' }, query, group);
       li.style.display = show ? '' : 'none';
       if (show) visible++;
     });
-    if (counter) counter.textContent = q ? `${visible} of ${items.length} shown` : '';
-    if (empty) empty.hidden = !(q && visible === 0);
+    const narrowed = Boolean(query || group);
+    if (counter) counter.textContent = narrowed ? `${visible} of ${items.length} shown` : '';
+    if (empty) empty.hidden = !(narrowed && visible === 0);
     hideEmptyTier(row);
-  });
+    if (visible) fitCommandText(row);
+  };
+
+  input.addEventListener('input', apply);
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    group = chip.dataset.group || '';
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    apply();
+  }));
 }
 
 // The "On Linux / Steam Deck" heading goes when the filter leaves its list
@@ -570,84 +583,16 @@ function setButtonShowState(button, originalContent = null) {
 // CLOSE ALL
 // ============================================================================
 
-function updateCloseAllButton() {
-  const openCount = getOpenLaunchOptionsCount();
-  if (openCount >= CONFIG.CLOSE_ALL_THRESHOLD) showCloseAllButton();
-  else hideCloseAllButton();
+// The open game's row glows and the homing bar follows the scroll (homing.js).
+// Only one game is ever open: handleLaunchOptionsClick closes the others first.
+let homing = null;
+function refreshHoming() {
+  homing?.update();
 }
 
-function showCloseAllButton() {
-  let closeAllBtn = document.getElementById('close-all-launch-options-btn');
-  if (!closeAllBtn) {
-    closeAllBtn = createCloseAllButton();
-    document.body.appendChild(closeAllBtn);
-  }
-  closeAllBtn.style.display = 'flex';
-  setTimeout(() => closeAllBtn.classList.add('visible'), 10);
-}
-
-function hideCloseAllButton() {
-  const closeAllBtn = document.getElementById('close-all-launch-options-btn');
-  if (closeAllBtn) {
-    closeAllBtn.classList.remove('visible');
-    setTimeout(() => { closeAllBtn.style.display = 'none'; }, CONFIG.ANIMATION_DELAY);
-  }
-}
-
-function createCloseAllButton() {
-  const btn = document.createElement('button');
-  btn.id = 'close-all-launch-options-btn';
-  btn.className = `${CONFIG.CLASSES.closeAllBtn} ${TableState.isMobile ? 'mobile-close-all' : ''}`;
-  btn.innerHTML = TableState.isMobile
-    ? `<span class="close-all-icon mobile-icon" aria-hidden="true">✕</span><span class="close-all-text mobile-text">Close All</span>`
-    : `<span class="close-all-icon" aria-hidden="true">✕</span><span class="close-all-text">Close All Options</span>`;
-  btn.setAttribute('aria-label', 'Close all open launch options');
-  btn.setAttribute('title', 'Close all open launch options (Esc key)');
-  if (TableState.isMobile) ensureTouchTarget(btn);
-  return btn;
-}
-
-function handleCloseAllClick(e) {
-  e.preventDefault();
-  e.stopPropagation();
-
-  const button = e.currentTarget;
-  button.classList.add('clicked');
-
-  if (TableState.touchDevice && 'vibrate' in navigator) navigator.vibrate(100);
-
-  const closedCount = closeAllLaunchOptions();
-  if (closedCount > 0) showCloseAllFeedback(closedCount);
-
-  setTimeout(() => button.classList.remove('clicked'), 200);
-}
-
-function showCloseAllFeedback(count) {
-  const feedback = document.createElement('div');
-  feedback.className = `close-all-feedback ${TableState.isMobile ? 'mobile-feedback' : ''}`;
-  feedback.textContent = `${count} option${count !== 1 ? 's' : ''} closed`;
-
-  const closeBtn = document.getElementById('close-all-launch-options-btn');
-  if (closeBtn) {
-    const rect = closeBtn.getBoundingClientRect();
-    feedback.style.position = 'fixed';
-    if (TableState.isMobile) {
-      feedback.style.top = `${rect.top - 50}px`;
-      feedback.style.left = '50%';
-      feedback.style.transform = 'translateX(-50%)';
-    } else {
-      feedback.style.right = `${window.innerWidth - rect.left + 10}px`;
-      feedback.style.top = `${rect.top + rect.height / 2}px`;
-      feedback.style.transform = 'translateY(-50%)';
-    }
-  }
-
-  document.body.appendChild(feedback);
-  setTimeout(() => feedback.classList.add('visible'), 10);
-  setTimeout(() => {
-    feedback.classList.remove('visible');
-    setTimeout(() => feedback.remove(), CONFIG.ANIMATION_DELAY);
-  }, CONFIG.FEEDBACK_DURATION);
+function markActiveGame(gameId, active) {
+  document.querySelector(`tr.game-row[data-game-id="${CSS.escape(String(gameId))}"]`)
+    ?.classList.toggle('is-active-game', active);
 }
 
 // ============================================================================
@@ -748,9 +693,10 @@ function closeLaunchOptions(gameId) {
     setTimeout(() => row.remove(), CONFIG.ANIMATION_DELAY);
   }
   if (button) setButtonShowState(button);
+  markActiveGame(gameId, false);
 
   TableState.openLaunchOptionsRows.delete(gameId);
-  updateCloseAllButton();
+  refreshHoming();
 }
 
 export function closeAllLaunchOptions() {
@@ -766,7 +712,7 @@ export function closeAllLaunchOptions() {
   });
 
   TableState.openLaunchOptionsRows.clear();
-  updateCloseAllButton();
+  refreshHoming();
   return closedCount;
 }
 
@@ -812,10 +758,6 @@ function showLaunchOptionsError(gameId, errorMessage) {
 // ============================================================================
 // EVENT SETUP
 // ============================================================================
-
-function _handleCloseAllDelegated(e) {
-  if (e.target.closest('#close-all-launch-options-btn')) handleCloseAllClick(e);
-}
 
 function _handleEscapeKey(e) {
   if (e.key === 'Escape' && getOpenLaunchOptionsCount() > 0) {
@@ -880,7 +822,6 @@ function setupTableEventListeners() {
   document.addEventListener('click', handleLaunchOptionsClick);
   document.addEventListener('animationend', clearSheen);
   document.addEventListener('animationcancel', clearSheen);
-  document.addEventListener('click', _handleCloseAllDelegated);
   document.addEventListener('click', handleSortHeaderInteraction);
   document.addEventListener('click', handleOptionDetailToggle);
 
@@ -902,6 +843,8 @@ function setupTableEventListeners() {
   });
 
   if (TableState.isMobile) setupMobileEventListeners(getTableContainer);
+
+  homing = mountHomingBar({ closeGame: closeLaunchOptions });
 
   TableState.isInitialized = true;
 }

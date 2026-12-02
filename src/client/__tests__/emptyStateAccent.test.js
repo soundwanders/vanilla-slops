@@ -37,12 +37,12 @@ describe('the accent edge', () => {
   const both = '.empty-table-state.search-no-results,\n.empty-table-state.all-games-filtered';
 
   it('is the accent on both dead ends', () => {
-    expect(ruleFor(both)).toMatch(/border-color:\s*var\(--color-accent\)/);
+    expect(ruleFor(both)).toMatch(/border-color:\s*var\(--color-action-edge\)/);
   });
 
   it('survives the dark theme', () => {
     const dark = '[data-theme="dark"] .empty-table-state.search-no-results,\n[data-theme="dark"] .empty-table-state.all-games-filtered';
-    expect(ruleFor(dark)).toMatch(/border-color:\s*var\(--color-accent\)/);
+    expect(ruleFor(dark)).toMatch(/border-color:\s*var\(--color-action-edge\)/);
   });
 
   it('leaves the failure panel neutral', () => {

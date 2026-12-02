@@ -423,7 +423,7 @@ ${seoHeader()}
       for <a href="https://store.steampowered.com/app/${game.app_id}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)} on Steam ↗</a>.
     </p>
 
-    <section aria-label="Launch options">
+    <section class="game-options" aria-label="Launch options">
       ${optionsHtml}
     </section>
 
@@ -1138,7 +1138,7 @@ ${seoHeader()}
       ${gameCount} games built on it that have launch options here.
     </p>
 
-    <section class="hub-section" aria-labelledby="hub-options-heading">
+    <section class="hub-section game-options" aria-labelledby="hub-options-heading">
       <h2 id="hub-options-heading">Documented for ${escapeHtml(engine)}</h2>
       ${renderOptionList(options, { escapeHtml, idPrefix: 'hub' })}
       <p class="hub-note">An engine flag is read by the engine, so it usually

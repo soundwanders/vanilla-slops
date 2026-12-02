@@ -36,7 +36,7 @@ describe('options.css', () => {
   });
 
   it('lets `hidden` win over the filter and the Linux heading', () => {
-    expect(css).toMatch(/\.option-filter\[hidden\],\s*\.options-tier\[hidden\]\s*\{\s*display:\s*none/);
+    expect(css).toMatch(/\.option-filter\[hidden\],\s*\.option-chips\[hidden\],\s*\.options-tier\[hidden\]\s*\{\s*display:\s*none/);
   });
 });
 
@@ -132,5 +132,38 @@ describe('the hover shift', () => {
   it('moves the row contents, never the row box under the pointer', () => {
     expect(strip(css)).not.toMatch(/\.launch-option:hover\s*\{[^}]*transform/);
     expect(css).toMatch(/\.launch-option:hover > \.option-lead,\s*\.launch-option:hover > \.option-body\s*\{\s*transform:\s*translateX\(2px\)/);
+  });
+});
+
+// 1.10.0: two columns where the block is wide enough, chips in the header.
+describe('the layout bands and the chips', () => {
+  it('reads its width from the block around the lists, not the list', () => {
+    expect(css).toMatch(/\.options-block\s*\{[^}]*container-type:\s*inline-size/);
+    expect(strip(css)).not.toMatch(/\.launch-options-list\s*\{[^}]*container-type/);
+  });
+
+  it('goes to two columns, row by row, from 52rem of block', () => {
+    const band = css.slice(css.indexOf('@container (min-width: 52rem)'));
+    expect(band).toMatch(/\.launch-options-list\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+  });
+
+  it('sets the tile side by side again from 69rem, when each column is wide enough', () => {
+    expect(css).toMatch(/@container \(min-width: 69rem\)\s*\{\s*\.launch-option\s*\{\s*grid-template-columns:\s*minmax\(0, 15rem\) minmax\(0, 1fr\)/);
+  });
+
+  it('fills the chosen chip with the action blue', () => {
+    expect(css).toMatch(/\.option-chip\[aria-pressed="true"\]\s*\{[^}]*background:\s*var\(--color-action\)[^}]*color:\s*var\(--color-on-action\)/);
+  });
+
+  it('lets `hidden` win over the chips too', () => {
+    expect(css).toMatch(/\.option-chips\[hidden\]/);
+  });
+});
+
+describe('the wide options section on server pages', () => {
+  const seo = strip(readFileSync(fileURLToPath(new URL('../styles/seo.css', import.meta.url)), 'utf8'));
+
+  it('runs up to 76rem, centred on the page column, never past the window', () => {
+    expect(seo).toMatch(/\.game-options\s*\{[^}]*--wide:\s*min\(76rem, 100vw - 4rem\)[^}]*width:\s*max\(100%, var\(--wide\)\)[^}]*margin-left:\s*min\(0px, calc\(\(100% - var\(--wide\)\) \/ 2\)\)/);
   });
 });

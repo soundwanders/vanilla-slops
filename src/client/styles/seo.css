@@ -256,6 +256,17 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* A game's (and an engine hub's) launch options may run wider than the 900px
+   prose column, up to 76rem, so a desktop gets two columns of side-by-side
+   rows (options.css) instead of a long single file. Centred on the column;
+   never narrower than it, and at most the window less 2rem a side, which also
+   absorbs a desktop scrollbar. */
+.game-options {
+  --wide: min(76rem, 100vw - 4rem);
+  width: max(100%, var(--wide));
+  margin-left: min(0px, calc((100% - var(--wide)) / 2));
+}
+
 .seo-empty {
   color: var(--color-text-secondary);
   padding: var(--space-6);
@@ -1192,14 +1203,14 @@
   padding: 0 var(--space-5);
   font: inherit;
   font-weight: var(--font-weight-semibold);
-  color: var(--color-text-inverse);
-  background: var(--color-accent);
-  border: 1px solid var(--color-accent);
+  color: var(--color-on-action);
+  background: var(--color-action);
+  border: 1px solid var(--color-action-edge);
   border-radius: var(--radius-md);
   cursor: pointer;
 }
 
-.dead-end-search button:hover { background: var(--color-accent-hover); }
+.dead-end-search button:hover { background: var(--color-action-hover); }
 
 .dead-end-links {
   display: flex;
