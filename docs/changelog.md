@@ -18,6 +18,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.10.0] - 2026-12-01 — Two by two
+
+### Changed
+- **Long lists go two by two on a desktop.** Wherever there is room, launch
+  options sit in two columns, read left to right in ranked order, and a
+  game page's options section runs wider than the text above it. Team
+  Fortress 2's 30 options went from 3,372px to 1,898px at 1440px wide, on
+  its game page and in the homepage's expanded row. Phones keep one option
+  per row.
+- **Category chips narrow a list in place.** From 8 options up, the list's
+  header offers "All" and one chip per category with its count ("Display
+  14", "Performance 6", "Other 5"). They combine with the filter box and
+  never re-sort the list.
+- **You can always find the game you opened.** On the homepage, the open
+  game's row and its options glow blue. Once its row scrolls out of sight, a
+  bar pinned to the top names the game and offers "Back to game" and
+  "Hide". It replaces a "Close all" button that never appeared.
+- **One solid blue for every button.** Options/Hide, the primary buttons,
+  pagination, applied chips and the dead-end search button are now solid
+  `#075985` with white text at 7.56:1, in place of a gradient whose middle
+  gave 4.1:1. In dark theme a lighter edge keeps each button's outline
+  crisp, and the "nothing matched" panels' dashed edge matches it.
+
+### Fixed
+- The homepage's applied option chip put white text on the dark theme's
+  light blue, about 2:1.
+- Copying a command no longer flashes the whole box green or red under its
+  tinted text. The Copy pill carries the colour, and the box gets a soft
+  ring.
+
 ## [1.9.0] - 2026-11-29 — Down the list
 
 ### Changed
