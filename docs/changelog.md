@@ -18,6 +18,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.11.0] - 2026-12-08 — The cook
+
+### Changed
+- **A new logo: the alley's ramen cook.** A frog in vanilla rubber slops and
+  an indigo bandana, drawn pixel by pixel at 32×32, with his own 16×16 for
+  browser tabs. He replaces a placeholder that was a 635px painting shrunk
+  to 34px, and he signs off How it works in place of the 🐸.
+- **Sharp on every screen.** Each screen density gets an image made for it,
+  and browser zoom shrinks only whole multiples of the drawing, so no row of
+  pixels drops out. The old srcset dropped a fifth of them at 110% zoom.
+- **New tab, bookmark and home-screen icons** from the same drawings.
+- **Every guide in the header.** One "Guides" menu, on the homepage and
+  every page, holds Steam Launch Options Explained, The Bedrock and How it
+  works, each with a line on what it's for, and marks the page you're on.
+  It opens without JavaScript; Escape or a click elsewhere closes it.
+- **Plainer copy on How it works and The Bedrock.** Its glossary now agrees
+  with the rating rules on the same page: Caution was described as
+  "works, but…" and Experimental as the anti-cheat risk, the wrong way
+  round.
+
 ## [1.10.0] - 2026-12-01 — Two by two
 
 ### Changed
