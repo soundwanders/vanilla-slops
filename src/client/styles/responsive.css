@@ -691,7 +691,6 @@
 
   .table-container .games-table tbody tr {
     transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    cursor: pointer;
     transform: translateZ(0);
   }
 
@@ -699,8 +698,12 @@
      whole card on every tap of the Options button, under the sheen, and a row
      has no tap action of its own. The property is inherited, so the row's two
      links (game page, Steam) go without it too; both navigate at once. Scoped
-     to .game-row so the expanded options row keeps it for its own controls. */
+     to .game-row so the expanded options row keeps it for its own controls.
+     The hand cursor is scoped the same way: it inherits, and Chrome paints its
+     tap highlight over the largest hand-cursor ancestor, so on every row it lit
+     the whole open options block on any tap inside it. */
   .table-container .games-table tbody tr.game-row {
+    cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
 

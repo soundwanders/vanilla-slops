@@ -51,6 +51,22 @@ describe('no old card rule is left elsewhere', () => {
   });
 });
 
+// A bare `tbody tr` also matches the open options row. Chrome paints its tap
+// highlight over the largest enclosing hand-cursor element, and cursor
+// inherits, so a hand cursor on every row lit the whole options block (2,887px
+// tall for one game) on any tap inside it. The hand cursor is the game row's.
+describe('a tap inside the options row lights nothing but the control', () => {
+  const bare = /tbody tr(?![.[\w-])/;
+  it.each(['table.css', 'responsive.css'])('%s gives no bare table row a hand cursor', (file) => {
+    for (const [, selector, body] of strip(read(`../styles/${file}`)).matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+      for (const sel of selector.split(',')) {
+        if (!bare.test(sel)) continue;
+        expect(body, sel.trim()).not.toMatch(/cursor:\s*pointer/);
+      }
+    }
+  });
+});
+
 // The command box is the dark code panel in both themes and its text is light.
 // A focus or hover rule that swapped in --color-interactive-hover (#f3eee4 in
 // light) left light text on a pale box: unreadable at the moment of copying.
