@@ -13,6 +13,10 @@ node_modules
 dist
 build
 
+# ramen alley scene files
+/ramen-alley
+*/ramen-alley
+
 # MISC PROJECT FILES
 src/client/api-test
 src/client/api-test/*
