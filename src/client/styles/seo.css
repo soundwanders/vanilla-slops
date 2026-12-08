@@ -28,8 +28,13 @@
   text-decoration: none;
 }
 
+/* The cook is pixel art drawn at 32: kept square-edged and never smoothed.
+   Block, because it sits inside a <picture> and would take a baseline gap. */
 .seo-home img {
-  border-radius: var(--radius-md);
+  display: block;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
 }
 
 /* Theme toggle sits inline at the right edge of the header (base #theme-toggle
@@ -39,12 +44,11 @@
   margin-left: var(--space-2);
 }
 
-/* Narrower screens: the logo and the theme toggle share the top row (toggle
-   pinned right); the "Search all games" CTA and the nav links wrap onto the
-   row below together. This keeps the toggle from ever being pushed onto a
-   line by itself. The breakpoint is where the full row (logo, CTA, The
-   Bedrock, How it works, toggle) stops fitting: at 640px, the old value, the
-   toggle wrapped alone between 641px and ~760px. */
+/* Narrower screens: the logo, the Guides menu and the theme toggle share the
+   top row (menu and toggle pinned right); the "Search all games" CTA wraps
+   onto the row below. This keeps the toggle from ever being pushed onto a
+   line by itself. The breakpoint dates from when the row held two text links
+   as well: at 640px the toggle wrapped alone between 641px and ~760px. */
 @media (max-width: 800px) {
   /* Row spacing moves onto the second row's items, so the zero-height break
      below adds no gap of its own. */
@@ -55,10 +59,12 @@
 
   .seo-page .seo-home { order: 1; }
 
-  .seo-page #theme-toggle {
+  .seo-page .nav-menu {
     order: 2;
     margin-left: auto;
   }
+
+  .seo-page #theme-toggle { order: 2; }
 
   /* A full-width break, so the CTA always starts the second row instead of
      staying on the first whenever it happens to fit there. */
@@ -73,12 +79,6 @@
     margin-left: 0;
     margin-top: var(--space-4);
   }
-
-  .seo-page .seo-nav-link {
-    order: 5;
-    margin-left: 0;
-    margin-top: var(--space-4);
-  }
 }
 
 .seo-cta {
@@ -90,26 +90,11 @@
 
 .seo-cta:hover { text-decoration: underline; }
 
-/* The header's text links take the homepage nav link's size. They inherited
-   the body size (18px), nearly the 20px of the wordmark beside them, and the
-   header felt crowded. Scoped to the header: the footer CTA is a .seo-cta too. */
-.seo-header .seo-cta,
-.seo-header .seo-nav-link {
+/* The header CTA takes the Guides button's size. It inherited the body size
+   (18px), nearly the 20px of the wordmark beside it, and the header felt
+   crowded. Scoped to the header: the footer CTA is a .seo-cta too. */
+.seo-header .seo-cta {
   font-size: var(--font-size-sm);
-}
-
-/* "How it works" header nav link, grouped with the CTA + toggle on the right */
-.seo-nav-link {
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.seo-nav-link:hover,
-.seo-nav-link:focus-visible {
-  color: var(--color-accent);
-  text-decoration: underline;
 }
 
 .seo-main {
@@ -732,7 +717,11 @@
   font-weight: var(--font-weight-medium);
 }
 
-/* Whimsical closing line + a frog that gently bobs (and hops on hover) */
+/* Closing line, signed by the cook. He is pixel art, so he moves only by
+   whole device pixels and never turns: a transform is resampled, and so is
+   any offset that is not a whole number of device pixels (an idle 2px bob is
+   2.5 at 1.25x, and blurred him). So he stands still, and hops 4px when you
+   point at him, which is whole at 1, 1.25, 1.5, 1.75, 2 and 3. */
 .hiw-signoff {
   margin-top: var(--space-10);
   text-align: center;
@@ -742,29 +731,24 @@
 }
 
 .hiw-frog {
+  position: relative;
+  top: 0;
   display: inline-block;
-  will-change: transform;
+  vertical-align: middle;
+  margin-left: var(--space-1);
 }
 
-.hiw-signoff:hover .hiw-frog {
-  animation-play-state: paused;
-  transform: translateY(-5px) rotate(-10deg);
+.hiw-frog img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
 }
 
-/* The staggered page-load rise is gone: it delayed content on a page whose only
-   job is being read, and its nth-of-type delays covered five of eight sections
-   so the tail arrived out of rhythm. The frog stays — it's at the end, after
-   the reading is done. */
 @media (prefers-reduced-motion: no-preference) {
-  .hiw-frog {
-    animation: hiw-frog-bob 3.5s ease-in-out infinite;
-    transition: transform 0.3s ease;
+  .hiw-signoff:hover .hiw-frog {
+    top: -4px;
   }
-}
-
-@keyframes hiw-frog-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
 }
 
 .seo-footer-cta {

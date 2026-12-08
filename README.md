@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="./src/client/public/slops-logo.png" alt="Vanilla Slops" width="150">
+  <img src="./src/client/public/brand/v1/cook-1024.png" alt="Vanilla Slops" width="128">
 </p>
 
 <p align="center">

@@ -235,7 +235,55 @@ try {
     );
   }
 
-  // === 8. Nothing threw along the way =====================================
+  // === 8. The Guides menu opens, lists the pages, and Escape closes it ======
+  // It renders and focuses without script; what only a browser can show is
+  // that clicking opens it and /nav-menu.js closes it again.
+  const menuButton = await page.$('details.nav-menu > summary');
+  if (check('Guides menu exists', menuButton)) {
+    await menuButton.click();
+    const links = await page.$$eval('details.nav-menu[open] .nav-panel a', (as) => as.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute('href')));
+    check('Guides menu opens on a click, showing three pages', links.length === 3, links.join(' ') || 'nothing visible');
+    await page.keyboard.press('Escape');
+    const closed = await page.$eval('details.nav-menu', (d) => !d.open && document.activeElement === d.querySelector('summary'));
+    check('Escape closes the Guides menu and returns focus to its button', closed);
+
+    // The game list also closes on Escape, page-wide. With a game open, the
+    // menu's Escape must close the menu and leave the game alone.
+    const gameBtn = await page.$('.launch-options-btn');
+    if (gameBtn) {
+      await gameBtn.click();
+      await page.waitForFunction(() => document.querySelector('.launch-options-btn[aria-expanded="true"]'), null, { timeout: 15000 }).catch(() => {});
+      await menuButton.click();
+      await page.keyboard.press('Escape');
+      const kept = await page.evaluate(() => !document.querySelector('details.nav-menu').open
+        && !!document.querySelector('.launch-options-btn[aria-expanded="true"]'));
+      check('Escape closes the Guides menu, not the open game', kept);
+    }
+
+    // Safari does not focus a <summary> on click, so Escape arrives with focus
+    // elsewhere; it must still close the menu.
+    await menuButton.click();
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.keyboard.press('Escape');
+    check('Escape closes the Guides menu when focus is elsewhere', await page.$eval('details.nav-menu', (d) => !d.open));
+
+    // With the browser's text size at 200% the header wraps and the button
+    // can sit anywhere in it; the panel must still open inside the screen.
+    const big = await browser.newPage({ viewport: { width: 700, height: 900 } });
+    try {
+      const cdp = await big.context().newCDPSession(big);
+      await cdp.send('Page.enable');
+      await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+      await big.goto(`${BASE}/how-it-works`, { waitUntil: 'networkidle' });
+      await big.click('details.nav-menu > summary');
+      const box = await big.$eval('.nav-panel', (p) => { const r = p.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), vw: document.documentElement.clientWidth }; });
+      check('Guides panel opens inside the screen at 200% text', box.l >= 0 && box.r <= box.vw, `${box.l}..${box.r} of ${box.vw}`);
+    } finally {
+      await big.close();
+    }
+  }
+
+  // === 9. Nothing threw along the way =====================================
   check('no console errors', consoleErrors.length === 0, consoleErrors.join(' | ') || 'clean');
 } catch (error) {
   record('smoke run completed', false, error.message);

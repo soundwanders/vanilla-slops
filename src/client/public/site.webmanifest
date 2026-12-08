@@ -3,8 +3,8 @@
   "short_name": "Slops",
   "description": "Search Steam launch options by game, each linked to its source",
   "icons": [
-    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/brand/v1/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/v1/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ],
   "theme_color": "#f0ebe1",
   "background_color": "#f0ebe1",

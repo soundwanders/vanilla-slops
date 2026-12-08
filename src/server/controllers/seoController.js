@@ -13,6 +13,8 @@ import { fetchGameRow, fetchLaunchOptionsForGame, fetchRelatedGames, getGamesFor
 import { hasStrayQuery } from '../utils/clientQuery.js';
 import { canonicalAppId } from '../utils/appId.js';
 import { slugify } from '../../shared/slugify.js';
+import { logoHTML, ICON_LINKS } from '../../shared/brand.js';
+import { navMenuHTML } from '../../shared/navMenu.js';
 import { engineSlug, resolveHub, gameHasEngineHub } from '../utils/engineHubs.js';
 import { jsonLdScript } from '../utils/jsonLdScript.js';
 import { renderOptionList, renderOptionsHead, formatAddedDate } from '../../shared/optionRow.js';
@@ -60,6 +62,12 @@ const FONT_PRELOADS = [
   '/fonts/atkinson-hyperlegible-next-v7-latin.woff2',
   '/fonts/atkinson-hyperlegible-mono-v8-latin.woff2',
 ].map((href) => `  <link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin />`).join('\n');
+
+// The favicon and home-screen icons, the same list the homepage carries.
+const ICON_LINK_TAGS = ICON_LINKS.map((tag) => `  ${tag}`).join('\n');
+
+// The header's logo: decorative there, since the link names the site.
+const LOGO_HTML = logoHTML({ alt: '' });
 
 function escapeHtml(s) {
   return String(s ?? '')
@@ -120,27 +128,19 @@ function dataRequestIssueUrl() {
 }
 
 /**
- * Shared header for server-rendered pages: logo, "Search all games" CTA, a
- * "How it works" nav link, and the theme toggle. Pass current:'how-it-works'
- * to omit the nav link on its own page (it would be a redundant self-link and
- * an extra header item that can force the toggle to wrap).
- * @param {{current?: string}} [opts]
+ * Shared header for server-rendered pages: logo, "Search all games" CTA, the
+ * Guides menu (shared/navMenu.js) and the theme toggle. Pass the page's key as
+ * current ('guide', 'catalog' or 'how-it-works') to mark it in the menu.
+ * @param {{current?: 'guide' | 'catalog' | 'how-it-works'}} [opts]
  */
 function seoHeader({ current } = {}) {
-  const hiwLink = current === 'how-it-works'
-    ? ''
-    : '<a href="/how-it-works" class="seo-nav-link">How it works</a>';
-  const catLink = current === 'catalog'
-    ? ''
-    : '<a href="/catalog" class="seo-nav-link">The Bedrock</a>';
   return `  <header class="seo-header">
     <a href="/" class="seo-home" aria-label="Vanilla Slops home">
-      <img src="/slops-logo.png" alt="" width="40" height="40" decoding="async" />
+      ${LOGO_HTML}
       <span>Vanilla Slops</span>
     </a>
     <a href="/" class="seo-cta">Search all games →</a>
-    ${catLink}
-    ${hiwLink}
+    ${navMenuHTML({ current })}
     <button id="theme-toggle" aria-label="Toggle between dark and light theme" aria-pressed="false">
       <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="6.34" y1="17.66" x2="4.93" y2="19.07"/><line x1="19.07" y1="4.93" x2="17.66" y2="6.34"/></svg>
@@ -167,8 +167,8 @@ export const PROTONDB_NOTICE_HTML = 'Contains information from '
  * This lived in two hand-maintained copies that had already drifted: one read
  * "Community-verified", the other "Community-sourced", and only one carried the
  * How-it-works link. A third copy for /catalog would have made the drift a
- * habit. `current` suppresses a page's link to itself, the same way seoHeader
- * does.
+ * habit. `current` suppresses a page's link to itself (the header's Guides
+ * menu marks it instead).
  *
  * The tagline settles on "sourced" because that is the claim the project can
  * defend: the `verified` column is retired, and what every published option
@@ -397,9 +397,10 @@ ${options.length === 0 ? `  <!-- A game with no documented options is usually co
   <script type="application/ld+json">${jsonLdScript(breadcrumb)}</script>
   ${css ? `<link rel="stylesheet" href="${css}" />` : ''}
   <script src="/game-theme.js"></script>
+  <script src="/nav-menu.js" defer></script>
   <script src="/game-copy.js" defer></script>
 ${FONT_PRELOADS}
-  <link rel="icon" href="/favicon.ico" />
+${ICON_LINK_TAGS}
 </head>
 <body class="seo-page">
 ${seoHeader()}
@@ -629,8 +630,9 @@ function renderHowItWorks(stats) {
   <script type="application/ld+json">${jsonLdScript(breadcrumb)}</script>
   ${css ? `<link rel="stylesheet" href="${css}" />` : ''}
   <script src="/game-theme.js"></script>
+  <script src="/nav-menu.js" defer></script>
 ${FONT_PRELOADS}
-  <link rel="icon" href="/favicon.ico" />
+${ICON_LINK_TAGS}
 </head>
 <body class="seo-page">
 ${seoHeader({ current: 'how-it-works' })}
@@ -644,7 +646,7 @@ ${seoHeader({ current: 'how-it-works' })}
     <p class="seo-subtitle">
       A searchable catalog of community-sourced Steam launch options. Here's
       where the data comes from, what each field means, and where we draw the
-      line. That last part matters.
+      line on what we claim.
     </p>
 ${renderFigures(stats)}
     <div class="hiw-layout">
@@ -674,8 +676,8 @@ ${movement('I', 'Where the data comes from')}
         <li><strong>Curated &amp; engine-specific lists.</strong> Hand-picked
           options for known engines, plus a small set we curate ourselves.</li>
         <li><strong>PCGamingWiki.</strong> The community wiki's per-game pages.</li>
-        <li><strong>Steam Community guides.</strong> Written by players who have
-          already been there.</li>
+        <li><strong>Steam Community guides.</strong> Players' own write-ups, game
+          by game.</li>
         <li><strong>ProtonDB.</strong> Linux and Steam Deck reports and tweaks.</li>
       </ol>
       <p>ProtonDB publishes its reports under the
@@ -721,10 +723,11 @@ ${movement('II', 'What you\'re looking at')}
         <dd>Well-understood, low-impact tweaks (display, performance, audio,
           skip-intro).</dd>
         <dt><span class="risk-badge risk-caution">Caution</span></dt>
-        <dd>Works, but can change behavior in ways worth understanding first.</dd>
+        <dd>Can cost you data, touch anti-cheat or security, or starve other
+          programs. Know what it does first.</dd>
         <dt><span class="risk-badge risk-experimental">Experimental</span></dt>
-        <dd>Unproven, niche, or able to touch multiplayer and anti-cheat, so
-          try it carefully.</dd>
+        <dd>Network and debug flags, and anything the rules can't place. Try it
+          on purpose.</dd>
         <dt>Category</dt>
         <dd>What an option does: Display, Performance, Audio, Network,
           Proton-Deck, Skip-Intro, or Debug-Dev. Some obscure flags stay
@@ -749,8 +752,7 @@ ${movement('III', 'What we claim, and what we don\'t')}
 
     <section class="hiw-section" aria-labelledby="hiw-validation">
       <h2 id="hiw-validation">What "verified" means here (and what it doesn't)</h2>
-      <p>We would rather under-promise than oversell, so here's the straight
-      version:</p>
+      <p>We'd rather undersell it than oversell it. Here's where we stand:</p>
       <ul class="hiw-claims">
         <li>
           <h3>What we do</h3>
@@ -760,7 +762,7 @@ ${movement('III', 'What we claim, and what we don\'t')}
         <li>
           <h3>What we're building</h3>
           <p>A <strong>Last checked</strong> date that appears once an option has
-          been re-confirmed against its source. Coverage grows over time. No date
+          been re-confirmed against its source. No date
           yet means it hasn't come up for review, not that it's broken.</p>
         </li>
         <li>
@@ -779,14 +781,13 @@ ${movement('III', 'What we claim, and what we don\'t')}
       (<em>"use the -nomovie flag"</em>), or a pasted list of <em>other</em>
       flags, we store nothing and show the link instead. The same goes for a
       game that lists no options at all: most games simply don't have any
-      documented. <strong>A blank field is a decision, not a missing
-      one.</strong></p>
+      documented. <strong>A blank field means we left it blank on
+      purpose.</strong></p>
     </section>
 
     <section class="hiw-section" aria-labelledby="hiw-contribute">
       <h2 id="hiw-contribute">Know one we're missing?</h2>
-      <p>This catalog grows with the community. If you know a launch option that
-      isn't here, <a href="${suggestIssueUrl()}" target="_blank" rel="noopener noreferrer">suggest
+      <p>If you know a launch option that isn't here, <a href="${suggestIssueUrl()}" target="_blank" rel="noopener noreferrer">suggest
       it on GitHub</a> and we'll review it against the sources above.</p>
     </section>
 
@@ -803,8 +804,8 @@ ${movement('III', 'What we claim, and what we don\'t')}
       light or dark theme, which stays in your own browser. Every option names
       where it came from, and when we don't know something we leave it blank
       rather than fill it in with something that sounds right.</p>
-      <p>This is a small project, maintained by hand. The goal isn't to be the
-      biggest catalog; it's to be the fastest way to an option you can trust.</p>
+      <p>This is a small project, maintained by hand. We'd rather be the
+      quickest way to an option you can trust than the biggest list of them.</p>
     </section>
 
       </div>
@@ -812,7 +813,7 @@ ${movement('III', 'What we claim, and what we don\'t')}
 
     <!-- Outside .hiw-layout on purpose: centred on the page shell, so these line
          up with the site footer below them instead of with the prose column. -->
-    <p class="hiw-signoff">The rest is up to you. <span class="hiw-frog" aria-hidden="true">🐸</span></p>
+    <p class="hiw-signoff">The rest is up to you. <span class="hiw-frog" aria-hidden="true">${LOGO_HTML}</span></p>
 
     <p class="seo-footer-cta">
       <a href="/" class="seo-cta">Browse the full catalog of Steam launch options →</a>
@@ -944,8 +945,9 @@ function renderCatalog(grain) {
   <script type="application/ld+json">${jsonLdScript(breadcrumb)}</script>
   ${css ? `<link rel="stylesheet" href="${css}" />` : ''}
   <script src="/game-theme.js"></script>
+  <script src="/nav-menu.js" defer></script>
 ${FONT_PRELOADS}
-  <link rel="icon" href="/favicon.ico" />
+${ICON_LINK_TAGS}
 </head>
 <body class="seo-page">
 ${seoHeader({ current: 'catalog' })}
@@ -966,7 +968,7 @@ ${seoHeader({ current: 'catalog' })}
 
     ${hasData ? `<p class="cat-caption">
       Each layer is a reach tier. Its depth is how many options live there;
-      the type size is the grain. Pick any command to execute a search for it.
+      the type size is the grain. Click any command to search for it.
     </p>` : ''}
 
     ${hasData ? `<section class="cat-note">
@@ -981,9 +983,8 @@ ${seoHeader({ current: 'catalog' })}
         ${grain.options.toLocaleString()} options are used by a single game.
       </p>
       <p>
-        That bottom
-        layer is the bedrock. Those are not failures. A flag that matters exclusively
-        to one game and to nothing else is exactly what a catalog like this is for.
+        That bottom layer is the bedrock: flags that matter to one game and
+        nothing else, which are the hardest kind to find anywhere.
       </p>
 
       <h2>What it deliberately does not say</h2>
@@ -1119,9 +1120,10 @@ ${hub.indexable ? '' : `  <!-- Below the hub thresholds in utils/engineHubs.js: 
   <script type="application/ld+json">${jsonLdScript(breadcrumb)}</script>
   ${css ? `<link rel="stylesheet" href="${css}" />` : ''}
   <script src="/game-theme.js"></script>
+  <script src="/nav-menu.js" defer></script>
   <script src="/game-copy.js" defer></script>
 ${FONT_PRELOADS}
-  <link rel="icon" href="/favicon.ico" />
+${ICON_LINK_TAGS}
 </head>
 <body class="seo-page">
 ${seoHeader()}
@@ -1270,12 +1272,13 @@ function renderGuide({ options, featured }, hubs) {
   <script type="application/ld+json">${jsonLdScript(breadcrumb)}</script>
   ${css ? `<link rel="stylesheet" href="${css}" />` : ''}
   <script src="/game-theme.js"></script>
+  <script src="/nav-menu.js" defer></script>
   <script src="/game-copy.js" defer></script>
 ${FONT_PRELOADS}
-  <link rel="icon" href="/favicon.ico" />
+${ICON_LINK_TAGS}
 </head>
 <body class="seo-page">
-${seoHeader()}
+${seoHeader({ current: 'guide' })}
 
   <main class="seo-main guide-page">
     <nav class="seo-breadcrumb" aria-label="Breadcrumb">

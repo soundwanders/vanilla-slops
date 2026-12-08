@@ -1,0 +1,172 @@
+/* =============================================================================
+   GUIDES MENU
+   The header's one menu: the three explainer pages behind a "Guides" button,
+   on the homepage and every server page (markup: src/shared/navMenu.js). A
+   native <details>, so it works with no script; /nav-menu.js only closes it
+   on Escape, an outside click, or focus moving away.
+   ============================================================================= */
+
+/* Above the homepage search, which sits at --z-sticky with its suggestions. */
+.nav-menu {
+  position: relative;
+  z-index: var(--z-popover);
+  flex-shrink: 0;
+}
+
+.nav-menu-button {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1_5);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  padding: var(--space-2) var(--space-2_5);
+  border-radius: var(--radius-md);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.nav-menu-button::-webkit-details-marker { display: none; }
+
+.nav-menu-button:hover,
+.nav-menu-button:focus-visible,
+.nav-menu[open] > .nav-menu-button {
+  color: var(--color-text-primary);
+  background: var(--color-surface-subtle);
+}
+
+.nav-menu-chevron {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--transition-fast);
+}
+
+.nav-menu[open] .nav-menu-chevron { transform: rotate(180deg); }
+
+.nav-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 21rem;
+  max-width: none;
+  padding: var(--space-1_5);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.nav-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-panel a {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0 var(--space-3);
+  align-items: start;
+  padding: var(--space-2_5) var(--space-3);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.nav-panel a:hover,
+.nav-panel a:focus-visible { background: var(--color-surface-subtle); }
+
+.nav-panel a:hover .nav-title,
+.nav-panel a:focus-visible .nav-title { color: var(--color-accent); }
+
+.nav-panel a[aria-current="page"] { background: var(--color-accent-subtle); }
+
+.nav-icon {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-accent);
+}
+
+.nav-panel a[aria-current="page"] .nav-icon { background: var(--color-surface-raised); }
+
+.nav-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nav-text {
+  display: block;
+  min-width: 0;
+}
+
+.nav-title {
+  display: block;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+}
+
+.nav-here {
+  margin-left: var(--space-1_5);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.03em;
+  color: var(--color-success-text);
+  white-space: nowrap;
+}
+
+.nav-desc {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+}
+
+/* Phones: the same touch height as the toggle beside it. */
+@media (max-width: 768px) {
+  .nav-menu-button { min-height: var(--space-12); }
+}
+
+/* Hung from its button, the panel fits only where the header has room to
+   the button's left. Below 60em (960px at normal text) it hangs from the
+   header's right edge instead, capped to the header's width, and below 30em
+   it spans the header. In em, not px, so the switch moves with the
+   browser's text size: at 200% text the header wraps, the button can sit at
+   its left, and a button-hung panel ran off the screen even at 1440px.
+   The header becomes the containing block; top: auto keeps the panel just
+   under the button in whichever row it wrapped to. */
+@media (max-width: 59.99em) {
+  .seo-header,
+  .app-bar { position: relative; }
+
+  .nav-menu { position: static; }
+
+  .nav-panel {
+    top: auto;
+    right: var(--space-3);
+    width: min(21rem, calc(100% - 2 * var(--space-3)));
+    margin-top: 8px;
+    z-index: var(--z-popover);
+  }
+}
+
+@media (max-width: 30em) {
+  .nav-panel {
+    left: var(--space-3);
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu-button,
+  .nav-menu-chevron { transition: none; }
+}

@@ -47,12 +47,13 @@
     </script>
 
     <link rel="stylesheet" href="styles/main.css" />
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/brand/v1/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/v1/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/brand/v1/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/brand/v1/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Preload critical resources for mobile performance -->
-    <link rel="preload" href="/slops-logo.webp" as="image" type="image/webp" />
     <!-- The text face only: commands (the mono) appear once a row is opened,
          and a preload the page never uses draws a console warning. -->
     <link rel="preload" href="/fonts/atkinson-hyperlegible-next-v7-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -66,11 +67,8 @@
     <header class="app-header">
       <div class="app-bar">
         <a href="/" class="app-brand" aria-label="Vanilla Slops — home">
-          <picture>
-            <source srcset="/slops-logo.webp" type="image/webp" />
-            <img src="/slops-logo.png" alt="Vanilla Slops" class="app-logo"
-                 width="34" height="34" decoding="async" />
-          </picture>
+          <!-- The cook: src/shared/brand.js logoHTML(), byte for byte (brand.test.js) -->
+          <picture><source media="(min-resolution: 1.249dppx) and (max-resolution: 1.251dppx)" srcset="/brand/v1/cook-40.png 1.25x" /><source media="(min-resolution: 1.499dppx) and (max-resolution: 1.501dppx)" srcset="/brand/v1/cook-48.png 1.5x" /><img src="/brand/v1/cook-32.png" srcset="/brand/v1/cook-32.png 1x, /brand/v1/cook-64.png 2x, /brand/v1/cook-96.png 3x" alt="Vanilla Slops" class="app-logo" width="32" height="32" decoding="async" /></picture>
           <span class="app-wordmark">Vanilla&nbsp;<span class="wm-accent">Slops</span></span>
         </a>
 
@@ -100,7 +98,8 @@
           </div>
         </div>
 
-        <a href="/how-it-works" class="app-nav-link">How it works</a>
+        <!-- The Guides menu: src/shared/navMenu.js navMenuHTML(), byte for byte (navMenu.test.js) -->
+        <details class="nav-menu"><summary class="nav-menu-button">Guides<svg class="nav-menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="nav-panel"><ul><li><a href="/steam-launch-options"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span class="nav-text"><span class="nav-title">Steam Launch Options, Explained</span><span class="nav-desc">What they are, how to set one, and %command% on Linux</span></span></a></li><li><a href="/catalog"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span><span class="nav-text"><span class="nav-title">The Bedrock</span><span class="nav-desc">Every option we publish, by how many games it reaches</span></span></a></li><li><a href="/how-it-works"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span class="nav-text"><span class="nav-title">How it works</span><span class="nav-desc">Where each option comes from, and how it is rated</span></span></a></li></ul></div></details>
 
         <button id="theme-toggle" aria-label="Toggle between dark and light theme" aria-pressed="false">
           <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -244,5 +243,6 @@
 
     <!-- Scripts -->
     <script src="./js/main.js" type="module" defer></script>
+    <script src="/nav-menu.js" defer></script>
   </body>
 </html>

@@ -390,8 +390,8 @@
     padding: var(--space-2_5) var(--space-4);
     flex-wrap: wrap;
   }
-  /* Push the nav-link + toggle cluster to the right of the brand row */
-  .app-bar .app-nav-link { margin-left: auto; }
+  /* Push the Guides menu + toggle cluster to the right of the brand row */
+  .app-bar .nav-menu { margin-left: auto; }
   .app-bar #theme-toggle { margin-left: var(--space-1); }
   /* The global 48px min-height touch rule stretches the square toggle into a
      vertical oval — pin the width to match so it stays a circle (and a

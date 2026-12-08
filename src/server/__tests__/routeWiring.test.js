@@ -156,7 +156,7 @@ describe('security headers come from exactly one place', () => {
   const headerBlock = new RegExp(`^${vercel.headers.find((h) => h.source.includes('(?!')).source}$`);
 
   it.each([
-    '/', '/nope', '/favicon.ico', '/catalog-grain.js', '/assets/index-abc.js', '/fonts/a.woff2', '/alley/v2/base.png',
+    '/', '/nope', '/favicon.ico', '/catalog-grain.js', '/assets/index-abc.js', '/fonts/a.woff2', '/alley/v2/base.png', '/brand/v1/cook-32.png',
     '/api', '/api/games', '/api/games/440/launch-options', '/apiary', '/api-docs', '/api.txt', '/apix/y',
     '/game', '/game/440', '/game/440/team-fortress-2/extra', '/gameplay',
     '/engine', '/engine/source-engine', '/enginex',
@@ -180,6 +180,18 @@ describe('the alley scene\'s images', () => {
   it('are cached for a year, and get no headers but that', () => {
     const vercel = JSON.parse(read('vercel.json'));
     const rule = vercel.headers.find((h) => h.source === '/alley/(.*)');
+    expect(rule).toBeTruthy();
+    expect(rule.headers).toEqual([{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]);
+  });
+});
+
+/**
+ * The logo and icons follow the same rule: a redrawn cook ships in /brand/v2/.
+ */
+describe('the logo and icons', () => {
+  it('are cached for a year, and get no headers but that', () => {
+    const vercel = JSON.parse(read('vercel.json'));
+    const rule = vercel.headers.find((h) => h.source === '/brand/(.*)');
     expect(rule).toBeTruthy();
     expect(rule.headers).toEqual([{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]);
   });

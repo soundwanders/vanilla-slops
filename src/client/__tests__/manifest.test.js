@@ -24,4 +24,13 @@ describe('site.webmanifest', () => {
   it('describes the site the way the pages do, without "verified"', () => {
     expect(manifest.description).not.toMatch(/verified/i);
   });
+
+  // An install icon is the cook on a cream tile, drawn at its own size.
+  it('installs the cook, from the brand folder', () => {
+    expect(manifest.icons).toEqual([
+      { src: '/brand/v1/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/brand/v1/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ]);
+    for (const { src } of manifest.icons) expect(fs.existsSync(path.join(client, 'public', src)), src).toBe(true);
+  });
 });
