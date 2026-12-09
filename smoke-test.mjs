@@ -281,6 +281,41 @@ try {
     } finally {
       await big.close();
     }
+
+    // On phones the logo, Guides and the theme toggle share the top row. A
+    // 48px ringed toggle once wrapped onto a row of its own from 320 to 390px.
+    for (const w of [320, 360, 390]) {
+      const phone = await browser.newPage({ viewport: { width: w, height: 600 }, isMobile: true, hasTouch: true });
+      try {
+        await phone.goto(`${BASE}/how-it-works`, { waitUntil: 'networkidle' });
+        const row = await phone.evaluate(() => {
+          const mid = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { y: r.top + r.height / 2, w: r.width, h: r.height }; };
+          return { menu: mid('.nav-menu > summary'), toggle: mid('#theme-toggle') };
+        });
+        check(`theme toggle stays on the Guides row at ${w}px, full touch size`,
+          Math.abs(row.menu.y - row.toggle.y) <= 2 && row.toggle.w >= 44 && row.toggle.h >= 44,
+          `toggle ${Math.round(row.toggle.w)}x${Math.round(row.toggle.h)} at y ${Math.round(row.toggle.y)}, Guides at ${Math.round(row.menu.y)}`);
+      } finally {
+        await phone.close();
+      }
+    }
+
+    // Until 1.11.1 a pointer on an option slid the row's contents 2px right,
+    // so Details moved away as the pointer arrived. It must hold still.
+    const still = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+    try {
+      await still.goto(`${BASE}/game/440/team-fortress-2`, { waitUntil: 'networkidle' });
+      const details = still.locator('.option-detail-toggle').first();
+      await details.scrollIntoViewIfNeeded();
+      const before = await details.boundingBox();
+      await details.hover();
+      await still.waitForTimeout(400);
+      const after = await details.boundingBox();
+      const moved = Math.hypot(after.x - before.x, after.y - before.y);
+      check('Details holds still under the pointer', moved < 0.01, `moved ${moved.toFixed(2)}px`);
+    } finally {
+      await still.close();
+    }
   }
 
   // === 9. Nothing threw along the way =====================================

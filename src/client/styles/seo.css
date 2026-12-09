@@ -37,11 +37,11 @@
   image-rendering: pixelated;
 }
 
-/* Theme toggle sits inline at the right edge of the header (base #theme-toggle
-   is already inline). A little more room than the gap between the text links,
-   because it is a different kind of control. */
+/* The toggle sits close after the Guides button, as on the homepage: the
+   header's gap is sized for the text links, and the toggle's icon already
+   has room inside its own box. */
 .seo-page #theme-toggle {
-  margin-left: var(--space-2);
+  margin-left: calc(var(--space-4) - var(--space-7));
 }
 
 /* Narrower screens: the logo, the Guides menu and the theme toggle share the
@@ -53,7 +53,7 @@
   /* Row spacing moves onto the second row's items, so the zero-height break
      below adds no gap of its own. */
   .seo-header {
-    column-gap: var(--space-4);
+    column-gap: var(--space-3);
     row-gap: 0;
   }
 
@@ -64,7 +64,10 @@
     margin-left: auto;
   }
 
-  .seo-page #theme-toggle { order: 2; }
+  .seo-page #theme-toggle {
+    order: 2;
+    margin-left: 0;
+  }
 
   /* A full-width break, so the CTA always starts the second row instead of
      staying on the first whenever it happens to fit there. */
@@ -79,6 +82,13 @@
     margin-left: 0;
     margin-top: var(--space-4);
   }
+}
+
+/* The narrowest phones (320, 360) have no room for the wordmark beside the
+   cook, Guides and the toggle; the homepage drops it on phones too. The link
+   keeps its name from its aria-label. In em, so it follows the text size. */
+@media (max-width: 23.4em) {
+  .seo-home span { display: none; }
 }
 
 .seo-cta {

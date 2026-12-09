@@ -343,45 +343,77 @@
   font-size: inherit;
 }
 
-.theme-toggle,
+/* The theme toggle is the icon alone: no ring, no tinted patch, no lift.
+   It answers a pointer with its own ink, filling in the warm accent that
+   "Slops" wears in the wordmark: an amber moon on cream, a lit cream-gold
+   sun on dark. Hover sits behind (hover: hover), so a tap on a phone never
+   leaves it lit; keyboard focus gets the same fill plus the focus ring,
+   which the border radius shapes. The touch size on phones is in
+   responsive.css. */
 #theme-toggle {
   flex-shrink: 0;
-  width: 2.5rem;   /* 40px — sits inline in the app / game-page header */
-  height: 2.5rem;
+  width: 2.25rem;   /* 36px on desktop */
+  height: 2.25rem;
   padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* Adapts to the theme; circular, hairline border, quiet by default. */
+  display: inline-grid;
+  place-items: center;
   color: var(--color-text-secondary);
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  transition: color var(--transition-fast), border-color var(--transition-fast),
-              transform var(--transition-fast), background var(--transition-fast);
+  transition: color 240ms var(--ease-out-soft);
 }
 
-.theme-icon {
+/* Moon and sun share one spot; the one not in use is faded out (light shows
+   the moon, tap to go dark; dark shows the sun). */
+#theme-toggle .theme-icon {
+  grid-area: 1 / 1;
   display: block;
   width: 18px;
   height: 18px;
+  transition: opacity 180ms ease;
 }
 
-/* Show the moon in light mode (tap to go dark), the sun in dark mode */
-#theme-toggle .icon-sun { display: none; }
-[data-theme="dark"] #theme-toggle .icon-moon { display: none; }
-[data-theme="dark"] #theme-toggle .icon-sun { display: block; }
-
-.theme-toggle:hover,
-#theme-toggle:hover {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
+#theme-toggle .theme-icon :is(path, circle) {
+  fill: currentColor;
+  fill-opacity: 0;
+  transition: fill-opacity 240ms var(--ease-out-soft);
 }
 
-#theme-toggle:active { transform: translateY(0); }
+#theme-toggle .icon-sun { opacity: 0; }
+[data-theme="dark"] #theme-toggle .icon-moon { opacity: 0; }
+[data-theme="dark"] #theme-toggle .icon-sun { opacity: 1; }
+
+@media (hover: hover) {
+  #theme-toggle:hover { color: var(--color-accent-warm); }
+  #theme-toggle:hover .theme-icon :is(path, circle) { fill-opacity: 1; }
+}
+
+#theme-toggle:focus-visible { color: var(--color-accent-warm); }
+#theme-toggle:focus-visible .theme-icon :is(path, circle) { fill-opacity: 1; }
+
+/* Motion, for visitors who allow it: the two icons swap with a quarter
+   turn, the lit sun turns its rays an eighth (eight rays, so it settles
+   looking the same), and a press squeezes the icon. */
+@media (prefers-reduced-motion: no-preference) {
+  #theme-toggle .theme-icon {
+    transition: opacity 180ms ease, transform 320ms var(--ease-out-soft);
+  }
+
+  #theme-toggle .icon-sun { transform: rotate(-90deg) scale(0.6); }
+  [data-theme="dark"] #theme-toggle .icon-moon { transform: rotate(90deg) scale(0.6); }
+  [data-theme="dark"] #theme-toggle .icon-sun { transform: none; }
+
+  @media (hover: hover) {
+    [data-theme="dark"] #theme-toggle:hover .icon-sun { transform: rotate(45deg); }
+  }
+
+  [data-theme="dark"] #theme-toggle:focus-visible .icon-sun { transform: rotate(45deg); }
+
+  #theme-toggle:active .theme-icon { transform: scale(0.88); transition-duration: 180ms, 90ms; }
+  [data-theme="dark"] #theme-toggle:active .icon-sun { transform: rotate(45deg) scale(0.88); }
+}
 
 [data-theme="dark"] .suggestions-dropdown {
   background: var(--color-surface);

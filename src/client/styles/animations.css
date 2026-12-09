@@ -958,11 +958,6 @@ body {
     transform: none;
   }
   
-  .theme-toggle:hover,
-  #theme-toggle:hover {
-    animation: none;
-  }
-  
   /* Keep focus states for accessibility */
   .enhanced-focus:focus-visible::after {
     animation: none;

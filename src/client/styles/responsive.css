@@ -392,14 +392,13 @@
   }
   /* Push the Guides menu + toggle cluster to the right of the brand row */
   .app-bar .nav-menu { margin-left: auto; }
-  .app-bar #theme-toggle { margin-left: var(--space-1); }
-  /* The global 48px min-height touch rule stretches the square toggle into a
-     vertical oval — pin the width to match so it stays a circle (and a
-     comfortable touch target). Applies to the app + SEO/game-page headers. */
+  /* The toggle draws only its icon, so its touch area costs no visible
+     space: 44px wide (the touch-target guideline) and 48px tall, the Guides
+     button's height. Applies to the app and server-page headers. */
   #theme-toggle {
-    width: var(--space-12);
+    width: 44px;
+    min-width: 44px;
     height: var(--space-12);
-    min-width: var(--space-12);
   }
   .app-search {
     order: 3;

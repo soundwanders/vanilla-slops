@@ -149,6 +149,8 @@
   --transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-bounce: 400ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  /* Settles softly, for small state changes a pointer causes (header controls) */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* =============================================================================
      7. COLOR PALETTE

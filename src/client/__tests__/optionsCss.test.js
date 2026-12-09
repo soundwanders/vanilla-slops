@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { mediaBlocks, without, rules } from './cssRules.js';
 
 // options.css holds the option rows (1.9.0). These pin what a visitor would
 // notice breaking: motion for someone who asked for none, a tint that fails
@@ -23,10 +24,9 @@ describe('options.css', () => {
     expect(css).toMatch(/\.tk-wrap\s*\{\s*color:\s*var\(--gray-400\)/);
   });
 
-  it('stops the rise, the slide and the shift under reduced motion', () => {
+  it('stops the rise and the slide under reduced motion', () => {
     const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
     expect(block).toMatch(/\.launch-option\s*\{[^}]*animation:\s*none/);
-    expect(block).toMatch(/\.launch-option:hover > \.option-lead,\s*\.launch-option:hover > \.option-body\s*\{[^}]*transform:\s*none/);
     expect(block).toMatch(/\.option-detail,[\s\S]*?transition:\s*none/);
   });
 
@@ -141,16 +141,6 @@ describe('review fixes (1.9.0)', () => {
   });
 });
 
-// Moving the hovered row itself let a pointer parked on its left edge fall off
-// it, unhover, slide back under the pointer and hover again: a flicker. The
-// row's box stays put; its contents shift.
-describe('the hover shift', () => {
-  it('moves the row contents, never the row box under the pointer', () => {
-    expect(strip(css)).not.toMatch(/\.launch-option:hover\s*\{[^}]*transform/);
-    expect(css).toMatch(/\.launch-option:hover > \.option-lead,\s*\.launch-option:hover > \.option-body\s*\{\s*transform:\s*translateX\(2px\)/);
-  });
-});
-
 // 1.10.0: two columns where the block is wide enough, chips in the header.
 describe('the layout bands and the chips', () => {
   it('reads its width from the block around the lists, not the list', () => {
@@ -181,5 +171,68 @@ describe('the wide options section on server pages', () => {
 
   it('runs up to 76rem, centred on the page column, never past the window', () => {
     expect(seo).toMatch(/\.game-options\s*\{[^}]*--wide:\s*min\(76rem, 100vw - 4rem\)[^}]*width:\s*max\(100%, var\(--wide\)\)[^}]*margin-left:\s*min\(0px, calc\(\(100% - var\(--wide\)\) \/ 2\)\)/);
+  });
+});
+
+// Until 1.11.1 a pointer anywhere on a row slid its contents 2px right, so
+// Details and Copy moved away from the pointer as it arrived. The row answers
+// with its background, edge and rail instead; only the Details chevron moves.
+describe('a row holds still under the pointer', () => {
+  // Moving the hovered row itself let a pointer parked on its left edge fall
+  // off it, unhover, slide back under the pointer and hover again: a flicker.
+  it('never moves the row box', () => {
+    expect(strip(css)).not.toMatch(/\.launch-option:hover\s*\{[^}]*transform/);
+  });
+
+  it.each(['options.css', 'table.css', 'responsive.css'])('%s moves no row content on hover', (file) => {
+    for (const [sel, body] of rules(strip(read(`../styles/${file}`)))) {
+      if (!/\.launch-option(?![-\w])[^,{]*:hover/.test(sel) || /\.odt-chevron\s*$/.test(sel)) continue;
+      expect(body, `${file}: ${sel}`).not.toMatch(/transform:(?!\s*none)/);
+    }
+  });
+});
+
+// Details opens an option's Effect, example and dates, so it reads as a button
+// before it is pointed at, phones included: gold ink (the wordmark's warm
+// accent) inside a faint gold pill. Never a filled background.
+describe('the Details button reads as a button at rest', () => {
+  const plain = strip(css);
+  const base = () => rules(plain).find(([sel]) => sel === '.option-detail-toggle')[1];
+
+  it('is gold ink in a faint gold pill, with no fill', () => {
+    expect(base()).toMatch(/color:\s*var\(--color-accent-warm\)/);
+    expect(base()).toMatch(/border:\s*1px solid color-mix\(in srgb, var\(--color-accent-warm\) \d+%, transparent\)/);
+    expect(base()).toMatch(/background:\s*none/);
+  });
+
+  // responsive.css gives every phone button min-height 48px; a visible pill
+  // would swell into a lozenge. The ::after overlay keeps the 44px target.
+  it('keeps its own height on phones, and its 44px touch overlay', () => {
+    expect(base()).toMatch(/min-height:\s*0/);
+    expect(plain).toMatch(/\.option-detail-toggle::after\s*\{[^}]*inset:\s*-9px -4px/);
+  });
+
+  it('draws the pill in full on hover and focus, and fills nothing', () => {
+    const hover = mediaBlocks(plain, /\(hover:\s*hover\)/).map(([, b]) => b).join('\n');
+    expect(hover).toMatch(/\.option-detail-toggle:hover\s*\{[^}]*border-color:\s*var\(--color-accent-warm\)/);
+    expect(plain).toMatch(/\.option-detail-toggle:focus-visible\s*\{[^}]*border-color:\s*var\(--color-accent-warm\)/);
+    for (const [sel, body] of rules(plain)) {
+      if (/\.option-detail-toggle:(hover|focus-visible|active)\s*$/.test(sel)) expect(body, sel).not.toMatch(/background/);
+    }
+    expect(without(plain, /\(hover:\s*hover\)/)).not.toMatch(/\.option-detail-toggle:hover/);
+  });
+
+  // Details often wraps under the source link. At a 4px row gap the pill sat
+  // against the link, and its touch overlay (9px above the button) covered the
+  // link's lower edge. 10px clears both.
+  it('leaves room above a wrapped Details, more than its touch overlay reaches', () => {
+    const line = rules(plain).find(([sel]) => sel === '.option-line')[1];
+    expect(line).toMatch(/gap:\s*var\(--space-2_5\) var\(--space-3\)/);
+  });
+
+  it('nudges a closed chevron down only where hover and motion are allowed', () => {
+    const motion = mediaBlocks(plain, /prefers-reduced-motion:\s*no-preference/).map(([, b]) => b).join('\n');
+    expect(motion).toMatch(/\.launch-option:not\(\.detail-open\) \.option-detail-toggle:hover \.odt-chevron\s*\{[^}]*transform:\s*translateY\(2px\)/);
+    expect(without(plain, /prefers-reduced-motion:\s*no-preference/)).not.toMatch(/translateY\(2px\)/);
   });
 });

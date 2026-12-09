@@ -214,7 +214,7 @@
   overflow: hidden;
   transition: background-color 180ms ease, border-color 180ms ease;
   /* backwards, not both: a forward fill would hold the last frame's
-     transform: none over the hover's translateX for good. */
+     transform over anything that later sets one. */
   animation: optionRise 350ms ease backwards;
 }
 
@@ -223,18 +223,9 @@
   border-color: var(--color-border);
 }
 
-/* The 2px shift moves the row's contents, not the row: a moving row slid out
-   from under a pointer parked on its left edge, unhovered, slid back and
-   hovered again, a flicker. */
-.launch-option > .option-lead,
-.launch-option > .option-body {
-  transition: transform 180ms ease;
-}
-
-.launch-option:hover > .option-lead,
-.launch-option:hover > .option-body {
-  transform: translateX(2px);
-}
+/* The row answers a pointer with its background, edge and rail, and holds
+   still: until 1.11.1 its contents slid 2px right, so Details and Copy moved
+   away from the pointer as it arrived. */
 
 /* The risk rail: a thin edge in the risk's colour, inset at rest and full
    height on hover, so risk reads straight down the list. */
@@ -400,11 +391,13 @@
   text-decoration-thickness: 2px;
 }
 
+/* Details often wraps under the source link: the 10px row gap gives its pill
+   room and keeps its touch overlay (9px above it) off the link. */
 .option-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-2_5) var(--space-3);
   font-size: var(--font-size-xs);
   color: var(--color-text-tertiary);
 }
@@ -465,22 +458,29 @@ a.option-source:focus-visible {
 
 /* ---- Details ------------------------------------------------------------ */
 
+/* Details opens an option's Effect, example and dates, so it reads as a
+   button before it is pointed at, phones included: gold ink, the wordmark's
+   warm accent, in a faint gold pill that a pointer draws in full. Never a
+   filled background. min-height: 0 undoes the 48px every phone button gets
+   (responsive.css), which swelled the pill into a lozenge; the ::after
+   overlay below keeps the 44px touch target. */
 .option-detail-toggle {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   margin-left: auto;
+  min-height: 0;
   padding: 3px 10px;
   background: none;
-  border: 1px solid transparent;
+  border: 1px solid color-mix(in srgb, var(--color-accent-warm) 40%, transparent);
   border-radius: var(--radius-full);
-  color: var(--color-text-secondary);
+  color: var(--color-accent-warm);
   font: inherit;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   touch-action: manipulation;
-  transition: color var(--transition-fast), border-color var(--transition-fast);
+  transition: border-color 240ms var(--ease-out-soft);
 }
 
 /* A 44px-tall touch target over a ~26px control, spent in overflow rather
@@ -491,13 +491,12 @@ a.option-source:focus-visible {
   inset: -9px -4px;
 }
 
-.option-detail-toggle:hover,
-.option-detail-toggle:focus-visible {
-  color: var(--color-accent);
-  border-color: var(--color-border);
+@media (hover: hover) {
+  .option-detail-toggle:hover { border-color: var(--color-accent-warm); }
 }
 
 .option-detail-toggle:focus-visible {
+  border-color: var(--color-accent-warm);
   outline: 2px solid var(--color-interactive-focus);
   outline-offset: 2px;
 }
@@ -505,11 +504,19 @@ a.option-source:focus-visible {
 .odt-chevron {
   width: 14px;
   height: 14px;
-  transition: transform var(--transition-fast);
+  transition: transform 240ms var(--ease-out-soft);
 }
 
 .launch-option.detail-open .odt-chevron {
   transform: rotate(180deg);
+}
+
+/* Closed, the chevron nudges down toward what Details opens. It is the only
+   thing on a row that moves under the pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .launch-option:not(.detail-open) .option-detail-toggle:hover .odt-chevron { transform: translateY(2px); }
+  }
 }
 
 /* Without script nothing can open Details, so it rests open and the toggle
@@ -873,12 +880,6 @@ html:not(.has-js) .option-detail-toggle { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .launch-option {
     animation: none;
-    transition: none;
-  }
-
-  .launch-option:hover > .option-lead,
-  .launch-option:hover > .option-body {
-    transform: none;
     transition: none;
   }
 

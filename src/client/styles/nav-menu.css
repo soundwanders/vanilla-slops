@@ -26,25 +26,36 @@
   white-space: nowrap;
   padding: var(--space-2) var(--space-2_5);
   border-radius: var(--radius-md);
-  transition: color var(--transition-fast), background var(--transition-fast);
+  transition: color 240ms var(--ease-out-soft);
 }
 
 .nav-menu-button::-webkit-details-marker { display: none; }
 
-.nav-menu-button:hover,
+/* Like the theme toggle beside it, the button paints nothing around itself:
+   its text darkens, and, closed, its chevron nudges down toward the menu it
+   opens. Hover sits behind (hover: hover) so a tap never leaves it lit. */
+@media (hover: hover) {
+  .nav-menu-button:hover { color: var(--color-text-primary); }
+}
+
 .nav-menu-button:focus-visible,
 .nav-menu[open] > .nav-menu-button {
   color: var(--color-text-primary);
-  background: var(--color-surface-subtle);
 }
 
 .nav-menu-chevron {
   width: 14px;
   height: 14px;
-  transition: transform var(--transition-fast);
+  transition: transform 240ms var(--ease-out-soft);
 }
 
 .nav-menu[open] .nav-menu-chevron { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .nav-menu:not([open]) > .nav-menu-button:hover .nav-menu-chevron { transform: translateY(2px); }
+  }
+}
 
 .nav-panel {
   position: absolute;
