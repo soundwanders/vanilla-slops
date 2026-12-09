@@ -1,5 +1,6 @@
 import { fetchGames } from './api.js';
 import { visitorMessage } from './apiError.js';
+import { resultsCountText } from './resultsCount.js';
 import { renderTable, renderSkeletonTable, renderEmptyState } from './ui/table.js';
 import { escapeHtml } from './ui/table-shared.js';
 import { setupThemeToggle } from './ui/theme.js';
@@ -465,13 +466,6 @@ async function loadPage(page = 1, replace = true, reason = 'search') {
     const currentState = stateManager.getState();
     renderPagination(currentState.currentPage, currentState.totalPages, loadPage);
     
-    // Feedback logic
-    if (response.games?.length > 0) {
-      if (reason !== 'launch-options-interaction') {
-        showSuccessFeedback();
-      }
-    }
-
     // Handle scroll restoration using selector
     const scrollInfo = getScrollInfo(stateManager.getState());
     if (scrollInfo.shouldRestore) {
@@ -529,22 +523,6 @@ function setupOfflineDetection() {
       loadPage(stateManager.getState().currentPage, true, 'online-recovery');
     }
   });
-}
-
-/**
- * Show subtle success feedback
- */
-function showSuccessFeedback() {
-  const resultsCount = document.getElementById('resultsCount');
-  if (resultsCount) {
-    resultsCount.style.color = 'var(--color-success-text)';
-    resultsCount.style.fontWeight = 'var(--font-weight-semibold)';
-    
-    setTimeout(() => {
-      resultsCount.style.color = '';
-      resultsCount.style.fontWeight = '';
-    }, 2000);
-  }
 }
 
 /**
@@ -609,34 +587,10 @@ function syncSortControl() {
   }
 }
 
-const RISK_LABELS = { safe: 'Safe', caution: 'Caution', experimental: 'Experimental' };
-
 function updateResultsCount(total) {
   const resultsCount = document.getElementById('resultsCount');
   if (!resultsCount) return;
-
-  if (!total || total <= 0) {
-    resultsCount.textContent = '';
-    return;
-  }
-
-  // When an option-attribute filter is active, spell out what the games share
-  // (e.g. "2,271 games with a Safe option"); otherwise the plain results line.
-  const { category, risk, optionSearch } = getCleanFilters(stateManager.getState());
-  const n = total.toLocaleString();
-
-  if (optionSearch) {
-    resultsCount.textContent = `${n} game${total !== 1 ? 's' : ''} with the ${optionSearch} launch option`;
-    return;
-  }
-
-  const attrs = [];
-  if (risk) attrs.push(RISK_LABELS[risk] || risk);
-  if (category) attrs.push(category);
-
-  resultsCount.textContent = attrs.length
-    ? `${n} game${total !== 1 ? 's' : ''} with a ${attrs.join(' ')} option`
-    : `${total} result${total !== 1 ? 's' : ''} found`;
+  resultsCount.textContent = resultsCountText(total, getCleanFilters(stateManager.getState()));
 }
 
 function clearResults() {

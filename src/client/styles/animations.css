@@ -767,13 +767,12 @@ body {
   .lo-skeleton-bar { animation: none; }
 }
 
-/* Column width variation */
+/* Column width variation: title, studio, date, engine, then the Options pill */
 .skeleton-row td:nth-child(1) .skeleton-cell { width: 80%; }
 .skeleton-row td:nth-child(2) .skeleton-cell { width: 65%; }
-.skeleton-row td:nth-child(3) .skeleton-cell { width: 60%; }
-.skeleton-row td:nth-child(4) .skeleton-cell { width: 50%; }
-.skeleton-row td:nth-child(5) .skeleton-cell { width: 55%; }
-.skeleton-row td:nth-child(6) .skeleton-cell {
+.skeleton-row td:nth-child(3) .skeleton-cell { width: 50%; }
+.skeleton-row td:nth-child(4) .skeleton-cell { width: 55%; }
+.skeleton-row td:nth-child(5) .skeleton-cell {
   width: 5.5rem;
   height: 2rem;
   border-radius: var(--radius-full, 9999px);
@@ -782,8 +781,7 @@ body {
 /* Alternate row variation for natural variance */
 .skeleton-row:nth-child(even) td:nth-child(1) .skeleton-cell  { width: 90%; }
 .skeleton-row:nth-child(3n) td:nth-child(2) .skeleton-cell    { width: 75%; }
-.skeleton-row:nth-child(3n+1) td:nth-child(3) .skeleton-cell  { width: 70%; }
-.skeleton-row:nth-child(even) td:nth-child(4) .skeleton-cell  { width: 40%; }
+.skeleton-row:nth-child(even) td:nth-child(3) .skeleton-cell  { width: 40%; }
 
 /* Stagger shimmer by row */
 .skeleton-row:nth-child(2) .skeleton-cell { animation-delay: 0.1s; }

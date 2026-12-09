@@ -21,13 +21,65 @@ export const CONFIG = {
   },
   DATA_LABELS: {
     title: 'Game Title',
-    developer: 'Developer',
-    publisher: 'Publisher',
+    studio: 'Studio',
     releaseDate: 'Release Date',
     engine: 'Engine',
     launchOptions: 'Launch Options'
   }
 };
+
+/**
+ * The table's columns, in order: the header, the loading skeleton and every
+ * row are built from this one list, so they cannot disagree on the count (the
+ * open options row spans as many columns as its game row has cells).
+ * `field` is the API sort key, or null for a column that does not sort.
+ * Studio sorts by developer, the name it shows first. Developer and Publisher
+ * were two columns until 1.12.0; they held the same name on most rows.
+ */
+export const TABLE_COLUMNS = [
+  { label: CONFIG.DATA_LABELS.title, field: 'title' },
+  { label: CONFIG.DATA_LABELS.studio, field: 'developer' },
+  { label: CONFIG.DATA_LABELS.releaseDate, field: 'release_date' }, // ISO YYYY-MM-DD sorts chronologically
+  { label: CONFIG.DATA_LABELS.engine, field: null },
+  { label: CONFIG.DATA_LABELS.launchOptions, field: 'options' },
+];
+
+const studioName = (name) => {
+  const s = typeof name === 'string' ? name.trim() : '';
+  return s && s.toLowerCase() !== 'unknown' ? s : '';
+};
+
+/**
+ * The names a game's Studio cell shows: the developer, then the publisher
+ * only when it is a different name (case and outer spaces ignored). Either
+ * alone when the other is missing; none when both are.
+ * @param {string|null|undefined} developer
+ * @param {string|null|undefined} publisher
+ * @returns {string[]}
+ */
+export function studioNames(developer, publisher) {
+  const dev = studioName(developer);
+  const pub = studioName(publisher);
+  if (!dev) return pub ? [pub] : [];
+  if (!pub || pub.toLowerCase() === dev.toLowerCase()) return [dev];
+  return [dev, pub];
+}
+
+/**
+ * The Studio cell's content. A differing publisher follows the developer in a
+ * quieter span; the title attribute carries both, in full.
+ * @param {string|null|undefined} developer
+ * @param {string|null|undefined} publisher
+ * @returns {string} HTML
+ */
+export function studioCellHTML(developer, publisher) {
+  const names = studioNames(developer, publisher).map(escapeHtml);
+  if (names.length === 0) return '<span title="Unknown">Unknown</span>';
+  const [dev, pub] = names;
+  return pub
+    ? `<span title="${dev} · ${pub}">${dev}<span class="studio-pub"> · ${pub}</span></span>`
+    : `<span title="${dev}">${dev}</span>`;
+}
 
 export const TableState = {
   openLaunchOptionsRows: new Set(),

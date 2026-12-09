@@ -8,7 +8,7 @@ import { slugify } from '../../../shared/slugify.js';
 import { renderOptionList, renderOptionsHead, optionMatches } from '../../../shared/optionRow.js';
 import { mountHomingBar } from './homing.js';
 import { MOBILE_BREAKPOINT } from '../constants.js';
-import { CONFIG, TableState, getTableContainer, getOpenLaunchOptionsCount, escapeHtml, isCopyActivationKey, noOptionsCellHTML } from './table-shared.js';
+import { CONFIG, TableState, TABLE_COLUMNS, getTableContainer, getOpenLaunchOptionsCount, escapeHtml, isCopyActivationKey, noOptionsCellHTML, studioCellHTML } from './table-shared.js';
 import {
   buffMobileTableView, buffMobileTouch, buffMobileOptions,
   isMobileDevice, getSafeAreaInsets, ensureTouchTarget, setupMobileEventListeners
@@ -75,14 +75,6 @@ export { renderEmptyState };
 // TABLE RENDERING
 // ============================================================================
 
-const SORTABLE_COLUMNS = [
-  { label: CONFIG.DATA_LABELS.title, field: 'title' },
-  { label: CONFIG.DATA_LABELS.developer, field: 'developer' },
-  { label: CONFIG.DATA_LABELS.publisher, field: null },
-  { label: CONFIG.DATA_LABELS.releaseDate, field: 'release_date' }, // ISO YYYY-MM-DD sorts chronologically
-  { label: CONFIG.DATA_LABELS.engine, field: null },
-  { label: CONFIG.DATA_LABELS.launchOptions, field: 'options' },
-];
 
 function buildSortHeader({ label, field }) {
   const { sort, order } = TableState.sortConfig || {};
@@ -115,7 +107,7 @@ function renderGamesTable(container, games) {
   table.innerHTML = `
     <thead>
       <tr role="row">
-        ${SORTABLE_COLUMNS.map(buildSortHeader).join('')}
+        ${TABLE_COLUMNS.map(buildSortHeader).join('')}
       </tr>
     </thead>
     <tbody>
@@ -139,8 +131,6 @@ function createGameRowHTML(game) {
   const releaseDate = formatDate(game.release_date);
   const slug = slugify(game.title);
   const title = escapeHtml(game.title || 'Unknown');
-  const developer = escapeHtml(game.developer || 'Unknown');
-  const publisher = escapeHtml(game.publisher || 'Unknown');
   const engine = escapeHtml(game.engine || 'Unknown');
 
   return `
@@ -150,8 +140,7 @@ function createGameRowHTML(game) {
           <a href="/game/${gameId}/${slug}"
              class="game-page-link"
              title="${title} launch options"
-          >${title}</a>
-          <a href="https://store.steampowered.com/app/${gameId}"
+          >${title}</a><a href="https://store.steampowered.com/app/${gameId}"
              target="_blank"
              rel="noopener noreferrer"
              class="steam-link"
@@ -160,11 +149,8 @@ function createGameRowHTML(game) {
           >${STEAM_ICON_SVG}</a>
         </div>
       </td>
-      <td data-label="${CONFIG.DATA_LABELS.developer}" role="cell" class="game-developer-cell">
-        <span title="${developer}">${developer}</span>
-      </td>
-      <td data-label="${CONFIG.DATA_LABELS.publisher}" role="cell" class="game-publisher-cell">
-        <span title="${publisher}">${publisher}</span>
+      <td data-label="${CONFIG.DATA_LABELS.studio}" role="cell" class="game-studio-cell">
+        ${studioCellHTML(game.developer, game.publisher)}
       </td>
       <td data-label="${CONFIG.DATA_LABELS.releaseDate}" role="cell" class="game-date-cell">
         <span title="${releaseDate}">${releaseDate}</span>
@@ -214,12 +200,9 @@ export function renderSkeletonTable(rowCount = 8) {
 }
 
 function _renderSkeletonInto(container, rowCount = 8) {
-  const { title, developer, publisher, releaseDate, engine, launchOptions } = CONFIG.DATA_LABELS;
-  const cols = [title, developer, publisher, releaseDate, engine, launchOptions];
-
   const rows = Array.from({ length: rowCount }, () => `
     <tr class="skeleton-row" aria-hidden="true">
-      ${cols.map(label => `<td data-label="${label}"><div class="skeleton-cell"></div></td>`).join('')}
+      ${TABLE_COLUMNS.map(({ label }) => `<td data-label="${label}"><div class="skeleton-cell"></div></td>`).join('')}
     </tr>
   `).join('');
 
@@ -228,12 +211,7 @@ function _renderSkeletonInto(container, rowCount = 8) {
            aria-busy="true" aria-label="Loading games">
       <thead>
         <tr role="row">
-          <th>${title}</th>
-          <th>${developer}</th>
-          <th>${publisher}</th>
-          <th>${releaseDate}</th>
-          <th>${engine}</th>
-          <th>${launchOptions}</th>
+          ${TABLE_COLUMNS.map(({ label }) => `<th>${label}</th>`).join('')}
         </tr>
       </thead>
       <tbody>${rows}</tbody>

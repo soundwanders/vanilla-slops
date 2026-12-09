@@ -213,12 +213,22 @@
     top: var(--space-4);
   }
 
+  /* The card keeps the title and its Steam chip in one centred row; the
+     desktop table sets the mark inline after the title (table.css). */
   .game-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     line-height: var(--line-height-snug);
     word-wrap: break-word;
     overflow-wrap: break-word;
     max-width: 100%;
     font-size: var(--font-size-lg);
+  }
+
+  .game-title .steam-link {
+    margin-left: 0;
+    vertical-align: baseline;
   }
 
   /* On touch there's no hover, so the title has to read as a tappable link at
@@ -230,6 +240,8 @@
     text-decoration: underline;
     text-underline-offset: 2px;
     padding-bottom: var(--space-1);
+    /* The card's title row is flex with a gap; the desktop room is not needed. */
+    padding-right: 0;
   }
 
   /* Same reasoning applied to the Steam link, which previously got no mobile

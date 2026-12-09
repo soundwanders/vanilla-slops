@@ -147,6 +147,15 @@ try {
     const expanded = await optionsBtn.getAttribute('aria-expanded');
     check('button reports aria-expanded=true', expanded === 'true', `got "${expanded}"`);
 
+    // The options cell spans every column. Its colspan is the game row's cell
+    // count, so a column hidden by CSS alone would leave a blank strip beside it.
+    const span = await page.$eval('tr.launch-options-row.is-open', (tr) => {
+      const w = (el) => Math.round(el.getBoundingClientRect().width);
+      return { cell: w(tr.firstElementChild), row: w(tr.previousElementSibling), head: w(document.querySelector('.games-table thead tr')) };
+    });
+    check('the open options span the whole table', span.cell === span.row && span.row === span.head,
+      `cell ${span.cell}, row ${span.row}, header ${span.head}`);
+
     // === 5. The copy control is operable by keyboard ======================
     // The regression this file exists for. Focus it and press Enter — the
     // control must act, not merely accept focus. Asserted via the class the

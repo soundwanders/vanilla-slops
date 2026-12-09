@@ -49,7 +49,8 @@ describe('the action blue', () => {
 // Every filled control with text, by file and selector. Each must take the
 // action blue, never the gradient or the theme accent.
 const CONTROLS = [
-  ['table.css', '.launch-options-btn'],
+  // Outlined at rest (1.12.0); it fills while open, focused or under the pointer.
+  ['table.css', '.launch-options-btn:focus-visible'],
   ['table.css', '.btn-primary'],
   ['table.css', '.table-error-retry'],
   ['table.css', '.suggestion-chip:hover'],

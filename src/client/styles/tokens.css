@@ -364,6 +364,9 @@
   --color-action-hover: #0c4a6e;
   --color-on-action: #ffffff;
   --color-action-edge: #075985;
+  /* The same control at rest, outlined rather than filled (the Options button,
+     1.12.0): its text and hairline. 7.2:1 on the table's surface. */
+  --color-action-ink: var(--color-action);
 
   /* Experimental risk — a striking violet, its own category apart from caution's
      amber. On light a deeper violet holds contrast; dark gets the neon sheen. */
@@ -490,6 +493,9 @@
   --color-action-hover: #0c4a6e;
   --color-on-action: #ffffff;
   --color-action-edge: #2a8fca;
+  /* The fill is too dark to read as text on this page; the outline takes the
+     ice blue instead (9.6:1 on the table's surface). */
+  --color-action-ink: var(--ice-400);
 
   /* Luminous neon violet — the dark-theme counterpart to the ice-blue accent. */
   --color-experimental: #b794ff;

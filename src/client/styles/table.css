@@ -86,12 +86,14 @@
 .games-table th {
   padding: var(--space-4) var(--space-6);
   text-align: left;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
+  /* Quieter than the data under it (1.12.0): small, muted capitals. They were
+     bold, primary-coloured and the loudest text in the table. */
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-tertiary);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: var(--font-size-xs);
-  border-bottom: 2px solid var(--color-border);
+  letter-spacing: 0.07em;
+  font-size: 0.6875rem;
+  border-bottom: 1px solid var(--color-border);
   white-space: nowrap;
   position: relative;
   background: var(--color-surface);
@@ -113,18 +115,19 @@
 }
 
 .games-table th.sortable:hover {
-  background: var(--color-interactive-hover);
-  color: var(--color-accent);
+  color: var(--color-text-primary);
 }
 
 .games-table th.sort-active {
-  color: var(--color-accent);
+  color: var(--color-text-secondary);
 }
 
 .sort-indicator {
   display: inline-block;
   margin-left: var(--space-1);
-  opacity: 0.35;
+  /* Only on the sorted column, or the one under the pointer or focus: a faint
+     arrow on every sortable header was noise on every page load. */
+  opacity: 0;
   font-size: 0.7em;
   vertical-align: middle;
   transition: opacity var(--transition-fast), color var(--transition-fast);
@@ -135,7 +138,8 @@
   color: var(--color-accent);
 }
 
-.games-table th.sortable:hover .sort-indicator {
+.games-table th.sortable:hover .sort-indicator,
+.games-table th.sortable:focus-visible .sort-indicator {
   opacity: 0.8;
 }
 
@@ -192,9 +196,13 @@
      rather than sitting under them. 15px keeps the gain over the old size
      while staying a clear step below --font-size-base. */
   font-size: clamp(0.9rem, 0.85rem + 0.25vw, 0.9375rem);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  /* Block, with the link and the Steam mark inline in it (1.12.0): as flex
+     items, a title that wrapped took the column's full width and pushed the
+     mark to the far edge, away from the words it belongs to. Inline, the mark
+     follows the title's last word (see .game-page-link for how it is kept
+     from a line of its own). A line of its own under every title was tried
+     and judged unsightly. */
+  display: block;
   /* Wrap on word boundaries; only break a single over-long word as a last
      resort. `anywhere` was splitting normal titles mid-word (e.g. "Minut/es")
      when the column got cramped on tablets. */
@@ -211,17 +219,18 @@
 
 /* Steam store link */
 /* Title links to the internal /game/:appid/:slug page */
-.game-title {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .game-page-link {
   color: var(--color-text-primary);
   text-decoration: none;
   font-weight: var(--font-weight-semibold);
   transition: color var(--transition-fast);
+  /* Room for the Steam mark, held by the title itself. Chrome may break a line
+     before an inline-flex box even with no space in front of it, so a title
+     that exactly filled its line left the mark alone on the next. The mark
+     pulls back into this padding (margin-left: -1.05em below) and adds no
+     width of its own: the last word and the mark wrap together or not at all.
+     Hence no whitespace between the two links in table.js. */
+  padding-right: calc(1.05em + var(--space-2));
 }
 
 .game-page-link:hover {
@@ -242,6 +251,10 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  /* Inline after the title, inside the room its padding holds (see
+     .game-page-link), and centred on the title's lower-case letters. */
+  margin-left: -1.05em;
+  vertical-align: -0.15em;
   /* The visible box stays close to the old footprint and ::after carries the
      target. Sizing the box itself to 24x24 was tried and measured: it took ~15px
      of width from a fixed-layout column, which pushed "Counter-Strike 2" and
@@ -257,7 +270,7 @@
   width: 1.05em;
   height: 1.05em;
   border-radius: var(--radius-sm);
-  transition: color var(--transition-fast), background-color var(--transition-fast);
+  transition: color 240ms var(--ease-out-soft);
 }
 
 /* Brings the tap area to the WCAG 2.2 SC 2.5.8 minimum of 24x24 without
@@ -280,10 +293,16 @@
   display: block;
 }
 
-.steam-link:hover,
+/* Its own ink under the pointer, no patch behind it (as Details and the
+   header controls, 1.11.1). */
 .steam-link:focus-visible {
   color: var(--color-accent);
-  background: var(--color-accent-subtle);
+}
+
+@media (hover: hover) {
+  .steam-link:hover {
+    color: var(--color-accent);
+  }
 }
 
 .steam-link:focus-visible {
@@ -291,30 +310,31 @@
   outline-offset: 1px;
 }
 
-/* Developer and publisher */
-.games-table td:nth-child(2),
-.games-table td:nth-child(3) {
+/* Cells are styled by class, not by position: a column taken out or added
+   (Publisher folded into Studio, 1.12.0) moved every nth-child rule after it. */
+
+/* Studio: the developer, then a differing publisher, quieter */
+.game-studio-cell {
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-medium);
 }
 
-/* Release date */
-.games-table td:nth-child(4) {
+.studio-pub {
   color: var(--color-text-tertiary);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-xs);
 }
 
-/* Engine */
-.games-table td:nth-child(5) {
+/* Release date: the body font with even-width numerals, so the dates still
+   line up without reading as code. */
+.game-date-cell {
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Engine: no gear beside it. The same glyph on every row, "Unknown" included,
+   said nothing the header does not. */
+.game-engine-cell {
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-medium);
-}
-
-.games-table td:nth-child(5)::before {
-  content: '⚙️';
-  margin-right: var(--space-2);
-  opacity: 0.6;
 }
 
 .skeleton-row td::before,
@@ -326,6 +346,12 @@
    3. LAUNCH OPTIONS BUTTON
    ============================================================================= */
 
+/* Outlined at rest, in the action ink; it fills with the action blue when the
+   pointer is anywhere on its row, while its game is open, and under keyboard
+   focus, and the moment it is pressed (.loading), so a tap on a phone is
+   answered before the options arrive (1.12.0). Twenty identical filled buttons down the right edge were the
+   loudest thing on the page; now the pointer lights one row at a time. On a
+   touch screen there is no hover, so the outline is what says "press me". */
 .launch-options-btn {
   display: inline-flex;
   position: relative;
@@ -334,17 +360,38 @@
   justify-content: center;
   align-items: center;
   gap: var(--space-2);
-  background: var(--color-action);
-  color: var(--color-on-action);
-  border: 1px solid var(--color-action-edge);
+  background: none;
+  color: var(--color-action-ink);
+  border: 1px solid color-mix(in srgb, var(--color-action-ink) 45%, transparent);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-lg);
   touch-action: manipulation;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  transition: all var(--transition-base);
-  box-shadow: var(--shadow-sm);
+  transition: background-color 240ms var(--ease-out-soft), color 240ms var(--ease-out-soft),
+              border-color 240ms var(--ease-out-soft);
+}
+
+.launch-options-btn[aria-expanded="true"],
+.launch-options-btn.loading,
+.launch-options-btn:focus-visible {
+  background: var(--color-action);
+  color: var(--color-on-action);
+  border-color: var(--color-action-edge);
+}
+
+@media (hover: hover) {
+  .game-row:hover .launch-options-btn,
+  .launch-options-btn:hover {
+    background: var(--color-action);
+    color: var(--color-on-action);
+    border-color: var(--color-action-edge);
+  }
+
+  .launch-options-btn:hover {
+    background: var(--color-action-hover);
+  }
 }
 
 .launch-options-btn.loading {
@@ -362,12 +409,9 @@
   flex-shrink: 0;
 }
 
-/* Hover changes colour only. It used to lift 2px (never seen: the
+/* Hover changes colour only (above). It used to lift 2px (never seen: the
    translateZ(0) in responsive.css outranks it) and bloom from shadow-sm to
    shadow-lg, which read as the button swelling under the pointer. */
-.launch-options-btn:hover {
-  background: var(--color-action-hover);
-}
 
 /* The label toggles between "Options" and "Hide". Reserving the longer word's
    width keeps the button one size in both states; it used to snap 18px
@@ -426,25 +470,23 @@
   z-index: var(--z-raised);
 }
 
-/* Options count badge.
-   The count sits on the accent gradient, so it needs its own contrast rather
-   than a tint of the button underneath it. It previously used brand-300 on a
-   12%-alpha brand wash, which measured 1.19:1 in dark and 1.44:1 in light —
-   the number was the least readable thing on a button whose whole purpose is
-   to report it. A solid white chip with a dark brand numeral clears 6:1 in
-   both themes and keeps the chip reading as a chip. */
-.options-count {
+/* The count follows the label after a hairline, in the button's own colour,
+   so it reads on the outline and on the fill alike (1.12.0). It was a white
+   chip, made for the filled button only. */
+.launch-options-btn .options-count {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: var(--space-6);
-  height: var(--space-6);
-  background: var(--color-white);
-  color: var(--color-action);
-  border-radius: var(--radius-full);
+  min-width: 0;
+  height: auto;
+  background: none;
+  color: inherit;
+  border-radius: 0;
+  border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  margin-left: 2px;
+  padding-left: var(--space-2_5);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
-  margin-left: var(--space-2);
+  font-variant-numeric: tabular-nums;
 }
 
 /* =============================================================================
@@ -1044,12 +1086,17 @@
     padding: var(--space-3);
   }
 
-  .games-table th:nth-child(1) { width: 24%; }  /* Game title  */
-  .games-table th:nth-child(2) { width: 15%; }  /* Developer   */
-  .games-table th:nth-child(3) { width: 15%; }  /* Publisher   */
-  .games-table th:nth-child(4) { width: 14%; }  /* Release date*/
-  .games-table th:nth-child(5) { width: 12%; }  /* Engine      */
-  .games-table th:nth-child(6) { width: 20%; }  /* Launch opts */
+  /* The button's cell shares .launch-options-cell with the open panel, whose
+     28px sides are !important; here they left the button 1px from the edge. */
+  .game-row .launch-options-cell {
+    padding-inline: var(--space-3) !important;
+  }
+
+  .games-table th:nth-child(1) { width: 28%; }  /* Game title  */
+  .games-table th:nth-child(2) { width: 20%; }  /* Studio      */
+  .games-table th:nth-child(3) { width: 16%; }  /* Release date: "May 28, 2020" on one line at 769px */
+  .games-table th:nth-child(4) { width: 14%; }  /* Engine      */
+  .games-table th:nth-child(5) { width: 22%; }  /* Launch opts */
 }
 /* =============================================================================
    8. EMPTY STATES & COMPONENTS
