@@ -18,6 +18,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.11.1] - 2026-12-08 — Hold still
+
+### Fixed
+- **The theme toggle keeps its place on phones.** On game pages and the
+  guides it dropped onto a row of its own under the logo between 320 and
+  390px wide. It now sits beside Guides at every width; on the narrowest
+  phones the cook stands alone, as he does on the homepage.
+- **An option holds still under your pointer.** Pointing anywhere on one
+  slid its contents 2px to the right, so Details and Copy moved away just
+  as you reached them.
+- **A tap on the bottom edge of a source link opens the source.** When
+  Details wrapped under the link, its touch area reached over the link.
+
+### Changed
+- **A quieter theme toggle.** Just the icon, no ring around it. Point at it
+  and it fills in gold: an amber moon by day, a lit sun by night. On phones
+  it is still a full-size tap target.
+- **The Guides button** answers the same way: its text darkens and its
+  arrow nudges down, with no shaded patch behind it.
+- **Details looks like a button.** Gold, in a faint gold outline that draws
+  in full when you point at it, with room to breathe below the source.
+
 ## [1.11.0] - 2026-12-08 — The cook
 
 ### Changed
