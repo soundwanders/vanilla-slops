@@ -18,6 +18,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.12.0] - 2026-12-08 — The front page
+
+### Changed
+- **One Studio column.** Developer and publisher share a column. A
+  publisher that differs follows the developer in a quieter grey, and an
+  "Unknown" half is left out rather than printed.
+- **The Options button rests as an outline.** It fills in when you point
+  at its row, when it has focus, and while its game is open. The count
+  sits behind a thin divider instead of a white chip.
+- **Quieter column headers.** Smaller and greyer, so the games lead.
+  The sort arrow shows only on the sorted column and the one you point at.
+- **Dates set in the body type**, with even-width figures, instead of the
+  code font. The gear beside each engine is gone.
+- **The Steam mark** turns blue under your pointer, with no shaded patch
+  behind it.
+
+### Fixed
+- **The Steam mark stays with its title.** A title that wrapped pushed the
+  mark to the far edge of the column, and one that exactly filled a line
+  left it alone on the next.
+- **Release dates stay on one line** between 769 and 1024px wide.
+- **The result count reads "3,468 games"**, with its comma, and no longer
+  flashes green when it changes.
+- **The Options button fits its column at tablet widths.** Between 769 and
+  1024px it ran past its cell to within a pixel of the table's edge.
+
 ## [1.11.1] - 2026-12-08 — Hold still
 
 ### Fixed
