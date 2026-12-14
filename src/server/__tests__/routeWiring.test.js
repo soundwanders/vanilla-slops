@@ -156,7 +156,7 @@ describe('security headers come from exactly one place', () => {
   const headerBlock = new RegExp(`^${vercel.headers.find((h) => h.source.includes('(?!')).source}$`);
 
   it.each([
-    '/', '/nope', '/favicon.ico', '/catalog-grain.js', '/assets/index-abc.js', '/fonts/a.woff2', '/alley/v2/base.png', '/brand/v1/cook-32.png',
+    '/', '/nope', '/favicon.ico', '/catalog-grain.js', '/assets/index-abc.js', '/fonts/a.woff2', '/alley/v3/base.png', '/brand/v1/cook-32.png',
     '/api', '/api/games', '/api/games/440/launch-options', '/apiary', '/api-docs', '/api.txt', '/apix/y',
     '/game', '/game/440', '/game/440/team-fortress-2/extra', '/gameplay',
     '/engine', '/engine/source-engine', '/enginex',
@@ -173,7 +173,7 @@ describe('security headers come from exactly one place', () => {
 /**
  * The alley scene's layers are cached for a year as immutable, like /fonts/ and
  * /assets/. That is safe only because a changed scene ships in a new version
- * folder (/alley/v2/), never over the old files. The rule carries nothing but
+ * folder (/alley/v3/), never over the old files. The rule carries nothing but
  * Cache-Control: a CSP here would be a second one on top of the static block's.
  */
 describe('the alley scene\'s images', () => {

@@ -4,15 +4,15 @@ Draws a 160x112 pixel-art back alley at night, a ramen shop run by animals,
 in a fixed palette: every pixel is a palette index, and light is stepped along
 hand-picked ramps with ordered dithering, never blended. It writes the layers
 that src/client/styles/alley.css stacks and animates. The committed PNGs in
-src/client/public/alley/v2/ are what ship; this script is how they were made,
+src/client/public/alley/v3/ are what ship; this script is how they were made,
 and it is never run by CI or the build.
 
 Regenerate (Python 3, Pillow, NumPy):
 
-    python3 scripts/art/ramen-alley.py src/client/public/alley/v2
+    python3 scripts/art/ramen-alley.py src/client/public/alley/v3
 
 The output is deterministic, so an unchanged script rewrites identical bytes.
-A changed scene ships in a new folder (v3/), never over v2: the images are
+A changed scene ships in a new folder (v4/), never over v3: the images are
 cached for a year as immutable.
 
 Open scene (missing game, missing engine, unknown page):
@@ -116,12 +116,13 @@ LUMA = RGB.astype(float) @ np.array([0.3, 0.59, 0.11])
 
 GROUND = 86
 DOOR_X0, DOOR_X1, DOOR_Y0 = 90, 118, 46
-CRACK_X0, CRACK_X1 = 90, 102
+OPEN_X0, OPEN_X1 = 90, 113                 # the open doorway; the door, swung back, fills the rest
+BACK = (97, 110, 52, 75)                   # the room's back wall: x0, x1, y0, y1
 LIGHT = (95, 64)
 LANTERN = (74, 52)
 SIGN = (104, 33)
 VEND = (6, 46, 28)   # x0, y0, x1
-BANNER_PW, BANNER_GAP, BANNER_ROD_Y = 11, 1, 9
+BANNER_PW, BANNER_GAP, BANNER_ROD_Y = 11, 1, 7   # clear of the neon box below
 BANNER_X0 = SIGN[0] - (3 * BANNER_PW + 2 * BANNER_GAP) // 2
 BANNER_LENGTHS = (14, 15, 14)
 
@@ -150,8 +151,8 @@ def glow(c, cx, cy, r, lift, strength):
                 for _ in range(band((1 - d) ** 2 * strength, x, y, 3)):
                     c[y, x] = lift[c[y, x]]
 
-# The tanuki in its headband, who runs the shop.
-SCENE_TANUKI = [
+# The tanuki's head as the homepage's counter shows it (tanuki_counter).
+COUNTER_TANUKI = [
     '.kk.....kk.',
     '.kpk...kpk.',
     '.ttttttttt.',
@@ -164,18 +165,6 @@ SCENE_TANUKI = [
     '..ccccccc..',
     '...ttttt...',
 ]
-TANUKI_KEY = {'k': 'tn1', 'p': 'w4', 't': 'tn2', 'h': 'bun', 'c': 'bun2', 'e': 'w8', 'n': 'ink'}
-
-def outline_d1(c, x0, y0, art):
-    """A dark (d1) outline around every filled cell of art placed at x0, y0."""
-    for j, row in enumerate(art):
-        for i, ch in enumerate(row):
-            if ch != '.':
-                for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                    x, y = x0 + i + dx, y0 + j + dy
-                    if (0 <= dy + j < len(art) and 0 <= i + dx < len(row) and art[j + dy][i + dx] != '.'):
-                        continue
-                    c[y, x] = I('d1')
 
 def headband_tails(c, x0, y0):
     c[y0 + 3, x0 - 1] = I('r4'); c[y0 + 4, x0 - 2] = I('r4'); c[y0 + 5, x0 - 2] = I('r3')
@@ -240,6 +229,182 @@ SCENE_CAT = [
     '##########..',
 ]
 
+# ---- the shop's doorway and the people in it ---------------------------------
+
+def outline(c, x0, y0, art, col='d1', floor=H):
+    """A dark outline around every filled cell of art, down to the floor."""
+    for j, row in enumerate(art):
+        for i, ch in enumerate(row):
+            if ch == '.':
+                continue
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                jj, ii = j + dy, i + dx
+                if 0 <= jj < len(art) and 0 <= ii < len(row) and art[jj][ii] != '.':
+                    continue
+                if y0 + jj < floor:
+                    c[y0 + jj, x0 + ii] = I(col)
+
+def draw_room(c):
+    """The shop seen through its open door: side walls, floor and ceiling all
+    run back to a smaller far wall, which is what makes it a room."""
+    bx0, bx1, by0, by1 = BACK
+    c[DOOR_Y0:by0, OPEN_X0:OPEN_X1] = I('w2')                # ceiling
+    for x in range(OPEN_X0, bx0):                            # left wall, lit
+        k = (x - OPEN_X0 + 1) / (bx0 - OPEN_X0 + 1)
+        top = round(DOOR_Y0 + k * (by0 - DOOR_Y0)); bot = round(GROUND - 1 - k * (GROUND - 1 - by1))
+        c[top:bot + 1, x] = I('w4'); c[top, x] = I('w3')
+    for x in range(bx1, OPEN_X1):                            # right wall, in shade
+        k = (OPEN_X1 - x) / (OPEN_X1 - bx1 + 1)
+        top = round(DOOR_Y0 + k * (by0 - DOOR_Y0)); bot = round(GROUND - 1 - k * (GROUND - 1 - by1))
+        c[top:bot + 1, x] = I('w3')
+    for y in range(by1, GROUND):                             # floor, lighter towards the street
+        k = (y - by1) / (GROUND - by1)
+        x0 = round(bx0 - k * (bx0 - OPEN_X0)); x1 = round(bx1 + k * (OPEN_X1 - bx1))
+        for x in range(x0, x1):
+            c[y, x] = I('w4' if BAYER[y % 4, x % 4] < 0.25 + 0.5 * k else 'w3')
+        if y in (79, 83):                                    # boards
+            c[y, x0:x1] = I('w2')
+
+    def line(xa, ya, xb, yb, col):
+        n = max(abs(xb - xa), abs(yb - ya))
+        for k in range(n + 1):
+            c[round(ya + (yb - ya) * k / n), round(xa + (xb - xa) * k / n)] = I(col)
+    line(OPEN_X0, DOOR_Y0, bx0 - 1, by0 - 1, 'w1'); line(OPEN_X1 - 1, DOOR_Y0, bx1, by0 - 1, 'w1')
+    line(OPEN_X0, GROUND - 1, bx0 - 1, by1, 'w2'); line(OPEN_X1 - 1, GROUND - 1, bx1, by1, 'w2')
+    # the back wall: a rail of menu tags, and the counter
+    c[by0:by1, bx0:bx1] = I('w5')
+    c[by0:by1, bx0 - 1] = I('w3'); c[by0:by1, bx1] = I('w2')
+    c[by0, bx0:bx1] = I('w4')
+    c[by0 + 1, bx0:bx1] = I('d3')
+    for x in range(bx0 + 1, bx1 - 1, 2):
+        c[by0 + 2:by0 + 5, x] = I('w8') if x % 4 else I('w7')
+    c[67, bx0:bx1] = I('w6'); c[68, bx0:bx1] = I('w8')       # counter top and its lit edge
+    c[69:73, bx0:bx1] = I('w3'); c[73, bx0:bx1] = I('d3'); c[74:by1, bx0:bx1] = I('d2')
+    # noren
+    c[DOOR_Y0:DOOR_Y0 + 5, OPEN_X0:OPEN_X1] = I('r3'); c[DOOR_Y0 + 5, OPEN_X0:OPEN_X1] = I('r2')
+    for x in (OPEN_X0 + 7, OPEN_X0 + 15):                    # the splits
+        c[DOOR_Y0 + 1:DOOR_Y0 + 6, x] = I('w5')
+    for x in (OPEN_X0 + 2, OPEN_X0 + 10, OPEN_X0 + 18):
+        c[DOOR_Y0 + 2:DOOR_Y0 + 4, x:x + 3] = I('w8')
+    # light on the sill and pooled on the step
+    c[GROUND + 1:GROUND + 3, OPEN_X0 - 1:OPEN_X1 + 1] = I('w4')
+    c[GROUND, OPEN_X0 - 3:OPEN_X1 + 2] = I('w6')
+
+def draw_open_door(c):
+    """The door, swung back against the frame and seen nearly edge on: three
+    frosted panes glowing from the room, a kickboard, a brass pull."""
+    c[DOOR_Y0:GROUND, OPEN_X1:DOOR_X1] = I('d2')
+    c[DOOR_Y0:GROUND, OPEN_X1] = I('w5')                     # leading edge, lit
+    c[DOOR_Y0:GROUND, OPEN_X1 + 1] = I('d3')                 # stile
+    c[DOOR_Y0:GROUND, DOOR_X1 - 1] = I('d1')                 # far stile, in shadow
+    for y in (DOOR_Y0 + 2, DOOR_Y0 + 10, DOOR_Y0 + 18):
+        c[y:y + 7, OPEN_X1 + 2:DOOR_X1 - 1] = I('w4')
+        c[y:y + 2, OPEN_X1 + 2] = I('w5')                    # brighter by the opening
+        c[y + 5:y + 7, DOOR_X1 - 2] = I('w3')                # dimmer in the far corner
+    c[DOOR_Y0 + 27:GROUND - 2, OPEN_X1 + 2:DOOR_X1 - 1] = I('d3')
+    c[DOOR_Y0 + 28:GROUND - 2, OPEN_X1 + 3] = I('d2')
+    c[DOOR_Y0 + 17:DOOR_Y0 + 20, OPEN_X1 + 1] = I('w6')
+
+# The cook: the frog from the site's logo, in vanilla rubber slops and an
+# indigo bandana tied at his right. Y b: bandana; w P v: eyes; H L M d: greens.
+COOK_KEY = {'Y': 'rain', 'b': 'ind3', 'B': 'bun', 'H': 'eye', 'L': 'fg2', 'M': 'lf', 'd': 'fg1',
+            'w': 'bun', 'v': 'vi', 'P': 'ind1', 'a': 'bun2', 's': 'w5', 'U': 'bun',
+            '6': 'w6', 'r': 'r4', 'R': 'r3', 'q': 'r2'}
+COOK_WORKING = [                                             # eyes wide: violet glint over the pupil
+    '..YYbbb....',
+    '.YBbbBbb...',
+    'bbbbbbbbbY.',
+    'LwvLLLwvMbY',
+    'LwPLLLwPMY.',
+    'LHLLLLLMM..',
+    'LdLLLLLdM..',
+    '.MdddddM...',
+    '..MMMMM....',
+    '.aaaaaas...',
+    'aaaUUaaas..',
+]
+COOK_ON_BREAK = [                                            # sleepy: the pupil tucked under the band
+    '....YYbbb....',
+    '...YBbbBbb...',
+    '..bbbbbbbbbY.',
+    '..LwPLLLwPMbY',
+    '..LwvLLLwvMY.',
+    '..LHLLLLLMM..',
+    '..LdLLLLLdM..',
+    '...MdddddM...',
+    '....MMMMM....',
+    '..LaaLLLaaM..',
+    '..LaaaaaaMM..',
+    '..LLaaaaaMM..',
+    '...aaaaaaM...',
+    '.UUaaaaaaas..',                                         # legs turned to our left
+    '.UaaaaaaasS..',
+    '.aasaas......',
+    '.UUaUUa......',
+    'UUUaUUa......',
+]
+RAMEN_BOWL = ['.6666.', 'rrrrrr', '.RRRR.', '..qq..']
+
+def draw_cook(c, x0=100, y0=56):
+    outline(c, x0, y0, COOK_WORKING)
+    put(c, x0, y0, COOK_WORKING, COOK_KEY)
+    c[65, 109:111] = I('n6'); c[66, 110:113] = I('n5'); c[67, 110:113] = I('n4')   # his noodle strainer
+    for x, y in ((112, 63), (111, 61), (112, 59)):           # steaming
+        c[y, x] = I('st2')
+    c[62, 112] = I('st1')
+
+def draw_cook_on_break(c, x0=68, floor=GROUND):
+    """Outside, on an upturned crate under the lantern, with a bowl of his own."""
+    y0, cx0, cx1, cy = floor - len(COOK_ON_BREAK), x0 + 2, x0 + 15, floor - 4
+    c[cy, cx0:cx1] = I('w4'); c[cy + 1, cx0:cx1] = I('w3')   # the crate's slats
+    c[cy + 2, cx0:cx1] = I('d1'); c[cy + 3, cx0:cx1] = I('w3')
+    c[cy + 1:floor, cx1 - 1] = I('w1')
+    c[floor, x0:cx1] = I('ink')                              # shadow
+    outline(c, x0, y0, COOK_ON_BREAK, col='ink', floor=floor)
+    put(c, x0, y0, COOK_ON_BREAK, dict(COOK_KEY, S='w5'))
+    # the bowl, held out to the side so it never sits over his lap
+    outline(c, x0 - 1, y0 + 9, RAMEN_BOWL, col='ink')
+    put(c, x0 - 1, y0 + 9, RAMEN_BOWL, COOK_KEY)
+    c[y0 + 12, x0 + 3:x0 + 6] = I('fg2'); c[y0 + 11, x0 + 5] = I('fg2')   # the hand under it
+    for x, y in ((0, 8), (-1, 7), (-2, 6)):                  # chopsticks
+        c[y0 + y, x0 + x] = I('w6')
+    for x, y in ((0, 6), (-1, 4), (0, 2)):                   # steam
+        c[y0 + y, x0 + x] = I('st1')
+
+# The tanuki who rides the scooter, in a happi coat, with an order to deliver.
+TANUKI = [
+    '.kk.....kk.',
+    '.kpk...kpk.',
+    '.ttttttttt.',
+    'hhhhhhhhhhh',
+    'ttttttttttt',
+    'tkkkkckkkkt',
+    'kkekkckkekk',
+    'tkkcnnnckkt',
+    '.tcccnccct.',
+    '..ccccccc..',
+    '.AALtttLAD.',                                           # gold lapels, apart from the pale chin
+    'AAAALtLAADD',
+    'AAAAALAAADD',
+    'ttAAALAAAtt',
+    'ttSSSSSSStt',
+    '.ALALALALD.',
+    '..kkk.kkk..',
+    '..ttt.ttt..',
+    '..tkt.tkt..',
+]
+TANUKI_KEY = {'k': 'tn1', 'p': 'w4', 't': 'tn2', 'h': 'bun', 'c': 'bun2', 'e': 'w8', 'n': 'ink',
+              'A': 'ind3', 'D': 'ind2', 'S': 'r3', 'L': 'w6'}
+
+def draw_tanuki(c, x0=91, y0=GROUND - len(TANUKI)):
+    outline(c, x0, y0, TANUKI, floor=GROUND)
+    put(c, x0, y0, TANUKI, TANUKI_KEY)
+    headband_tails(c, x0, y0)
+    bx, by = x0 + 12, GROUND - 6                             # the order, in a paper bag
+    c[by, bx] = I('r4'); c[by, bx + 2] = I('r4')
+    c[by + 1:by + 5, bx:bx + 4] = I('bun2'); c[by + 1, bx:bx + 4] = I('bun')
+    c[by + 1:by + 5, bx + 3] = I('w5'); c[by + 3, bx + 1] = I('r3')
+
 def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', door='open', sign='en'):
     shut = door == 'shut'
     if shut:
@@ -278,7 +443,7 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
     asph = ['n1', 'n2', 'n3', 'w1', 'w3', 'w5']
     for y in range(GROUND, H):
         t = (y - GROUND) / (H - GROUND)
-        left, right = CRACK_X0 - 2 - t * 26, CRACK_X1 + 2 + t * 10
+        left, right = OPEN_X0 - 2 - t * 26, OPEN_X1 + 2 + t * 12
         for x in range(W):
             wedge = 0.0
             if not shut and left <= x <= right:
@@ -292,63 +457,9 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
     c[DOOR_Y0 - 3, DOOR_X0 - 2:DOOR_X1 + 2] = I('n5')
     c[DOOR_Y0 - 1:GROUND, DOOR_X0 - 1] = I('n5' if shut else 'w4')
     c[GROUND:GROUND + 2, DOOR_X0 - 3:DOOR_X1 + 3] = I('n3' if shut else 'w1')
-    if not shut:
-        c[GROUND, DOOR_X0 - 3:CRACK_X1 + 2] = I('w6')
-    else:
+    if shut:
         c[GROUND, DOOR_X0 - 3:DOOR_X1 + 3] = I('n4')
-
-    # the room through the gap: back wall, menu tags, counter, a stool, the floor
-    c[DOOR_Y0:GROUND, CRACK_X0:CRACK_X1] = I('w5')
-    c[DOOR_Y0:GROUND, CRACK_X0] = I('w3')                    # the frame's inner shadow
-    c[53, CRACK_X0 + 1:CRACK_X1] = I('d3')                   # menu rail
-    for x in range(CRACK_X0 + 2, CRACK_X1, 2):
-        c[54:57, x] = I('w8') if x % 4 else I('w7')
-    c[67, CRACK_X0 + 1:CRACK_X1] = I('w6')                   # counter top, catching the lamp
-    c[68, CRACK_X0 + 1:CRACK_X1] = I('w8')                   # its front edge
-    c[69, CRACK_X0 + 1:CRACK_X1] = I('w5')                   # the lip
-    c[70, CRACK_X0 + 1:CRACK_X1] = I('w3')
-    c[71, CRACK_X0 + 1:CRACK_X1] = I('d1')                   # shadow under the overhang
-    c[72:76, CRACK_X0 + 1:CRACK_X1] = I('d2')                # the knee space, darkest at the top
-    c[76:82, CRACK_X0 + 1:CRACK_X1] = I('w1')
-    for x in range(CRACK_X0 + 1, CRACK_X1, 2):
-        c[76, x] = I('d2')                                   # dithered into the lighter floor
-    c[73, CRACK_X0 + 3:CRACK_X0 + 9] = I('r4')               # stool: red seat
-    c[74, CRACK_X0 + 2:CRACK_X0 + 10] = I('r3')
-    c[75, CRACK_X0 + 3:CRACK_X0 + 9] = I('r2')
-    c[76:81, CRACK_X0 + 5:CRACK_X0 + 7] = I('n5')            # one chrome post
-    c[76:81, CRACK_X0 + 5] = I('n6')
-    c[81, CRACK_X0 + 3:CRACK_X0 + 9] = I('n4')               # its foot
-    c[82, CRACK_X0 + 1:CRACK_X1] = I('w5')                   # floor
-    c[83:GROUND, CRACK_X0 + 1:CRACK_X1] = I('w4')
-    # noren
-    c[DOOR_Y0:DOOR_Y0 + 6, CRACK_X0:CRACK_X1] = I('r3')
-    c[DOOR_Y0 + 6, CRACK_X0:CRACK_X1] = I('r2')
-    c[DOOR_Y0:DOOR_Y0 + 7, CRACK_X0 + 5:CRACK_X0 + 7] = I('w5')     # the split, centred
-    c[DOOR_Y0 + 2:DOOR_Y0 + 4, CRACK_X0 + 1:CRACK_X0 + 4] = I('w8')
-    c[DOOR_Y0 + 2:DOOR_Y0 + 4, CRACK_X0 + 8:CRACK_X0 + 11] = I('w8')
-    # the door leaf, nearly closed
-    c[DOOR_Y0:GROUND, CRACK_X1:DOOR_X1] = I('d2')
-    c[DOOR_Y0:GROUND, CRACK_X1:DOOR_X1:6] = I('d1')
-    for py0, py1 in ((DOOR_Y0 + 4, DOOR_Y0 + 18), (DOOR_Y0 + 22, GROUND - 4)):
-        c[py0:py1, CRACK_X1 + 3:DOOR_X1 - 3] = I('d1')
-        c[py0:py1, CRACK_X1 + 3] = I('d3')
-        c[py0, CRACK_X1 + 3:DOOR_X1 - 3] = I('d3')
-    c[DOOR_Y0:GROUND, CRACK_X1] = I('w5')
-    c[DOOR_Y0:GROUND, CRACK_X1 + 1] = I('w2')
-    c[64:67, CRACK_X1 + 3] = I('w6')
-
-    # light pooled on the step
-    if not shut:
-        c[GROUND + 1:GROUND + 3, CRACK_X0 - 1:CRACK_X1 + 1] = I('w4')
-
-    # the tanuki, peeking out past the door frame
-    tx, ty = CRACK_X0 + 2, 56
-    outline_d1(c, tx, ty, SCENE_TANUKI)
-    put(c, tx, ty, SCENE_TANUKI, TANUKI_KEY)
-    headband_tails(c, tx, ty)
-    # the door leaf's edge passes in front of the far side of its head
-    c[ty - 1:ty + 12, CRACK_X1] = I('w5')
-    c[ty - 1:ty + 12, CRACK_X1 + 1] = I('w2')
+    # the open doorway is drawn last, over every glow: see the end of paint()
 
     if shut:
         # the door, shut: one leaf across the whole opening, two panels
@@ -604,19 +715,23 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
         'yHhr',
         '.yhr',
     ], {'y': 'w6', 'h': 'w7', 'H': 'w8', 'r': 'n4'})
-    c[69, 56:63] = I('ink'); c[70:72, 62] = I('ink')           # rack
+    c[69, 53:63] = I('n6')                                     # rack and its stay, the fork's silver
+    c[70:72, 59] = I('n6'); c[70:72, 60] = I('n4')
     c[61:69, 53:63] = I('w3')                                  # okamochi box
     c[61, 53:63] = I('w4'); c[68, 53:63] = I('w2')
     c[61:69, 53] = I('w4'); c[61:69, 62] = I('w2')
     c[63, 54:62] = I('w2')
     # the box's emblem: a tanuki's leaf, the one it puts on its head to change
     # shape. The rider in the headband peeking out of the door is no person.
-    put(c, 54, 64, [
-        '.....hm.',
-        '...hmdm.',
-        '..hmdm..',
-        '.ddm....',
-    ], {'h': 'fg2', 'm': 'lf', 'd': 'fg1'})
+    c[63, 54:62] = I('w3')
+    put(c, 54, 62, [
+        '.....hh',
+        '..hhhrm',
+        '.hhhrmm',
+        '.hhrmmd',
+        '.hrmmd.',
+        's.ddd..',
+    ], {'h': 'fg2', 'r': 'eye', 'm': 'lf', 'd': 'fg1', 's': 'fg1'})
     glow(c, 36, 69, 8, WARM_LIFT, 0.35)                        # headlamp spill
 
     # a ribbed metal bin, lid on, the cat on top
@@ -644,11 +759,13 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
         '.bbbbb.',
     ], {'b': 'bun2', 'r': 'r3', 'k': 'd1'})
     c[82, 143] = I('w6'); c[81, 142] = I('w6')                 # the peeled lid
-    for x, y in ((142, 83), (141, 82), (140, 82), (139, 83),    # three wisps of noodle
-                 (142, 84), (141, 85), (140, 84), (139, 84), (138, 85),
-                 (142, 85), (141, 86), (140, 86)):
-        c[y, x] = I('w6')
-    c[82, 139] = I('w5'); c[85, 138] = I('w5')
+    put(c, 135, 82, [                                          # two strands, waving side by side
+        '........',
+        '.66..666',
+        '6..66...',
+        '..55.666',
+        '55..66..',
+    ], {'6': 'w6', '5': 'w5'})
     c[86, 141:145] = I('n1')                                   # its shadow
 
     put(c, 128, 55, SCENE_CAT, {'#': 'ink', 'e': 'eye' if eyes == 'open' else 'ink'})
@@ -681,9 +798,9 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
         '######..',
         '.####...',
         '..##....',
-        '.######.',
-        '########',
-        '########',
+        '.####...',
+        '######..',
+        '#######.',
     ]
     for j, row in enumerate(rabbit):
         for i, ch in enumerate(row):
@@ -696,8 +813,18 @@ def paint(lantern='bright', neon='on', eyes='open', vend='on', critter='open', d
     c[34, wx:wx + 20] = I('n1')                                     # its shadow
 
 
+    if not shut:
+        draw_room(c)
+        draw_open_door(c)
+        draw_cook(c)
+        draw_tanuki(c)
+
     # puddle: the scene above, reflected one step darker
     above = c.copy()
+    if shut:
+        # the cook reflects as a dim shape; his whites came back as orange specks
+        draw_cook_on_break(c)
+        above[:GROUND][(c != above)[:GROUND]] = I('n5')
     for y in range(GROUND + 4, H - 2):
         for x in range(58, 127):
             nx, ny = (x - 92) / 34, (y - 100) / 9
@@ -794,7 +921,7 @@ def steam_frames(base, n=16):
     frames = []
     over_banner = banner_mask()
     sources = [  # (x, y, rise, sway, puffs, lit_until)
-        (CRACK_X0 + 3, DOOR_Y0 - 1, 36, 3.5, 7, 0.4),
+        (OPEN_X0 + 3, DOOR_Y0 - 1, 36, 3.5, 7, 0.4),
     ]
     for f in range(n):
         c = np.full((H, W), T)
@@ -885,8 +1012,8 @@ def tanuki_counter():
     hang over the counter's top edge on either side of the muzzle."""
     c = np.full((15, 21), T)
     x0, y0 = 5, 1
-    outline_d1(c, x0, y0, SCENE_TANUKI)
-    put(c, x0, y0, SCENE_TANUKI, TANUKI_KEY)
+    outline(c, x0, y0, COUNTER_TANUKI)
+    put(c, x0, y0, COUNTER_TANUKI, TANUKI_KEY)
     headband_tails(c, x0, y0)
     top = 10
     c[top:] = T

@@ -13,14 +13,14 @@ describe('alleySceneHTML', () => {
   it('stacks the open scene\'s ten layers in order, described for screen readers', () => {
     const html = alleySceneHTML();
     expect(html).toMatch(/^<div class="alley" role="img" aria-label="/);
-    expect(html).toContain('aria-label="A rainy alley at night. A door stands ajar, and a tanuki peeks out of a warm ramen shop."');
+    expect(html).toContain('aria-label="A rainy alley at night. In the open door of a warm ramen shop, a tanuki waits with a delivery while a frog cooks behind the counter."');
     expect(layers(html)).toEqual(OPEN);
   });
 
   it('shuts the shop for the closed scene: no neon, no steam', () => {
     const html = alleySceneHTML({ closed: true });
     expect(html).toMatch(/^<div class="alley alley--closed" role="img"/);
-    expect(html).toContain('aria-label="A rainy alley at night. The ramen shop\'s door is shut, with a sign that reads Closed."');
+    expect(html).toContain('aria-label="A rainy alley at night. The ramen shop\'s door is shut, with a sign that reads Closed. Its frog cook sits outside on a crate with a bowl of ramen."');
     expect(layers(html)).toEqual(OPEN.filter((l) => l !== 'alley-neon' && l !== 'alley-steam'));
   });
 
