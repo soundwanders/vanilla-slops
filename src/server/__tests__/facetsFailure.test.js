@@ -138,11 +138,35 @@ describe('getGamesForSitemap', () => {
   });
 
   it('returns every page when the reads succeed', async () => {
-    const fullPage = Array.from({ length: 1000 }, (_, i) => ({ app_id: i + 1, title: `Game ${i + 1}`, updated_at: null }));
+    // The read filters on total_options_count > 0, so every row it returns has one.
+    const fullPage = Array.from({ length: 1000 }, (_, i) => ({ app_id: i + 1, title: `Game ${i + 1}`, updated_at: null, total_options_count: 1 }));
     db.respond = (call) => (call.range[0] === 0
       ? { data: fullPage, error: null }
-      : { data: [{ app_id: 1001, title: 'Last', updated_at: null }], error: null });
+      : { data: [{ app_id: 1001, title: 'Last', updated_at: null, total_options_count: 1 }], error: null });
     const { getGamesForSitemap } = await load();
     expect(await getGamesForSitemap()).toHaveLength(1001);
+  });
+
+  // total_options_count counts links, and a link can point at an option the
+  // view hides. A game whose every link does renders no options, so its page
+  // is noindex; listing it in the sitemap contradicted that (two games,
+  // 2026-12-18: Wolfenstein 3D and Minecraft: Story Mode).
+  it('leaves out a game whose every option is hidden', async () => {
+    db.respond = ({ table }) => (table === 'game_launch_options'
+      ? { data: [{ game_app_id: 2270 }, { game_app_id: 2270 }, { game_app_id: 440 }], error: null }
+      : { data: [
+        { app_id: 440, title: 'Team Fortress 2', updated_at: null, total_options_count: 28 },
+        { app_id: 2270, title: 'Wolfenstein 3D', updated_at: null, total_options_count: 2 },
+      ], error: null });
+    const { getGamesForSitemap } = await load();
+    expect((await getGamesForSitemap()).map((g) => g.app_id)).toEqual([440]);
+  });
+
+  it('fails when the hidden-option read fails, rather than overstate', async () => {
+    db.respond = ({ table }) => (table === 'game_launch_options'
+      ? STALLED
+      : { data: [{ app_id: 440, title: 'Team Fortress 2', updated_at: null, total_options_count: 28 }], error: null });
+    const { getGamesForSitemap } = await load();
+    await expect(getGamesForSitemap()).rejects.toThrow(/hidden options/);
   });
 });

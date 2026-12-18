@@ -1685,22 +1685,28 @@ export async function getGameStatistics(filters = {}) {
 
 /**
  * Fetch every game that has launch options, for sitemap generation.
- * Paginates past Supabase's 1000-row default cap. Only games with options are
- * returned — pages for optionless games would be thin content.
+ * Paginates past Supabase's 1000-row default cap. Only games with an option
+ * the page can show are returned — pages for optionless games would be thin
+ * content, and the page itself says noindex. `total_options_count > 0` alone
+ * is not enough: it counts links, and a game whose every link points at an
+ * option the view hides renders no options at all.
  *
  * @async
  * @returns {Promise<Array<{app_id:number, title:string, updated_at:string}>>}
- * @throws {Error} When any page of the read fails
+ * @throws {Error} When any page of the read fails, or the hidden options
+ *   cannot be counted (the list would then overstate)
  */
 export async function getGamesForSitemap() {
   const PAGE = 1000;
   let from = 0;
   const all = [];
+  // Never rejects: a failure comes back flagged `degraded`, checked below.
+  const phantomsRead = getPhantomOptionCounts();
 
   while (true) {
     const { data, error } = await supabase
       .from('public_games')
-      .select('app_id, title, updated_at')
+      .select('app_id, title, updated_at, total_options_count')
       .gt('total_options_count', 0)
       .order('app_id', { ascending: true })
       .range(from, from + PAGE - 1);
@@ -1718,7 +1724,13 @@ export async function getGamesForSitemap() {
     from += PAGE;
   }
 
-  return all;
+  const phantoms = await phantomsRead;
+  if (phantoms.degraded) {
+    throw new Error('sitemap games: the hidden options could not be counted');
+  }
+  return withDisplayCounts(all, phantoms)
+    .filter((g) => g.display_options_count > 0)
+    .map(({ app_id, title, updated_at }) => ({ app_id, title, updated_at }));
 }
 
 /**
