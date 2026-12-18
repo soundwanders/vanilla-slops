@@ -310,7 +310,7 @@ function renderGamePage(game, slug, related = []) {
   // version shown in the meta row ("Unreal Engine 4"); the hub is the family.
   const hubPath = gameHasEngineHub(game, options) ? `/engine/${engineSlug(game.engine)}` : '';
 
-  const pageTitle = `${title} Launch Options — Vanilla Slops`;
+  const pageTitle = `${title} Launch Options`;
   const metaDesc = truncate(
     `${options.length} sourced Steam launch option${options.length === 1 ? '' : 's'} for ${title}` +
     `${developer ? ` by ${developer}` : ''} — performance tweaks, graphics fixes, and more.`,
@@ -869,7 +869,7 @@ export function reachSummary(grain) {
 
 function renderCatalog(grain) {
   const canonical = `${SITE_URL}/catalog`;
-  const pageTitle = 'The Bedrock: Every Launch Option We Publish — Vanilla Slops';
+  const pageTitle = 'The Bedrock: Every Launch Option We Publish';
   const summary = reachSummary(grain);
   const metaDesc = truncate(
     (grain.options > 0
@@ -1073,7 +1073,7 @@ function renderEngineHub(hub, options, games) {
   const canonical = `${SITE_URL}/engine/${slug}`;
   const gameCount = games.length.toLocaleString('en-US');
   const optionWord = options.length === 1 ? 'launch option' : 'launch options';
-  const pageTitle = `${engine} Launch Options — Vanilla Slops`;
+  const pageTitle = `${engine} Launch Options`;
   const metaDesc = truncate(
     `${options.length} ${optionWord} documented for ${engine}, each with its source, ` +
     `and the ${gameCount} Steam games built on it that have launch options here.`, 160
@@ -1207,7 +1207,7 @@ export async function guideController(req, res) {
 
 function renderGuide({ options, featured }, hubs) {
   const canonical = `${SITE_URL}/steam-launch-options`;
-  const pageTitle = 'Steam Launch Options, Explained — Vanilla Slops';
+  const pageTitle = 'Steam Launch Options, Explained';
   const metaDesc = truncate(
     'What Steam launch options are, how to set one, how %command% works on Linux ' +
     'and Steam Deck, and why a flag that works in one game may do nothing in the next.', 160
