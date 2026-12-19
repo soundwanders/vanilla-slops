@@ -344,6 +344,21 @@
   max-width: 60ch;
 }
 
+/* Never one word left alone on the subtitle's last line. */
+.how-it-works-page .seo-subtitle {
+  text-wrap: balance;
+}
+
+/* Short last lines elsewhere: `pretty` re-breaks them where the browser's
+   own scoring agrees (Chromium's often does not), and a browser without it
+   wraps as before. The few that ended on one word at desktop widths have
+   their last words joined by no-break spaces in the markup instead. */
+.how-it-works-page p,
+.how-it-works-page li,
+.how-it-works-page dd {
+  text-wrap: pretty;
+}
+
 /* Catalog figures. One quiet line: the counts are a trust signal, not a
    dashboard, so no cards, no big numerals competing with the h1 above them. */
 .hiw-figures {
@@ -469,6 +484,138 @@
   .hiw-glossary dd {
     margin-bottom: var(--space-3);
   }
+}
+
+/* "Reading an option": one real row, drawn by the shared renderer, with a
+   numbered marker on each part and a legend below keyed to the numbers. The
+   markers are pseudo-elements on the row's own classes, so the row's markup
+   is exactly a game page's. A box (the command, Details) wears its number on
+   its top-left corner, over the border; text wears it after the words, like a
+   footnote, so no marker ever covers a letter. Ringed in the page colour so
+   each reads over any surface.
+
+   Narrower than 34rem the row stacks; wider than 52rem its block would turn
+   two-column (options.css), which a single row has no use for. */
+.hiw-example {
+  max-width: 44rem;
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+.hiw-example .launch-options-list {
+  margin: 0;
+}
+
+.hiw-example .option-command::before,
+.hiw-example .cat-chip:first-child::after,
+.hiw-example .option-description::after,
+.hiw-example .option-risk::after,
+.hiw-example .option-source::after,
+.hiw-example .option-detail-toggle::before,
+.hiw-legend > li::before {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-background);
+  font-family: var(--font-family-base);
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-bold);
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Boxes: on the corner. */
+.hiw-example .option-command,
+.hiw-example .option-detail-toggle,
+.hiw-example .cat-chip:first-child {
+  position: relative;
+  overflow: visible;
+}
+
+.hiw-example .option-command::before,
+.hiw-example .option-detail-toggle::before {
+  position: absolute;
+  top: -0.55rem;
+  left: -0.55rem;
+  z-index: 1;
+  box-shadow: 0 0 0 2px var(--color-background);
+  pointer-events: none;
+}
+
+/* The chip is too small to wear one, so its number stands just outside it. */
+.hiw-example .cat-chip:first-child::after {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.4rem);
+  margin-top: -0.575rem;
+  pointer-events: none;
+}
+
+/* The description's number is inline text, not a box: a box offers a line
+   break before it, and on a phone the number fell onto a line of its own.
+   Inline, it stays on the last word's line. (The source's stays a box: inside
+   a link, inline text would take the underline.) */
+.hiw-example .option-description::after {
+  display: inline;
+  width: auto;
+  height: auto;
+  padding: 0.2em 0.5em;
+  border-radius: 1em;
+  box-decoration-break: clone;
+}
+
+/* Text: after the words. */
+.hiw-example .option-description::after,
+.hiw-example .option-risk::after,
+.hiw-example .option-source::after {
+  margin-left: 0.4em;
+  vertical-align: 0.1em;
+  pointer-events: none;
+}
+
+.hiw-example .option-command::before { content: "1"; }
+.hiw-example .cat-chip:first-child::after { content: "2"; }
+.hiw-example .option-description::after { content: "3"; }
+.hiw-example .option-risk::after { content: "4"; }
+.hiw-example .option-source::after { content: "5"; }
+.hiw-example .option-detail-toggle::before { content: "6"; }
+
+.hiw-legend {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  counter-reset: hiw-legend;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  max-width: 66ch;
+}
+
+.hiw-legend > li {
+  counter-increment: hiw-legend;
+  position: relative;
+  padding-left: 2rem;
+}
+
+.hiw-legend > li::before {
+  content: counter(hiw-legend);
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+}
+
+.hiw-legend strong {
+  color: var(--color-text-primary);
 }
 
 /* The two pointers after the last section: a suggestion and the guide. */

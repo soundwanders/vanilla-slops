@@ -96,6 +96,14 @@ describe('renderOptionRow', () => {
     expect(html).toContain('Matches filter');
   });
 
+  it('renders Details closed unless the caller asks for it open', () => {
+    expect(row(NOVID)).toContain('aria-expanded="false"');
+    expect(row(NOVID)).not.toContain('detail-open');
+    const open = renderOptionRow(NOVID, { ...ctx, detailOpen: true }, 0);
+    expect(open).toMatch(/<li class="launch-option[^"]* detail-open"/);
+    expect(open).toContain('aria-expanded="true"');
+  });
+
   it('carries a lowercased search haystack of command and description', () => {
     expect(row(NOVID)).toContain('data-search="-novid skip the intro video (source engine games)"');
   });

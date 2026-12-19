@@ -1140,6 +1140,31 @@ export async function getGuideData(commands) {
   }
 }
 
+const _exampleCache = { key: '', data: null, expiresAt: 0 };
+
+/**
+ * Published options by command, for a page that shows a few by name (How It
+ * Works' annotated example). Never throws: a failed read is an empty map
+ * flagged `degraded`, so the page renders without the example and is not held.
+ *
+ * @param {string[]} commands
+ * @returns {Promise<{options: Map<string, Object>, degraded: boolean}>}
+ */
+export async function getOptionsByCommand(commands) {
+  try {
+    const options = await sharedCached(_exampleCache, GRAIN_TTL_MS, async () => {
+      const { data, error } = await supabase
+        .from('public_launch_options').select(OPTION_CARD_COLUMNS).in('command', commands);
+      if (error) throw new Error(`options by command: ${error.message}`);
+      return new Map(data.map((o) => [o.command, o]));
+    }, { key: commands.join('\n') });
+    return { options, degraded: false };
+  } catch (error) {
+    console.error('Error in getOptionsByCommand:', error);
+    return { options: new Map(), degraded: true };
+  }
+}
+
 async function computeGuideData(commands) {
   const [opts, games, phantoms] = await Promise.all([
     supabase.from('public_launch_options').select(OPTION_CARD_COLUMNS).in('command', commands),

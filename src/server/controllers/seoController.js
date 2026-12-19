@@ -9,7 +9,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { fetchGameRow, fetchLaunchOptionsForGame, fetchRelatedGames, getGamesForSitemap, getCatalogStats, getCatalogGrain, getEngineHubIndex, getGuideData } from '../services/gamesService.js';
+import { fetchGameRow, fetchLaunchOptionsForGame, fetchRelatedGames, getGamesForSitemap, getCatalogStats, getCatalogGrain, getEngineHubIndex, getGuideData, getOptionsByCommand } from '../services/gamesService.js';
 import { hasStrayQuery } from '../utils/clientQuery.js';
 import { canonicalAppId } from '../utils/appId.js';
 import { slugify } from '../../shared/slugify.js';
@@ -552,17 +552,21 @@ function renderNotice(kind) {
  * against the slop-scraper code (see docs/slop-scraper-followthrough.md §6).
  */
 export async function howItWorksController(req, res) {
-  // Figures are decorative-if-absent (getCatalogStats never throws), so the page
-  // renders either way — but a page missing them is not held anywhere, or the
-  // edge would serve it without its figures for the next hour.
-  const stats = await getCatalogStats();
+  // Figures and the example are decorative-if-absent (neither read throws), so
+  // the page renders either way — but a page missing one is not held anywhere,
+  // or the edge would serve it without them for the next hour. An example that
+  // is simply not published is not a failure: the legend stands alone.
+  const [stats, example] = await Promise.all([
+    getCatalogStats(),
+    getOptionsByCommand([HIW_EXAMPLE]),
+  ]);
   // Only cache in production. Locally, an hour-long cache means every rebuild
   // leaves the browser holding HTML that points at a bundle hash which no longer
   // exists, so the page renders unstyled until a hard refresh.
-  res.set('Cache-Control', process.env.NODE_ENV === 'production' && !stats.degraded
+  res.set('Cache-Control', process.env.NODE_ENV === 'production' && !stats.degraded && !example.degraded
     ? 'public, max-age=3600'
     : 'no-store');
-  res.type('html').send(renderHowItWorks(stats));
+  res.type('html').send(renderHowItWorks(stats, example.options.get(HIW_EXAMPLE)));
 }
 
 /**
@@ -584,7 +588,25 @@ function renderFigures({ games, options, lastUpdated } = {}) {
   return `    <p class="hiw-figures">${parts.join('<span class="hiw-figures-sep" aria-hidden="true">·</span>')}</p>\n`;
 }
 
-function renderHowItWorks(stats) {
+// The option "Reading an option" shows, read live so it is exactly what a game
+// page prints. -novid: the best-known flag there is, and it fills every part
+// the legend names (category, description, source link, notes, both dates).
+const HIW_EXAMPLE = '-novid';
+
+/**
+ * The example row, drawn by the same renderer as every game page, with
+ * Details open. The numbered markers on its parts are CSS (.hiw-example), so
+ * the row's markup stays the shared one. Empty when the option is missing.
+ */
+export function renderExample(option) {
+  if (!option) return '';
+  return `      <p>Here's a real one, pulled live from the catalog:</p>
+      <div class="hiw-example">
+${renderOptionList([option], { escapeHtml, idPrefix: 'hiw-example', detailOpen: true })}
+      </div>`;
+}
+
+function renderHowItWorks(stats, example) {
   const canonical = `${SITE_URL}/how-it-works`;
   const pageTitle = 'How Vanilla Slops Works: Sources, Ratings & Limits';
   const metaDesc = truncate(
@@ -625,6 +647,7 @@ function renderHowItWorks(stats) {
   ${css ? `<link rel="stylesheet" href="${css}" />` : ''}
   <script src="/game-theme.js"></script>
   <script src="/nav-menu.js" defer></script>
+  <script src="/game-copy.js" defer></script>
 ${FONT_PRELOADS}
 ${ICON_LINK_TAGS}
 </head>
@@ -638,83 +661,93 @@ ${seoHeader({ current: 'how-it-works' })}
 
     <h1 class="seo-title">How Vanilla Slops Works</h1>
     <p class="seo-subtitle">
-      Where the options come from, how they're rated, and where we draw the
-      line on what we claim.
+      Where every option comes from, how it's rated, and how far to trust it.
     </p>
 ${renderFigures(stats)}
     <section class="hiw-section" aria-labelledby="hiw-sources">
       <h2 id="hiw-sources">Where the options come from</h2>
-      <p>Our scraper, <em>slop-scraper</em>, reads the places players already
-      check:</p>
+      <p>Everything here is gathered by <em>slop-scraper</em>, our own crawler.
+      It reads the places players already turn to when a game misbehaves:</p>
       <ul class="hiw-list">
-        <li><strong>PCGamingWiki</strong>, game by game.</li>
-        <li><strong>Steam Community guides</strong>, players' own write-ups.</li>
-        <li><strong>ProtonDB</strong>, Linux and Steam Deck reports.</li>
-        <li><strong>Official docs</strong> from Unity, Epic, Valve and the tools
-          themselves.</li>
+        <li><strong>PCGamingWiki</strong>, the community's per-game pages of
+          fixes and tweaks.</li>
+        <li><strong>Steam Community guides</strong>, written by players who've
+          been there.</li>
+        <li><strong>ProtonDB</strong>, where Linux and Steam Deck players report
+          what worked.</li>
+        <li><strong>Official documentation</strong> from Unity, Epic, Valve, and
+          the tools themselves.</li>
       </ul>
-      <p>A command is stored once and shared by every game that documents it.
-      The scraper runs by hand, not on a schedule, so options arrive in
-      batches, each dated when it was added.</p>
-      <p>ProtonDB publishes its reports under the
+      <p>Each command is stored once and shared by every game that documents
+      it, so the catalog never fills up with copies of <code>-windowed</code>.
+      We run the scraper by hand rather than on a schedule, so new options
+      arrive in batches, each dated the day it landed.</p>
+      <p>ProtonDB shares its reports under the
       <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Open
       Database License (ODbL)</a>. The part of this catalog built from them is
       available under the same license on request:
       <a href="${dataRequestIssueUrl()}" target="_blank" rel="noopener noreferrer">ask on GitHub</a>
-      and we'll send it.</p>
+      and we'll send&nbsp;it&nbsp;over.</p>
     </section>
 
     <section class="hiw-section" aria-labelledby="hiw-risk">
       <h2 id="hiw-risk">Safe, Caution, Experimental</h2>
-      <p>A fixed set of rules grades each option from the command and its
-      source, so the same flag always gets the same grade.</p>
+      <p>Every option gets one of three grades. They come from a fixed set of
+      rules that read the command and where it came from, never from a hunch,
+      so the same flag always lands in the same place.</p>
       <dl class="hiw-glossary">
         <dt><span class="risk-badge risk-safe">Safe</span></dt>
         <dd>Display, performance, audio and skip-intro flags the rules
-          recognize.</dd>
+          recognize. The everyday stuff.</dd>
         <dt><span class="risk-badge risk-caution">Caution</span></dt>
-        <dd>Can cost you data, touch anti-cheat, or starve the rest of your PC:
-          <code>-noeac</code>, <code>+exec</code>, <code>-threads</code>,
-          <code>-high</code>. Caution overrides everything else.</dd>
+        <dd>Flags that can cost you data, mess with anti-cheat, or starve the
+          rest of your PC, like <code>-noeac</code>, <code>+exec</code>,
+          <code>-threads</code> and <code>-high</code>. When a flag could go
+          either way, Caution wins.</dd>
         <dt><span class="risk-badge risk-experimental">Experimental</span></dt>
-        <dd>Network and debug flags, even documented ones, and anything the
-          rules can't place. It means we can't vouch for the side effects, not
-          that it's broken.</dd>
+        <dd>Network and debug flags, even well-documented ones, plus anything
+          the rules can't place. It doesn't mean broken. It means we can't
+          vouch for the side effects.</dd>
       </dl>
     </section>
 
     <section class="hiw-section" aria-labelledby="hiw-reading">
       <h2 id="hiw-reading">Reading an option</h2>
-      <dl class="hiw-glossary">
-        <dt>Category</dt>
-        <dd>What it touches. Display, Performance, Audio, Network,
-          <span class="hiw-name">Proton-Deck</span>,
+${renderExample(example)}
+      <ol class="hiw-legend">
+        <li><strong>The command.</strong> Click it to copy, then paste it into
+          the game's launch options.</li>
+        <li><strong>Category.</strong> What it touches: Display, Performance,
+          Audio, Network, <span class="hiw-name">Proton-Deck</span>,
           <span class="hiw-name">Skip-Intro</span> or
-          <span class="hiw-name">Debug-Dev</span>; the rest sit under Other.</dd>
-        <dt>Engine</dt>
-        <dd>On a game's page when we know it, down to the version where we can
-          (<em>Unreal Engine 4</em>).</dd>
-        <dt>Source</dt>
-        <dd>Where it was found, linked when there's a page to link to.</dd>
-        <dt>Added</dt>
-        <dd>When it entered the catalog.</dd>
-        <dt>Last checked</dt>
-        <dd>When it was last re-checked against its source.</dd>
-      </dl>
+          <span class="hiw-name">Debug-Dev</span>. Anything else sits under
+          Other.</li>
+        <li><strong>What it does.</strong> When a source had nothing useful to
+          say, you'll get a link to it instead.</li>
+        <li><strong>Risk.</strong> One of the three grades above.</li>
+        <li><strong>Source.</strong> Where we found it. Follow the link to read
+          it in context.</li>
+        <li><strong>Details.</strong> The fine print: any notes on how it
+          behaves, when it was added, and when it was last checked against its
+          source.</li>
+      </ol>
+      <p>A game's own page also names its engine, down to the exact version
+      when we know it.</p>
     </section>
 
     <section class="hiw-section" aria-labelledby="hiw-claims">
       <h2 id="hiw-claims">What we claim, and what we don't</h2>
       <ul class="hiw-list">
-        <li>Options are <strong>sourced</strong>, not tested by us on every
-          game. Read what one does, or follow its source, before you paste it
-          in.</li>
-        <li>Nothing is published without a source, and malformed entries are
-          turned away before they're saved.</li>
-        <li>Plenty of options have no description. When a source's only text
-          was wrong, circular ("use the <code>-nomovie</code> flag") or a list of
-          other flags, we kept the link and left the rest blank. A game with no
-          options means we haven't found a sourced one.</li>
+        <li>Every option is <strong>sourced</strong>, but we haven't tested
+          each one on every game. Read what it does, or follow the source,
+          before you paste it in.</li>
+        <li>Nothing goes up without a source, and malformed entries are turned
+          away before they're saved.</li>
+        <li>Plenty of options have no description, and that's on purpose. If
+          the only text a source offered was wrong, circular ("use the
+          <code>-nomovie</code> flag") or just a list of other flags, we kept
+          the link and dropped the rest. Likewise, a game with no options means
+          we haven't found a sourced one for&nbsp;it&nbsp;yet.</li>
         <li>Voting isn't live, so there are no vote counts to lean on.</li>
       </ul>
     </section>
@@ -726,16 +759,17 @@ ${renderFigures(stats)}
       tabs and a guess about whether any of it still holds. We wanted one
       searchable place that cited its sources, couldn't find it, and built
       it.</p>
-      <p>It's free and needs no account. No ads, no analytics, no cookies: the
-      only thing it remembers is your light or dark theme, kept in your own
-      browser.</p>
-      <p>A small project, kept by hand. We'd rather be the quickest way to an
-      option you can trust than the biggest list of them.</p>
+      <p>It's free, and there's no account to make. No ads, no analytics, no
+      cookies. The only thing it remembers is whether you like it light or
+      dark, and that stays in your browser.</p>
+      <p>It's a small project, kept by hand. We'd rather be the quickest way to
+      an option you can trust than the biggest list of them.</p>
     </section>
 
-    <p class="hiw-next">Missing one? <a href="${suggestIssueUrl()}" target="_blank" rel="noopener noreferrer">Suggest
+    <p class="hiw-next">Know one we're missing?
+    <a href="${suggestIssueUrl()}" target="_blank" rel="noopener noreferrer">Suggest
     it on GitHub</a>. New to launch options?
-    <a href="/steam-launch-options">Start with the guide</a>.</p>
+    <a href="/steam-launch-options">The guide starts from the&nbsp;beginning</a>.</p>
 
     <!-- Centred on the page shell, so these line up with the site footer
          below them. -->

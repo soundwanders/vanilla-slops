@@ -104,6 +104,8 @@ function gameEvidenceHTML(option, esc) {
  * @property {(option: Object) => boolean} [isMatch] - Homepage filter match
  * @property {3|4} [tierLevel] - The Linux heading's level: one below the list
  *   title (h3 under a page's h2, h4 under the homepage's h3)
+ * @property {boolean} [detailOpen] - Render Details open (How It Works'
+ *   annotated example, whose markers point into it)
  */
 
 /**
@@ -141,7 +143,8 @@ export function renderOptionRow(option, ctx, index) {
   ].filter(Boolean).join(' · ');
 
   const groups = esc(optionGroups(option).join('|'));
-  const itemClass = ['launch-option', risk && `risk-rail-${risk}`, isMatch && 'option-match'].filter(Boolean).join(' ');
+  const open = Boolean(ctx.detailOpen);
+  const itemClass = ['launch-option', risk && `risk-rail-${risk}`, isMatch && 'option-match', open && 'detail-open'].filter(Boolean).join(' ');
   const searchText = esc(`${command} ${description}`.toLowerCase().trim());
 
   return `<li class="${itemClass}" data-search="${searchText}" data-groups="${groups}">
@@ -161,7 +164,7 @@ export function renderOptionRow(option, ctx, index) {
       ${sourceHTML(option, esc)}
       ${isMatch ? '<span class="option-match-flag" title="Matches your active filter">Matches filter</span>' : ''}
       ${option.upvotes > 0 ? `<span class="option-votes">👍 ${Number(option.upvotes)}</span>` : ''}
-      <button class="option-detail-toggle" type="button" aria-expanded="false" aria-controls="${detailId}"><span class="odt-label">Details</span><span class="sr-only"> for ${esc(pasteable)}</span>${CHEVRON}</button>
+      <button class="option-detail-toggle" type="button" aria-expanded="${open}" aria-controls="${detailId}"><span class="odt-label">Details</span><span class="sr-only"> for ${esc(pasteable)}</span>${CHEVRON}</button>
     </div>
     <div class="option-detail" id="${detailId}"><div class="option-detail-inner">
       ${usage}

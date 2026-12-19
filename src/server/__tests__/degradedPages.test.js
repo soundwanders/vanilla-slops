@@ -9,6 +9,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 const service = vi.hoisted(() => ({
   getCatalogGrain: vi.fn(),
   getCatalogStats: vi.fn(),
+  getOptionsByCommand: vi.fn(),
   getSearchSuggestions: vi.fn(),
 }));
 vi.mock('../services/gamesService.js', () => service);
@@ -57,6 +58,48 @@ describe('/catalog', () => {
 });
 
 describe('/how-it-works', () => {
+  const NOVID = {
+    command: '-novid', description: 'Skip the intro video', categories: ['Skip-Intro'],
+    risk_level: 'safe', source: 'Valve Developer Community', source_url: 'https://developer.valvesoftware.com/',
+    created_at: '2026-06-27T00:00:00Z', last_verified_at: '2026-09-23T00:00:00Z',
+  };
+  const example = (opts) => ({ options: new Map(opts.map((o) => [o.command, o])), degraded: false });
+  beforeEach(() => service.getOptionsByCommand.mockResolvedValue(example([NOVID])));
+
+  it('shows the example row with Details open, above its legend', async () => {
+    service.getCatalogStats.mockResolvedValue({ ...STATS, degraded: false });
+    const res = mockRes();
+    await howItWorksController({}, res);
+    const html = res.send.mock.calls[0][0];
+    expect(service.getOptionsByCommand).toHaveBeenCalledWith(['-novid']);
+    expect(html).toMatch(/<div class="hiw-example">[\s\S]*data-command="-novid"/);
+    expect(html).toContain('aria-expanded="true"');
+    expect(html.indexOf('hiw-example')).toBeLessThan(html.indexOf('hiw-legend'));
+    // Its copy and Details are live only with game-copy.js.
+    expect(html).toContain('<script src="/game-copy.js" defer></script>');
+  });
+
+  it('keeps the legend and stays cacheable when the example is simply not published', async () => {
+    service.getCatalogStats.mockResolvedValue({ ...STATS, degraded: false });
+    service.getOptionsByCommand.mockResolvedValue(example([]));
+    const res = mockRes();
+    await howItWorksController({}, res);
+    const html = res.send.mock.calls[0][0];
+    expect(html).not.toContain('class="hiw-example"');
+    expect(html).not.toContain("Here's a real one");
+    expect(html).toContain('class="hiw-legend"');
+    expect(cacheHeader(res)).toBe('public, max-age=3600');
+  });
+
+  it('is served but never held when the example read failed', async () => {
+    service.getCatalogStats.mockResolvedValue({ ...STATS, degraded: false });
+    service.getOptionsByCommand.mockResolvedValue({ options: new Map(), degraded: true });
+    const res = mockRes();
+    await howItWorksController({}, res);
+    expect(res.send).toHaveBeenCalled();
+    expect(cacheHeader(res)).toBe('no-store');
+  });
+
   it('is held for an hour when its figures are whole', async () => {
     service.getCatalogStats.mockResolvedValue({ ...STATS, degraded: false });
     const res = mockRes();
