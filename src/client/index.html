@@ -47,6 +47,11 @@
     </script>
 
     <link rel="stylesheet" href="styles/main.css" />
+    <!-- Render-blocking on purpose: sets data-theme before first paint. From
+         the bundle, the theme arrived only after the page had painted light,
+         and body's colour transition then faded it to dark, a cream flash on
+         every dark-mode visit. Shared with the server-rendered pages. -->
+    <script src="/game-theme.js"></script>
     <link rel="icon" href="/brand/v1/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/brand/v1/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/brand/v1/favicon-16.png" />

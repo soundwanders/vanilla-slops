@@ -1,8 +1,10 @@
 /*
- * Standalone theme handling for server-rendered /game/ pages.
- * Mirrors src/client/js/ui/theme.js but self-contained (no bundle, CSP-safe).
- * Loaded as a classic render-blocking script in <head> so data-theme is set
- * before first paint — no flash of light when arriving from a dark homepage.
+ * Theme handling for every page: the homepage and the server-rendered ones.
+ * Self-contained (no bundle, CSP-safe) and loaded as a classic render-blocking
+ * script in <head>, so data-theme is set before first paint. The homepage used
+ * to set it from its bundle, after the first paint, and showed a dark-mode
+ * visitor the light theme fading out. Also binds the toggle; nothing else may,
+ * or one click would flip the theme twice.
  */
 (function () {
   var saved = null;

@@ -3,7 +3,6 @@ import { visitorMessage } from './apiError.js';
 import { resultsCountText } from './resultsCount.js';
 import { renderTable, renderSkeletonTable, renderEmptyState } from './ui/table.js';
 import { escapeHtml } from './ui/table-shared.js';
-import { setupThemeToggle } from './ui/theme.js';
 import { renderPagination } from './ui/pagination.js';
 import { StateManager } from './state/StateManager.js';
 import { addVanillaSlopActions } from './state/stateActions.js';
@@ -734,7 +733,6 @@ async function initializeApp() {
     const searchInstance = initializeSearchComponent();
     stateManager.dispatch('SET_SEARCH_INSTANCE', searchInstance);
 
-    setupThemeToggle();
     setupScrollTracking();
     setupOfflineDetection();
 
