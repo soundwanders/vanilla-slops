@@ -31,8 +31,8 @@ describe('the tanuki on "nothing matched"', () => {
   });
 });
 
-describe('the closed sign where the catalogue could not be reached', () => {
-  it('an empty catalogue shows the closed sign', () => {
+describe('the closed sign where the catalog could not be reached', () => {
+  it('an empty catalog shows the closed sign', () => {
     expect(createEmptyStateHTML('database-empty', {})).toContain(SIGN);
     expect(source).not.toContain('🗄️');
   });

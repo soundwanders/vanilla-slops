@@ -9,7 +9,7 @@
  * advertise more options than the site is willing to publish — Team Fortress 2
  * says 28 and renders 23.
  *
- * The column is not wrong. It is a true count of what the catalogue holds on
+ * The column is not wrong. It is a true count of what the catalog holds on
  * that game, which is what the scraper needs to decide what to re-scan, and
  * what sorting and filtering here should keep using. It is simply answering a
  * different question than a badge on a button is asking.
@@ -19,7 +19,7 @@
  */
 
 /**
- * The number to show a user: what the catalogue holds, less the rows the view
+ * The number to show a user: what the catalog holds, less the rows the view
  * will refuse to return.
  *
  * @param {{app_id?: number|string, total_options_count?: number}} game

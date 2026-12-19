@@ -105,7 +105,7 @@ describe('determineEmptyStateType', () => {
     // This assertion used to read "regardless of filters", which is how the bug
     // got written down as intended behaviour. It is the opposite: an empty
     // result that has filters on it is explained by the filters, and saying
-    // otherwise left the user on a dead-end page telling them the catalogue was
+    // otherwise left the user on a dead-end page telling them the catalog was
     // empty while their own filter chips sat above it.
     expect(determineEmptyStateType(cleared)).toBe('database-empty');
     expect(determineEmptyStateType({ ...cleared, engine: 'GoldSrc' }))

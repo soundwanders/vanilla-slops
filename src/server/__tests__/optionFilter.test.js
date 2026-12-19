@@ -25,7 +25,7 @@ const patternFor = (command) =>
 
 describe('applyOptionAttributeFilter — command passthrough', () => {
   // The regression this file exists for. Rev 15 renamed the two highest-reach
-  // commands in the catalogue to forms containing `%`. The filter used to strip
+  // commands in the catalog to forms containing `%`. The filter used to strip
   // `% , ( )` from the value, which turned a search matching 2,108 games into
   // one matching none. Anything that mangles the command before it reaches
   // `.ilike()` breaks these.

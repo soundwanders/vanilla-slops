@@ -13,7 +13,7 @@
  */
 
 /* -----------------------------------------------------------------------------
-   The cat on the catalogue
+   The cat on the catalog
 
    The card clips its overflow, so the cat can't sit inside it. It sits in an
    empty perch just before the card, which has no height, so its top is the
@@ -116,10 +116,10 @@ body:has(#searchInput:not(:placeholder-shown)) .world-cat::before {
 }
 
 /* -----------------------------------------------------------------------------
-   The closed sign where the catalogue couldn't be reached
+   The closed sign where the catalog couldn't be reached
 
    The 503 door's sign on its nail, in place of the warning icon on the
-   failed-load panel and the empty-catalogue state. 4x, never dimmed or
+   failed-load panel and the empty-catalog state. 4x, never dimmed or
    floated.
    ----------------------------------------------------------------------------- */
 

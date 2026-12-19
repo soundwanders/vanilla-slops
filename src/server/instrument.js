@@ -107,7 +107,7 @@ function shouldReport(error, context, now = Date.now()) {
   if (caps.sent >= MAX_REPORTS_PER_WINDOW) return false;
 
   // Numbers are folded out so "Failed to fetch game with ID 400" and "...ID
-  // 410" are one error, not one per game in the catalogue.
+  // 410" are one error, not one per game in the catalog.
   const message = String(error?.message ?? '').replace(/\d+/g, 'N').slice(0, 120);
   const key = `${context?.tags?.route ?? ''}|${error?.name ?? ''}|${message}`;
   if (caps.seen.has(key)) return false;

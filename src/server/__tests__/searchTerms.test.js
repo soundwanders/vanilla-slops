@@ -33,7 +33,7 @@ describe('toOrFilterTerms — searches a visitor actually types', () => {
 describe('toOrFilterTerms — the comma bug', () => {
   // Production answered HTTP 500 for this search. `40,000` ended the condition
   // early and left PostgREST a bare `000%` where it expected `column.op.value`.
-  // The catalogue holds at least ten Warhammer 40,000 titles, so this was a
+  // The catalog holds at least ten Warhammer 40,000 titles, so this was a
   // live outage on a real query, not a hypothetical.
   it('splits a comma in a real title into separate terms', () => {
     expect(toOrFilterTerms('Warhammer 40,000')).toEqual(['Warhammer', '40', '000']);

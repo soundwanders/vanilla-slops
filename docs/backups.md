@@ -23,7 +23,7 @@ exactly one place in the world. They are small, they are text, and they are the
 part that no amount of re-scraping brings back.
 
 **The data is rebuildable, slowly.** `slop-scraper` can repopulate the
-catalogue, but that is a rebuild measured in hours against live third-party
+catalog, but that is a rebuild measured in hours against live third-party
 sources, not a restore, and it has never been rehearsed under pressure. What it
 cannot bring back is anything hand-corrected in the Supabase dashboard, which
 exists in exactly one place too.

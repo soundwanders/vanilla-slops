@@ -1,5 +1,5 @@
 /**
- * @fileoverview Scheme allowlist for URLs that come from the catalogue and end
+ * @fileoverview Scheme allowlist for URLs that come from the catalog and end
  * up in an `href`.
  *
  * Escaping a URL keeps it inside its attribute; it does not make the attribute
@@ -15,7 +15,7 @@
  * a second, per-game link). Isomorphic: `URL` is a global in both runtimes.
  *
  * The input string is returned unchanged rather than the parsed URL's `href`,
- * so a link renders exactly as the catalogue recorded it — `new URL` normalises
+ * so a link renders exactly as the catalog recorded it — `new URL` normalises
  * (adding a trailing slash, re-encoding), and provenance should be shown as
  * stored.
  */

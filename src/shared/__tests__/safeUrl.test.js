@@ -9,7 +9,7 @@ const PS = String.fromCharCode(0x2029);
 
 describe('safeHttpUrl — real provenance links pass through untouched', () => {
   // Every source_url sampled from production is an absolute https URL. None of
-  // these may be altered: the link is shown as the catalogue recorded it.
+  // these may be altered: the link is shown as the catalog recorded it.
   it.each([
     'https://www.pcgamingwiki.com/wiki/Team_Fortress_2',
     'https://steamcommunity.com/app/440/discussions/0/1234567890/',

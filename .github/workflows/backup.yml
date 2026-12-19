@@ -6,7 +6,7 @@ name: Database backup
 # IS the backup: without it there is nothing to restore from.
 #
 # What is and is not recoverable without this:
-#   - The catalogue itself is reproducible by re-running slop-scraper, but that
+#   - The catalog itself is reproducible by re-running slop-scraper, but that
 #     is a rebuild measured in hours, not a restore, and it has never been
 #     rehearsed under pressure.
 #   - Anything hand-corrected in the Supabase dashboard exists in exactly one
@@ -60,7 +60,7 @@ name: Database backup
 
 on:
   schedule:
-    # 04:00 UTC every Sunday. Weekly is the right cadence for a catalogue that
+    # 04:00 UTC every Sunday. Weekly is the right cadence for a catalog that
     # changes when the scraper is run by hand rather than continuously.
     - cron: '0 4 * * 0'
   workflow_dispatch:

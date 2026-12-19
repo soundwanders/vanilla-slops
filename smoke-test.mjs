@@ -78,7 +78,7 @@ async function rowCount() {
   return page.$$eval('tbody tr.game-row', (r) => r.length);
 }
 
-/** The catalogue-wide total the header reports, not the rows on this page. */
+/** The catalog-wide total the header reports, not the rows on this page. */
 async function resultTotal() {
   const text = await page.$eval('#resultsCount', (el) => el.textContent).catch(() => '');
   const match = text.replace(/,/g, '').match(/\d+/);
@@ -133,7 +133,7 @@ try {
     await page.keyboard.press('Enter');
     await waitForTable();
     const restored = await resultTotal();
-    check('clearing search restores the catalogue', restored === totalBefore, `${restored} of ${totalBefore}`);
+    check('clearing search restores the catalog', restored === totalBefore, `${restored} of ${totalBefore}`);
   }
 
   // === 4. An expansion opens and shows real options ========================

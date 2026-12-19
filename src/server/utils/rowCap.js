@@ -6,7 +6,7 @@
  * project's API settings). Past that it does not fail. It returns the first
  * MAX_ROWS rows with an ordinary 200, and a `.limit()` above the cap is quietly
  * lowered to it. A figure computed from such a read is wrong in a way that
- * looks right: the options-range facet counted 1,000 games in a catalogue of
+ * looks right: the options-range facet counted 1,000 games in a catalog of
  * 3,064 (found 2026-11-14), and the edge cached it like any true answer.
  *
  * The response does say so, in its Content-Range header, and only there. Every

@@ -25,12 +25,12 @@ import { DEAD_ENDS, deadEndBodyHTML } from '../utils/deadEnds.js';
 
 // Edge-cached for a day, then served stale for up to a week while one request
 // refreshes it: the content moves only when the scraper runs. It was six hours
-// until 2026-11-13, when crawlers walking the catalogue days apart turned out
+// until 2026-11-13, when crawlers walking the catalog days apart turned out
 // to be most of the function's traffic and almost never met a cached copy. A
 // deployment starts a new cache, so a release is never held back by this.
 const LONG_CACHE = 'public, max-age=1800, s-maxage=86400, stale-while-revalidate=604800';
 
-// A game or engine the catalogue does not hold. Held at the edge for an hour,
+// A game or engine the catalog does not hold. Held at the edge for an hour,
 // not a day, because a scrape can add it; never in the browser. It used to be
 // held nowhere, so any random App ID reached the database every time.
 const MISSING_CACHE = 'public, max-age=0, s-maxage=3600';
@@ -579,7 +579,7 @@ function renderFigures({ games, options, lastUpdated } = {}) {
   if (!games || !options) return '';
   const updated = formatAddedDate(lastUpdated);
   const parts = [
-    `<span><strong>${games.toLocaleString('en-US')}</strong> games catalogued</span>`,
+    `<span><strong>${games.toLocaleString('en-US')}</strong> games cataloged</span>`,
     `<span><strong>${options.toLocaleString('en-US')}</strong> launch options</span>`,
   ];
   if (updated) {
@@ -798,7 +798,7 @@ ${seoFooter({ current: 'how-it-works' })}
  * balloon whenever a documented engine flag is broadcast to newly identified
  * games, so link growth mostly reports how many engines we have identified —
  * never how much documentation arrived. The vocabulary is the honest unit, and
- * it is also the one that keeps this page legible as the catalogue grows: new
+ * it is also the one that keeps this page legible as the catalog grows: new
  * documentation thickens a layer, and an option that earns wider coverage moves
  * up through them.
  *
@@ -1129,9 +1129,9 @@ ${seoFooter({ current: 'engine' })}
 </html>`;
 }
 
-// The examples the guide's prose points at. They are read from the catalogue
+// The examples the guide's prose points at. They are read from the catalog
 // at request time (getGuideData), so the text, source and dates on each card
-// are the catalogue's own and cannot drift from it.
+// are the catalog's own and cannot drift from it.
 const GUIDE_LINUX = [
   'gamemoderun %command%', 'mangohud %command%', 'PROTON_USE_WINED3D=1', 'PROTON_NO_ESYNC=1',
   'PROTON_ENABLE_NVAPI=1', 'PROTON_FORCE_LARGE_ADDRESS_AWARE=1', 'PROTON_LOG=1',
@@ -1141,11 +1141,11 @@ const GUIDE_READ_FIRST = ['-high'];
 const GUIDE_STACK_EXAMPLE = 'PROTON_NO_ESYNC=1 gamemoderun %command% -novid';
 
 // The guide's "same job, different words" table. Each cell names the
-// catalogue commands it stands on (`needs`) and what it prints (`show`, which
+// catalog commands it stands on (`needs`) and what it prints (`show`, which
 // may add a value: `-w` prints as `-w 1920`). A cell prints only when every
 // command it needs is published AND labelled for that engine, so a withdrawn
 // or relabelled option empties its cell rather than leaving a claim the
-// catalogue no longer makes. A row with no cells left is dropped.
+// catalog no longer makes. A row with no cells left is dropped.
 const ENGINE_TABLE_ENGINES = [
   { engine: 'Unity Engine', label: 'Unity' },
   { engine: 'Unreal Engine', label: 'Unreal' },
@@ -1204,7 +1204,7 @@ function copyFlagHTML(shown, pasted = shown) {
 }
 
 /**
- * The engine table's markup, or '' when the catalogue backs none of it.
+ * The engine table's markup, or '' when the catalog backs none of it.
  *
  * @param {Map<string, Object>} options - published options by command
  * @param {Array<{engine: string, slug: string}>} hubs - indexable engine hubs
@@ -1251,7 +1251,7 @@ ${body}
 
 /**
  * The guide's Linux list: each command, what it does and who documents it,
- * all the catalogue's own. Only Safe options with a description are listed,
+ * all the catalog's own. Only Safe options with a description are listed,
  * so a row that is reclassified or loses its text drops out. The trailing
  * "(Linux)" or "(Linux, Proton)" on a description is left off: the section
  * already says it.
@@ -1291,8 +1291,8 @@ const PROTON_RUNTIME_DOCS = 'https://github.com/ValveSoftware/Proton#runtime-con
 
 /**
  * GET /steam-launch-options — the page for the head term. /how-it-works
- * explains how this catalogue is built; this explains launch options
- * themselves, and every factual line in it is either a card from the catalogue
+ * explains how this catalog is built; this explains launch options
+ * themselves, and every factual line in it is either a card from the catalog
  * or linked to the documentation it came from.
  */
 export async function guideController(req, res) {
@@ -1405,7 +1405,7 @@ ${seoHeader({ current: 'guide' })}
       for it, not because Steam does anything with it.</p>
       <p>So there is no single list of Steam launch options that works everywhere.
       Each engine reads its own, and many games add more of their own on top. That
-      is why every option in this catalogue is listed against the games it applies
+      is why every option in this catalog is listed against the games it applies
       to, and names where it was documented.</p>
     </section>
 

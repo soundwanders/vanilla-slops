@@ -85,7 +85,7 @@ describe('game pages in production', () => {
   // A scrape can add the game, so an hour at the edge and never the browser.
   // It used to be held nowhere, so a random App ID reached the database
   // every time.
-  it('hold the 404 for a game the catalogue does not hold for an hour, at the edge only', async () => {
+  it('hold the 404 for a game the catalog does not hold for an hour, at the edge only', async () => {
     service.fetchGameRow.mockRejectedValue(notFound(2767030));
     const res = await page('2767030');
     expect(res.status).toHaveBeenCalledWith(404);
@@ -174,7 +174,7 @@ describe('GET /api/games/:id and /api/games/statistics', () => {
     expect(cacheHeader(res)).toBe(API_1D);
   });
 
-  it('hold the 404 for a game the catalogue does not hold for an hour, at the edge only', async () => {
+  it('hold the 404 for a game the catalog does not hold for an hour, at the edge only', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
     service.fetchGameWithLaunchOptions.mockRejectedValue(notFound(2767030));

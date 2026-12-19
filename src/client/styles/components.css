@@ -932,7 +932,7 @@ fieldset,
 
    The list is not the top 430, or even the top 24 by popularity. Ranking by
    raw usage puts the least useful entries first — `gamemoderun %command%` is on 85% of the
-   catalogue, so filtering by it removes almost nothing. See getPopularOptions.
+   catalog, so filtering by it removes almost nothing. See getPopularOptions.
    ============================================================================= */
 
 .option-browser {

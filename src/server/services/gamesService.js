@@ -230,7 +230,7 @@ export async function fetchGames({
     // quotes and semicolons all return zero rows rather than an error).
     //
     // Stripping was actively wrong, and rev 15 made it visible. The two
-    // highest-reach commands in the catalogue are now stored as
+    // highest-reach commands in the catalog are now stored as
     // `gamemoderun %command%` and `mangohud %command%`, so removing `%` turned
     // a filter that should match 2,108 games into one that matched none. It
     // had already been breaking `WINEDLLOVERRIDES=xaudio2_7=n,b` on the comma.
@@ -449,7 +449,7 @@ function applySearchFilters(query, filters) {
  */
 export function applyOptionAttributeFilter(query, { category, risk, command } = {}) {
   // Paths address the embedded resource in fetchGames' select clause, which is
-  // public_launch_options — so a filter can never match on a row the catalogue
+  // public_launch_options — so a filter can never match on a row the catalog
   // does not publish, and a facet value can never return games we can't back up.
   if (risk) {
     query = query.eq('game_launch_options.public_launch_options.risk_level', risk);
@@ -616,9 +616,9 @@ export async function getSearchSuggestions(query, limit = 10) {
     // Keyed on the normalised form, not the raw string. Keying on the raw title
     // made the dropdown show the same game twice whenever two rows differed only
     // in trailing whitespace, a trademark sign or a doubled space — which is a
-    // real shape in this catalogue, not a hypothetical (slop-scraper rev 17
+    // real shape in this catalog, not a hypothetical (slop-scraper rev 17
     // fixed one such title, 'SaGa Emerald Beyond '). Measured against the
-    // published catalogue: 1 title pair, 17 developer groups, 12 publisher
+    // published catalog: 1 title pair, 17 developer groups, 12 publisher
     // groups. Which spelling survives is decided below, deterministically —
     // never by which row the database happened to return first.
     const suggestions = new Map();
@@ -803,7 +803,7 @@ async function fetchSuggestionRows(query, safe, limit) {
  * definition lives in docs/schema-snapshot.sql. It ORs two arms together — a
  * trigram word similarity, which absorbs a typo in one word of a long title,
  * and an edit distance, which catches the transpositions trigrams are blind to.
- * Doing it in SQL rather than JS keeps the catalogue out of this process's
+ * Doing it in SQL rather than JS keeps the catalog out of this process's
  * memory, which matters on a serverless function that pays a cold start for
  * every megabyte it wants resident.
  *
@@ -890,7 +890,7 @@ async function getFuzzyTitleSuggestions(query) {
  *
  * It is a 0.2% difference and it is still worth making. This project's whole
  * position is that it does not publish figures it cannot stand behind, and a
- * page whose entire subject is the shape of the catalogue is the worst place to
+ * page whose entire subject is the shape of the catalog is the worst place to
  * relax that.
  *
  * WHY NOT total_options_count
@@ -1121,8 +1121,8 @@ async function computeEngineHubIndex() {
  * at, and the featured games it links to.
  *
  * Examples are looked up by command so their text, source and dates are always
- * the catalogue's own, never a copy that drifts from it. A command that leaves
- * the catalogue simply drops out of the page.
+ * the catalog's own, never a copy that drifts from it. A command that leaves
+ * the catalog simply drops out of the page.
  *
  * Never throws; a failure returns empty lists and the page renders without them.
  *
@@ -1263,7 +1263,7 @@ async function computeFacets(searchQuery) {
  */
 /**
  * Links that point at an option `public_launch_options` will not return, keyed
- * by game. Subtracting these turns "what the catalogue holds" into "what the
+ * by game. Subtracting these turns "what the catalog holds" into "what the
  * page can show" — see utils/optionCounts.js for why the column itself is fine.
  *
  * A left join with the embedded side constrained to null asks the database for
@@ -1311,7 +1311,7 @@ async function computePhantomOptionCounts() {
  *
  * A head count of `total_options_count > 0`, less the games whose every link
  * points at a hidden option. Those are few (the phantom map is a few dozen
- * rows), so their counts are fetched by id rather than paging the catalogue.
+ * rows), so their counts are fetched by id rather than paging the catalog.
  *
  * @returns {Promise<number|null>} null if it could not be counted
  */
@@ -1373,7 +1373,7 @@ async function getPopularOptions(topN = 24) {
       .range(from, to));
 
     // How many games there are, so "too broad" can be a proportion rather than
-    // a magic number that rots as the catalogue grows.
+    // a magic number that rots as the catalog grows.
     const { count: totalGames, error: countError } = await supabase
       .from('public_games')
       .select('app_id', { count: 'exact', head: true });
@@ -1382,7 +1382,7 @@ async function getPopularOptions(topN = 24) {
 
     // Selection and ordering live in utils/optionRanking.js, which explains why
     // popularity is the wrong sort here and is unit-tested against the real
-    // shape of this catalogue.
+    // shape of this catalog.
     return rankBrowsableOptions(
       (data || []).map((row) => ({
         command: row.command,
@@ -1464,7 +1464,7 @@ function queryFailed(what, error) {
  * Fetch every row matching a query, paging past Supabase's row cap.
  * Counting rows without this silently undercounts once a table exceeds it.
  *
- * Use it for any read whose size grows with the catalogue, even one far under
+ * Use it for any read whose size grows with the catalog, even one far under
  * the cap today. If all you need is a count, a `{ count: 'exact', head: true }`
  * query moves no rows at all. The query must `.order()` on a unique key, or
  * pages can overlap and skip. A read that forgets all this fails loudly
@@ -1474,7 +1474,7 @@ function queryFailed(what, error) {
  * @returns {Promise<Array>} all matching rows
  * @throws {Error} When any page fails. It used to stop and return the pages it
  *   had, which made a count taken during a database stall look like a smaller
- *   catalogue instead of an error.
+ *   catalog instead of an error.
  */
 async function fetchAllRows(buildQuery) {
   const PAGE = MAX_ROWS;
@@ -1537,7 +1537,7 @@ async function getFacetValues(field, searchQuery = '') {
   }
 }
 
-/** The option-count buckets; the open-ended last one takes the catalogue's max. */
+/** The option-count buckets; the open-ended last one takes the catalog's max. */
 const OPTION_COUNT_RANGES = [
   { label: 'No options', min: 0, max: 0 },
   { label: '1-5 options', min: 1, max: 5 },
@@ -1549,9 +1549,9 @@ const OPTION_COUNT_RANGES = [
  * Get launch options count ranges for filtering.
  *
  * Counted by the database, one head count per range, so no rows are moved and
- * the result cannot depend on the row cap however large the catalogue grows.
+ * the result cannot depend on the row cap however large the catalog grows.
  * It used to read the column and count in JS from a single unpaged read, which
- * the cap cut at 1,000 games: 396 + 214 + 253 + 137 in a catalogue of 3,064
+ * the cap cut at 1,000 games: 396 + 214 + 253 + 137 in a catalog of 3,064
  * (2026-11-14).
  *
  * @returns {Promise<Array<{label:string, min:number, max:number, count:number}>>}
@@ -1798,7 +1798,7 @@ export async function fetchGameWithLaunchOptions(gameId) {
  *
  * @param {number} gameId - Steam app ID
  * @returns {Promise<Object>} The `games` row, `duplicate_of` included
- * @throws {HttpError} code GAME_NOT_FOUND when the catalogue has no such row
+ * @throws {HttpError} code GAME_NOT_FOUND when the catalog has no such row
  * @throws {Error} When the read fails
  */
 export async function fetchGameRow(gameId) {
@@ -1821,7 +1821,7 @@ export async function fetchGameRow(gameId) {
     throw new Error(`Failed to fetch game with ID ${gameId} (${dbErrorDetail(gameError)})`, { cause: gameError });
   }
   
-  // Coded, so callers can tell "not in the catalogue" from "the read
+  // Coded, so callers can tell "not in the catalog" from "the read
   // failed" without parsing the message. The two need different answers:
   // a 404 tells a search engine the page is gone, and a failed read is not
   // that.
@@ -1861,7 +1861,7 @@ export async function fetchLaunchOptionsForGame(gameId) {
     // Single query: join game_launch_options → public_launch_options via nested
     // select. The junction can only reach rows that exist, but it can still
     // reach an unsourced one — so the view is what keeps a game page from
-    // showing an option the catalogue can't say where it found.
+    // showing an option the catalog can't say where it found.
     // risk_level / categories / engine_compatibility come from the slop-scraper
     // metadata migration and drive the badge rendering on the frontend.
     //

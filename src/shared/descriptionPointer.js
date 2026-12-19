@@ -1,7 +1,7 @@
 /**
  * @fileoverview What an option shows when it has no written description.
  *
- * 248 of 649 published options had none on 2026-11-22. The catalogue stores
+ * 248 of 649 published options had none on 2026-11-22. The catalog stores
  * nothing rather than a guess, and since 1.7.15 the API says so with `null`
  * instead of inventing "No description available". A visitor should see
  * neither that nor an empty gap, so the slot points to where the option is

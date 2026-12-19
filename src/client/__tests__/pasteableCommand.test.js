@@ -19,7 +19,7 @@ describe('pasteableCommand', () => {
   it('returns the working form for the wrapper rows as they are stored now', () => {
     // Post rev 15 the command already IS the working form, so this is a no-op
     // that must stay a no-op — mangling it here would break the copy button on
-    // roughly a third of the catalogue by reach.
+    // roughly a third of the catalog by reach.
     expect(pasteableCommand({ usage_example: 'gamemoderun %command%' }, 'gamemoderun %command%'))
       .toBe('gamemoderun %command%');
     expect(pasteableCommand({ usage_example: 'mangohud %command%' }, 'mangohud %command%'))

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { MAX_ROWS } from '../utils/rowCap.js';
 
-// Every figure the site computes over the whole catalogue, run against a fake
+// Every figure the site computes over the whole catalog, run against a fake
 // database that truncates exactly as the real one does: any read returns at
 // most MAX_ROWS rows, a larger limit is lowered to it, and nothing says so.
 // Each table holds more than MAX_ROWS rows, so a read that is not paged (or

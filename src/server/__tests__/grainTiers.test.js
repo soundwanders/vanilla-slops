@@ -56,7 +56,7 @@ describe('groupIntoTiers', () => {
   });
 
   it('uses an unbounded top tier so growth cannot outrun it', () => {
-    // The catalogue grows; the widest option must always have somewhere to go.
+    // The catalog grows; the widest option must always have somewhere to go.
     const top = GRAIN_TIERS[0];
     expect(top.max).toBeNull();
     expect(groupIntoTiers(rows(50000))[0].key).toBe('1000+');

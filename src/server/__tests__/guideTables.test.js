@@ -4,8 +4,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 // The guide's two reference tables. Every flag they print stands on a published
-// catalogue row, so a withdrawn or relabelled option takes its cell with it
-// instead of leaving a claim the catalogue no longer makes.
+// catalog row, so a withdrawn or relabelled option takes its cell with it
+// instead of leaving a claim the catalog no longer makes.
 
 const service = vi.hoisted(() => ({
   getGuideData: vi.fn(),
@@ -67,7 +67,7 @@ describe('the engine table', () => {
 });
 
 describe('the Linux list', () => {
-  it('lists the catalogue\'s own text, without a "(Linux)" the section already says', () => {
+  it('lists the catalog\'s own text, without a "(Linux)" the section already says', () => {
     const html = renderLinuxTable(new Map([
       opt('gamemoderun %command%', [], { description: 'Run the game under Feral GameMode (Linux)' }),
       opt('PROTON_LOG=1', [], { description: 'Write a Proton debug log (Linux, Proton)', usage_example: 'PROTON_LOG=1 %command%' }),

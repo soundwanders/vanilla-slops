@@ -11,7 +11,7 @@
  * They are powers of ten, which is the only honest way to bucket a power law —
  * equal-width buckets would put 460 of the 472 options in the first one and
  * leave the rest empty. It also means the tiers keep their meaning as the
- * catalogue grows: an option that earns wider coverage moves up a layer, and
+ * catalog grows: an option that earns wider coverage moves up a layer, and
  * new documentation thickens a layer rather than distorting the scale.
  */
 

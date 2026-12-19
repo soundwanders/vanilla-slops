@@ -4,7 +4,7 @@
  *
  * Ranking by raw popularity is the obvious approach and it is wrong here, in a
  * way that is measurable rather than aesthetic. The most-used commands in this
- * catalogue are the ones nobody chose per game: `gamemoderun %command%` and
+ * catalog are the ones nobody chose per game: `gamemoderun %command%` and
  * `mangohud %command%` are Linux wrappers sitting on ~85% of it, and the six
  * `-force-*` Unity flags on ~33% each because they are emitted for every Unity
  * title. Filtering by any of
@@ -23,12 +23,12 @@
 /** Options on fewer games than this are reachable by typing, not by browsing. */
 export const BROWSE_FLOOR = 5;
 
-/** Above this share of the catalogue, an option stops being a filter. */
+/** Above this share of the catalog, an option stops being a filter. */
 export const BROWSE_CEILING_RATIO = 0.25;
 
 /**
  * @param {{command: string, description?: string, count: number}[]} options
- * @param {number} totalGames size of the catalogue, for the proportional ceiling
+ * @param {number} totalGames size of the catalog, for the proportional ceiling
  * @param {number} [topN]
  * @returns {{command: string, description: string, count: number}[]}
  */

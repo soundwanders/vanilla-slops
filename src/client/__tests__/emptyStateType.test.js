@@ -5,10 +5,10 @@ import { determineEmptyStateType } from '../js/ui/empty-states.js';
  * Regression tests for empty-state selection.
  *
  * Bug: the function led with `if (stats.total === 0) return 'database-empty'`,
- * believing stats.total was the catalogue size. It was the count for the CURRENT
+ * believing stats.total was the catalog size. It was the count for the CURRENT
  * QUERY — the client sent the active filters to /api/games/statistics — so
  * `total === 0` meant "this query matched nothing", which is precisely when an
- * empty state renders. It could never tell an empty catalogue from an empty
+ * empty state renders. It could never tell an empty catalog from an empty
  * filter. That request was removed outright in 1.4.2.
  *
  * Users saw "the game database appears to be empty" under five active filter
@@ -37,7 +37,7 @@ describe('determineEmptyStateType', () => {
     expect(determineEmptyStateType({ [key]: value })).toBe('all-games-filtered');
   });
 
-  it('reports an empty catalogue only when nothing is filtered', () => {
+  it('reports an empty catalog only when nothing is filtered', () => {
     expect(determineEmptyStateType({})).toBe('database-empty');
     expect(determineEmptyStateType()).toBe('database-empty');
   });

@@ -20,7 +20,7 @@ export const DEAD_ENDS = {
     title: 'Page not found',
     label: '404 · PAGE NOT FOUND',
     heading: 'You\'ve wandered a little off the map.',
-    message: 'There\'s nothing at this address, but the catalogue\'s right where you left it.',
+    message: 'There\'s nothing at this address, but the catalog\'s right where you left it.',
     closed: false,
     search: true,
   },

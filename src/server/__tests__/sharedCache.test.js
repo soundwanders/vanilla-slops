@@ -133,7 +133,7 @@ describe('a failed phantom-count read', () => {
     ? { data: null, error: { message: 'stalled' } }
     : { data: [], error: null, count: 3 });
 
-  it('leaves the catalogue grain degraded', async () => {
+  it('leaves the catalog grain degraded', async () => {
     const { getCatalogGrain } = await freshService();
     db.respond = phantomFails;
     const grain = await getCatalogGrain();

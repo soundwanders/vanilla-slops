@@ -1,8 +1,8 @@
 /**
- * @fileoverview Catalogue figures, measured now — `npm run db:stats`.
+ * @fileoverview Catalog figures, measured now — `npm run db:stats`.
  *
  * Any count written into a document goes stale the day it is written, and the
- * catalogue changes with every scrape. This prints the current figures instead,
+ * catalog changes with every scrape. This prints the current figures instead,
  * so no one has to trust a remembered one.
  *
  * The figures the site prints come from the same service functions the pages
@@ -80,7 +80,7 @@ async function main() {
   const unsourced = sources.find(([s]) => s === '(none)')?.[1] ?? 0;
   const withNone = grain.gamesWithOptions == null ? null : stats.games - grain.gamesWithOptions;
 
-  console.log(`\n  Vanilla Slops — catalogue figures, ${new Date().toISOString()}\n`);
+  console.log(`\n  Vanilla Slops — catalog figures, ${new Date().toISOString()}\n`);
 
   console.log('  Raw tables (includes rows the site hides)');
   line('games', n(rawGames));

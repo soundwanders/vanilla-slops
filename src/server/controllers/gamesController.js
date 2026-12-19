@@ -16,11 +16,11 @@ import { canonicalAppId } from '../utils/appId.js';
  */
 
 /**
- * Let the CDN answer for read-only catalogue data.
+ * Let the CDN answer for read-only catalog data.
  *
  * `s-maxage` targets shared caches (Vercel's edge) rather than the browser, so
  * a user still sees fresh data after their own filter change while repeat and
- * first-time visitors get an edge hit instead of a cold function. The catalogue
+ * first-time visitors get an edge hit instead of a cold function. The catalog
  * only changes when the scraper is run by hand, so short staleness is cheap.
  *
  * `stale-while-revalidate` is the part that matters for cold starts: once the
@@ -390,7 +390,7 @@ export async function searchSuggestionsController(req, res) {
     // requested once per letter by the person typing it before anyone else
     // arrives. `half` is requested by every single person looking for Half-Life.
     //
-    // The window is longer than the catalogue listing's 60s because a suggestion
+    // The window is longer than the catalog listing's 60s because a suggestion
     // list is far more tolerant of staleness than a results page: being one game
     // short in a dropdown for ten minutes costs nothing, and the underlying data
     // only changes when the scraper is run by hand.
@@ -436,7 +436,7 @@ export async function filterFacetsController(req, res) {
     // costs a filter dropdown that is briefly missing a value, and
     // stale-while-revalidate means nobody waits for the refresh. This is also
     // the most expensive read the homepage makes (seven queries, four of them
-    // paging through the catalogue), so it is the one a cold region can least
+    // paging through the catalog), so it is the one a cold region can least
     // afford to send to Supabase.
     setListCacheHeaders(res, EDGE_DAY, EDGE_WEEK);
 

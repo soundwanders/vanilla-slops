@@ -52,7 +52,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('the dead ends', () => {
   it.each([
-    ['page', 404, '404 · PAGE NOT FOUND', 'You\'ve wandered a little off the map.', 'There\'s nothing at this address, but the catalogue\'s right where you left it.'],
+    ['page', 404, '404 · PAGE NOT FOUND', 'You\'ve wandered a little off the map.', 'There\'s nothing at this address, but the catalog\'s right where you left it.'],
     ['game', 404, '404 · GAME NOT FOUND', 'No game behind this door.', 'We couldn\'t find a game at this address. Try searching for it.'],
     ['engine', 404, '404 · ENGINE NOT FOUND', 'Nothing\'s running on that engine here.', 'We don\'t have a page for that engine. Try searching for a game that uses it.'],
     ['unavailable', 503, '503', 'Sorry, we missed you.', 'The shop\'s closed for a moment. Give it a few minutes and knock again.'],

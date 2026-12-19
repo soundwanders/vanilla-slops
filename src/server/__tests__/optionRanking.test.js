@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { rankBrowsableOptions, BROWSE_FLOOR, BROWSE_CEILING_RATIO } from '../utils/optionRanking.js';
 
-// Measured against the live catalogue, so a regression reads as a recognisable
+// Measured against the live catalog, so a regression reads as a recognisable
 // flag rather than an abstract diff.
-const CATALOGUE = 2478;
+const CATALOG = 2478;
 const REAL = [
   // Stored with the %command% wrapper since slop-scraper rev 15.
-  { command: 'gamemoderun %command%', count: 2114 },  // Linux wrapper, 85% of catalogue
+  { command: 'gamemoderun %command%', count: 2114 },  // Linux wrapper, 85% of catalog
   { command: 'mangohud %command%', count: 2089 },     // Linux wrapper, 84%
   { command: '-popupwindow', count: 819 },           // Unity-generic, 33%
   { command: '-force-d3d12', count: 818 },
@@ -21,10 +21,10 @@ const REAL = [
 ];
 
 describe('rankBrowsableOptions — the core claim', () => {
-  const ranked = rankBrowsableOptions(REAL, CATALOGUE);
+  const ranked = rankBrowsableOptions(REAL, CATALOG);
   const commands = ranked.map((o) => o.command);
 
-  it('excludes the wrappers that match most of the catalogue', () => {
+  it('excludes the wrappers that match most of the catalog', () => {
     // These are the two most popular commands in the database and the two
     // worst filters in it. Popularity ranking would put them first.
     expect(commands).not.toContain('gamemoderun %command%');
@@ -68,7 +68,7 @@ describe('rankBrowsableOptions — boundaries', () => {
     expect(at(ceiling + 1)).toHaveLength(0);
   });
 
-  it('scales the ceiling with the catalogue rather than hardcoding it', () => {
+  it('scales the ceiling with the catalog rather than hardcoding it', () => {
     const opt = [{ command: '-x', count: 300 }];
     expect(rankBrowsableOptions(opt, 800)).toHaveLength(0);   // 300 > 25% of 800
     expect(rankBrowsableOptions(opt, 2000)).toHaveLength(1);  // 300 < 25% of 2000
@@ -83,29 +83,29 @@ describe('rankBrowsableOptions — stability and ordering', () => {
       { command: '+set com_skipIntroVideo', count: 115 },
       { command: '+set r_fullscreen', count: 115 },
     ];
-    const a = rankBrowsableOptions(tied, CATALOGUE).map((o) => o.command);
-    const b = rankBrowsableOptions([...tied].reverse(), CATALOGUE).map((o) => o.command);
+    const a = rankBrowsableOptions(tied, CATALOG).map((o) => o.command);
+    const b = rankBrowsableOptions([...tied].reverse(), CATALOG).map((o) => o.command);
     expect(a).toEqual(b);
     expect(a).toEqual([...a].sort((x, y) => x.localeCompare(y)));
   });
 
   it('sorts by count descending', () => {
-    const counts = rankBrowsableOptions(REAL, CATALOGUE).map((o) => o.count);
+    const counts = rankBrowsableOptions(REAL, CATALOG).map((o) => o.count);
     expect(counts).toEqual([...counts].sort((a, b) => b - a));
   });
 
   it('honours topN', () => {
-    expect(rankBrowsableOptions(REAL, CATALOGUE, 2)).toHaveLength(2);
-    expect(rankBrowsableOptions(REAL, CATALOGUE, 0)).toHaveLength(0);
-    expect(rankBrowsableOptions(REAL, CATALOGUE, -5)).toHaveLength(0);
+    expect(rankBrowsableOptions(REAL, CATALOG, 2)).toHaveLength(2);
+    expect(rankBrowsableOptions(REAL, CATALOG, 0)).toHaveLength(0);
+    expect(rankBrowsableOptions(REAL, CATALOG, -5)).toHaveLength(0);
   });
 });
 
 describe('rankBrowsableOptions — hostile input', () => {
   it('survives null, undefined and non-arrays', () => {
-    expect(rankBrowsableOptions(null, CATALOGUE)).toEqual([]);
-    expect(rankBrowsableOptions(undefined, CATALOGUE)).toEqual([]);
-    expect(rankBrowsableOptions('nope', CATALOGUE)).toEqual([]);
+    expect(rankBrowsableOptions(null, CATALOG)).toEqual([]);
+    expect(rankBrowsableOptions(undefined, CATALOG)).toEqual([]);
+    expect(rankBrowsableOptions('nope', CATALOG)).toEqual([]);
   });
 
   it('drops rows with no usable command', () => {
@@ -121,7 +121,7 @@ describe('rankBrowsableOptions — hostile input', () => {
     expect(rankBrowsableOptions([{ command: '-x', count: 'abc' }], 1000)).toEqual([]);
   });
 
-  it('applies no ceiling when the catalogue size is unknown', () => {
+  it('applies no ceiling when the catalog size is unknown', () => {
     // Better to show something than to blank the browser because a count query
     // failed. The floor still applies.
     const out = rankBrowsableOptions([{ command: '-x', count: 9999 }], 0);
@@ -129,7 +129,7 @@ describe('rankBrowsableOptions — hostile input', () => {
   });
 
   it('always returns plain, complete rows', () => {
-    const [row] = rankBrowsableOptions([{ command: '-novid', count: 93, description: 'Skip intro' }], CATALOGUE);
+    const [row] = rankBrowsableOptions([{ command: '-novid', count: 93, description: 'Skip intro' }], CATALOG);
     expect(row).toEqual({ command: '-novid', description: 'Skip intro', count: 93 });
   });
 

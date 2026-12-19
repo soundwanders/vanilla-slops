@@ -160,7 +160,7 @@ describe('security headers come from exactly one place', () => {
     '/api', '/api/games', '/api/games/440/launch-options', '/apiary', '/api-docs', '/api.txt', '/apix/y',
     '/game', '/game/440', '/game/440/team-fortress-2/extra', '/gameplay',
     '/engine', '/engine/source-engine', '/enginex',
-    '/catalog', '/catalog/x', '/catalogue', '/health', '/health/x', '/healthz',
+    '/catalog', '/catalog/x', '/catalog', '/health', '/health/x', '/healthz',
     '/how-it-works', '/how-it-worksx', '/steam-launch-options', '/steam-launch-optionsx',
     '/sitemap.xml', '/sitemap.xml.gz',
   ])('%s', (p) => {

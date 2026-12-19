@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 
 // 248 of 649 published options had no written description (2026-11-22). The
 // API used to fill the gap with "No description available" and an unnamed
-// source with "Community", text the catalogue does not hold, and both page
+// source with "Community", text the catalog does not hold, and both page
 // renderers then filtered the first one back out. Now the API says `null`,
 // and the pages point to where the option is explained.
 

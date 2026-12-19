@@ -95,7 +95,7 @@ The API is read-only — every endpoint is a `GET`.
 | `GET /engine/{slug}` | Server-rendered engine page (HTML) |
 | `GET /steam-launch-options` | Server-rendered guide to launch options (HTML) |
 | `GET /how-it-works` | Server-rendered explanation of sources and risk levels (HTML) |
-| `GET /catalog` | Server-rendered catalogue overview (HTML) |
+| `GET /catalog` | Server-rendered catalog overview (HTML) |
 | `GET /sitemap.xml` | XML sitemap |
 
 ### Games
@@ -257,7 +257,7 @@ Retrieve only the launch options for a specific game (lighter response).
 | `last_verified_at` | When that page was last re-read and still listed the option; `null` means not yet re-checked |
 | `game_source`, `game_source_url`, `game_verified_at` | This game's own page for the option, when it is extra evidence rather than the citation above; otherwise all `null` |
 
-> An option with no written description has `description: null`. Its `source_url` is the documentation to read instead. Until 1.7.15 the field carried the placeholder `"No description available"`, and an unnamed source read `"Community"`; neither was in the catalogue.
+> An option with no written description has `description: null`. Its `source_url` is the documentation to read instead. Until 1.7.15 the field carried the placeholder `"No description available"`, and an unnamed source read `"Community"`; neither was in the catalog.
 
 ### Search & Discovery
 
@@ -414,7 +414,7 @@ Returns a fully server-rendered HTML page for a single game, with meta tags, can
 GET /sitemap.xml
 ```
 
-Returns an XML sitemap of the home page, the guide, How It Works, the catalogue, the engine pages that are indexed, and every game page with at least one launch option.
+Returns an XML sitemap of the home page, the guide, How It Works, the catalog, the engine pages that are indexed, and every game page with at least one launch option.
 
 ## Error Handling
 

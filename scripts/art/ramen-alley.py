@@ -29,7 +29,7 @@ Closed scene (the 503), the door shut and its light gone:
   closed-base.png, closed-lantern-dim.png, closed-vend-dim.png,
   closed-cat-blink.png, closed-critter-blink.png
 Homepage touches (world.css), small sprites from the same characters:
-  cat-ledge.png        the cat on the catalogue's edge: three 12x20 frames,
+  cat-ledge.png        the cat on the catalog's edge: three 12x20 frames,
   cat-ledge-moon.png   eyes open, shut and glancing up; moonlit for dark
   tanuki-counter.png   the tanuki peeking over its counter, for "nothing matched"
   closed-sign.png      the 503 door's CLOSED sign, for the failure panels
@@ -972,7 +972,7 @@ def rain_tile(count, length, color, seed, th=2 * H):
             c[(y0 + k) % th, (x0 - k // 3) % W] = I(color)
     return c
 
-# The homepage's cat sits on the catalogue's top edge with its tail hanging
+# The homepage's cat sits on the catalog's top edge with its tail hanging
 # over it: the scene cat's body, its own tail lifted out, and a new one that
 # leaves the haunch two pixels thick, then thins and curls in at the tip.
 SCENE_CAT_TAIL = ((6, 9), (7, 10), (8, 10), (9, 10), (10, 11), (11, 10))   # (row, col)

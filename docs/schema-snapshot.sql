@@ -489,7 +489,7 @@ ALTER VIEW public.public_launch_options SET (security_invoker = on);
 --
 -- Do NOT add FORCE ROW LEVEL SECURITY: postgres and service_role read through
 -- their RLS exemption. Do NOT add a policy to quiet the INFO notice: any policy
--- that admits a client role reopens the catalogue.
+-- that admits a client role reopens the catalog.
 --
 -- -----------------------------------------------------------------------------
 -- WHY THE VIEWS STOPPED BEING SECURITY DEFINER (2026-09-28)

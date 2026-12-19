@@ -8,7 +8,7 @@
  * containing `</script>` closes the element early and everything after it is
  * parsed as markup, which is how a scraped field becomes an HTML injection.
  *
- * The catalogue's strings come from slop-scraper reading Steam and community
+ * The catalog's strings come from slop-scraper reading Steam and community
  * sources, so this is data the project does not author. Encoding it at the
  * point of output is this repo's job regardless of what the write side does.
  *

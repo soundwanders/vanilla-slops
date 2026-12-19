@@ -38,12 +38,12 @@ const FILTER_KEYS = [
  *
  * Order matters, and getting it wrong is what made this function a bug. It used
  * to lead with `if (stats.total === 0) return 'database-empty'`, reading
- * `stats.total` as the size of the catalogue. It is not, and could not be:
+ * `stats.total` as the size of the catalog. It is not, and could not be:
  *
  *   - It was FILTER-SCOPED. The client sent the active filters to
  *     /api/games/statistics, so `total` counted the current query. `total === 0`
  *     meant "this query matched nothing" — the exact condition that renders an
- *     empty state at all. It could never separate an empty catalogue from an
+ *     empty state at all. It could never separate an empty catalog from an
  *     empty filter, because for this code path they are the same number.
  *   - It was refreshed AFTER the render, so each render read the previous
  *     query's total.
@@ -147,7 +147,7 @@ function createAllFilteredHTML(filters) {
  * the URL.
  *
  * Reloading is the right offer HERE, because with no filters in play the likely
- * cause is a request that failed rather than a catalogue that is empty. The
+ * cause is a request that failed rather than a catalog that is empty. The
  * copy leads with that reading instead of asserting the database is empty, and
  * the home link is there for the case where the page was reached with state
  * that a reload would faithfully restore.
@@ -157,7 +157,7 @@ function createDatabaseEmptyHTML() {
   return `
     <div class="empty-icon empty-icon--sign" aria-hidden="true"></div>
     <h3 class="empty-title">Couldn't load any games</h3>
-    <p class="empty-description">Nothing came back from the catalogue. That is usually a connection problem rather than an empty database, so it is worth trying again.</p>
+    <p class="empty-description">Nothing came back from the catalog. That is usually a connection problem rather than an empty database, so it is worth trying again.</p>
     <div class="empty-actions ${TableState.isMobile ? 'mobile-actions' : ''}">
       <button class="${btn} btn-primary" data-action="reload">Try again</button>
       <a class="${btn} btn-secondary" href="/">Back to all games</a>

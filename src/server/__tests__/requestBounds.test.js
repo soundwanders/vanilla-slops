@@ -11,11 +11,11 @@ import { errorHandler } from '../middlewares/errorHandler.js';
  * response body.
  */
 describe('free-text filters are bounded', () => {
-  // The longest real value in the catalogue (measured 2026-10-19). The cap
+  // The longest real value in the catalog (measured 2026-10-19). The cap
   // exists to stop abuse, so it must never reject the data itself.
   const longestRealDeveloper = 'Ubisoft Quebec, in collaboration with Ubisoft Annecy, Bucharest, Kiev, Montreal, Montpellier, Shanghai, Singapore, Sofia, Toronto studios';
 
-  it('accepts the longest developer name the catalogue holds', () => {
+  it('accepts the longest developer name the catalog holds', () => {
     expect(longestRealDeveloper).toHaveLength(137);
     expect(querySchema.safeParse({ developer: longestRealDeveloper }).success).toBe(true);
   });

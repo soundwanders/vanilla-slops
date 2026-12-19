@@ -32,7 +32,7 @@ describe('world.css', () => {
   });
 });
 
-describe('the cat on the catalogue', () => {
+describe('the cat on the catalog', () => {
   it('sits the cat at 2x, and at 3x from 560px', () => {
     expect(rule('.world-cat')).toMatch(/--cs:\s*2;/);
     expect(css).toMatch(/@media \(min-width: 560px\)\s*\{\s*\.world-cat\s*\{\s*--cs:\s*3;/);
