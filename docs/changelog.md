@@ -18,6 +18,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Fixed**: Bug fixes
 - **Security**: Security vulnerability fixes
 
+## [1.13.0] - 2026-12-18 — The guides
+
+### Added
+- **"Same job, different words."** The guide's new table sets the
+  windowed, borderless, resolution, renderer, skip-intro and frame-cap
+  commands for Unity, Unreal and Source side by side. A cell appears only
+  when the catalog has that command for that engine.
+- **Linux and Steam Deck on the guide.** Seven Safe Proton variables and
+  wrappers, each with its source, and the order to stack them in.
+- **Every flag in the guide's tables copies on click.**
+- **How It Works shows a real option.** `-novid`, read live from the
+  catalog, with a numbered marker on each part and a key below. Copy and
+  Details work on it.
+
+### Changed
+- **The guide is shorter.** Popular games and engine pages are compact
+  link lists, and one "read first" example replaces two. Its title is now
+  "Steam Launch Options & Commands".
+- **How It Works is a third shorter.** It says each thing once: where the
+  options come from, the three risk grades, how to read an option, what we
+  claim and what we don't, and why the site exists. The contents list,
+  chapter numbers and repeated how-to block are gone.
+- **How It Works is accurate again.** "Last checked" dates already ship, a
+  missing description is common rather than rare, options with no
+  category sit under Other, and the source list matches what the scraper
+  reads.
+
+### Fixed
+- **No light flash on the homepage in dark mode.** It drew the light theme
+  while its script loaded, then faded to dark. The theme is now set before
+  anything is drawn, as on every other page.
+
+### Already live under 1.12.0
+- **The alley scene, with its cook** (2026-12-13).
+- **Page titles name the page.** Game, engine, guide and Bedrock titles no
+  longer end in " — Vanilla Slops".
+- **The sitemap leaves out games whose every option is hidden.**
+- **`npm run db:stats`** prints every catalog figure, measured live.
+
 ## [1.12.0] - 2026-12-08 — The front page
 
 ### Changed
