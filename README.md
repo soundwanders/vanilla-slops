@@ -10,7 +10,6 @@
 <p align="center">
   <a href="#features">Features</a> •
   <a href="#architecture">Architecture</a> •
-  <a href="#local-development">Local Development</a> •
   <a href="#api-documentation">API</a> •
   <a href="#reporting-a-bug">Report a Bug</a>
 </p>
@@ -58,47 +57,6 @@ Steam Launch Options (SLOPS) are custom command-line parameters that can improve
 - **Data collection**: a separate Python scraper pulling from the Steam API, PCGamingWiki, ProtonDB, and community sources
 - **Hosting**: Deployed on Vercel, live at [launchoptions.dev](https://launchoptions.dev)
 
-
----
-
-## Local Development
-
-> Maintainer reference. Vanilla Slops is not licensed for use or deployment by
-> others — see [License](#license).
-
-### Setup
-
-```bash
-# Use the pinned Node version (22.17.1, from .nvmrc)
-nvm use
-
-# Install dependencies
-npm install
-
-# Set up environment variables
-cp .env.example .env
-# Then add your Supabase URL and service_role key to the new .env file
-```
-
-`.env.example` documents every variable: which are required, their defaults,
-and where each one is set in production.
-
-### Development & npm Scripts
-
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | **Start full dev environment** (client on :3000, server on :8000) |
-| `npm run dev:client` | Start Vite dev server only |
-| `npm run dev:server` | Start backend with nodemon only |
-| `npm run build` | **Build the client for production** |
-| `npm start` | Serve the built client and the API locally, without nodemon |
-| `npm test` | Run the test suite (Vitest) |
-| `npm run smoke` | Drive the real UI in a headless browser (needs `npm run dev` running) |
-| `npm run lint` | Check code with ESLint |
-| `npm run lint:fix` | Fix ESLint issues automatically |
-| `npm run db:verify` | Test the Supabase connection |
-| `npm run db:backup` | Export every table to `backups/` |
-| `npm run version:set <x.y.z>` | Bump the version (keeps `package.json` and the lockfile in step) |
 
 ---
 
