@@ -34,9 +34,9 @@ async function render(controllerName) {
 describe('the pages it lists', () => {
   it('are the three explainers, in order, with their copy', () => {
     expect(NAV_PAGES.map(({ key, href, title, description }) => ({ key, href, title, description }))).toEqual([
-      { key: 'guide', href: '/steam-launch-options', title: 'Steam Launch Options, Explained', description: 'What they are, how to set one, and %command% on Linux' },
+      { key: 'guide', href: '/steam-launch-options', title: 'Launch options, explained', description: 'What they are, and how to set one' },
       { key: 'catalog', href: '/catalog', title: 'The Bedrock', description: 'Every option we publish, by how many games it reaches' },
-      { key: 'how-it-works', href: '/how-it-works', title: 'How it works', description: 'Where each option comes from, and how it is rated' },
+      { key: 'how-it-works', href: '/how-it-works', title: 'How it works', description: 'Where each option comes from' },
     ]);
   });
 });

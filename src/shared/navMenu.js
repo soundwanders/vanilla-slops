@@ -14,8 +14,8 @@ export const NAV_PAGES = [
   {
     key: 'guide',
     href: '/steam-launch-options',
-    title: 'Steam Launch Options, Explained',
-    description: 'What they are, how to set one, and %command% on Linux',
+    title: 'Launch options, explained',
+    description: 'What they are, and how to set one',
     icon: ICON('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'),
   },
   {
@@ -29,7 +29,7 @@ export const NAV_PAGES = [
     key: 'how-it-works',
     href: '/how-it-works',
     title: 'How it works',
-    description: 'Where each option comes from, and how it is rated',
+    description: 'Where each option comes from',
     icon: ICON('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'),
   },
 ];

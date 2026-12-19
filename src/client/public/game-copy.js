@@ -124,6 +124,11 @@
       if (btn) toggleDetail(btn);
     });
     setupFilter();
+    // A real <button> (the guide's flag tables) already answers Enter and Space
+    // with a click, so only the role="button" boxes need the key handler.
+    document.querySelectorAll('.flag-copy[data-command]').forEach(function (el) {
+      el.addEventListener('click', function () { copy(el); });
+    });
     document.querySelectorAll('.option-command[data-command]').forEach(function (el) {
       el.addEventListener('click', function () { copy(el); });
       el.addEventListener('keydown', function (e) {

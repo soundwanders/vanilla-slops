@@ -17,7 +17,9 @@ import { logoHTML, ICON_LINKS } from '../../shared/brand.js';
 import { navMenuHTML } from '../../shared/navMenu.js';
 import { engineSlug, resolveHub, gameHasEngineHub } from '../utils/engineHubs.js';
 import { jsonLdScript } from '../utils/jsonLdScript.js';
-import { renderOptionList, renderOptionsHead, formatAddedDate } from '../../shared/optionRow.js';
+import { renderOptionList, renderOptionsHead, formatAddedDate, humanizeSource, pasteableCommand } from '../../shared/optionRow.js';
+import { safeHttpUrl } from '../../shared/safeUrl.js';
+import { tintCommandHTML } from '../../shared/commandTokens.js';
 import { reportError } from '../instrument.js';
 import { DEAD_ENDS, deadEndBodyHTML } from '../utils/deadEnds.js';
 
@@ -478,7 +480,7 @@ ${items}
 // than per option.
 const HOW_TO_APPLY_HTML = `
     <section class="how-to-apply" aria-labelledby="how-to-apply-heading">
-      <h2 id="how-to-apply-heading">How to apply a launch option on Steam</h2>
+      <h2 id="how-to-apply-heading">How to set a launch option on Steam</h2>
       <ol class="how-to-steps">
         <li>Open <strong>Steam</strong> and go to your <strong>Library</strong>.</li>
         <li><strong>Right-click</strong> the game and choose <strong>Properties</strong>.</li>
@@ -1172,8 +1174,158 @@ ${seoFooter({ current: 'engine' })}
 // The examples the guide's prose points at. They are read from the catalogue
 // at request time (getGuideData), so the text, source and dates on each card
 // are the catalogue's own and cannot drift from it.
-const GUIDE_WRAPPERS = ['gamemoderun %command%', 'mangohud %command%', 'PROTON_USE_WINED3D=1'];
-const GUIDE_READ_FIRST = ['-high', '+fps_max'];
+const GUIDE_LINUX = [
+  'gamemoderun %command%', 'mangohud %command%', 'PROTON_USE_WINED3D=1', 'PROTON_NO_ESYNC=1',
+  'PROTON_ENABLE_NVAPI=1', 'PROTON_FORCE_LARGE_ADDRESS_AWARE=1', 'PROTON_LOG=1',
+];
+const GUIDE_READ_FIRST = ['-high'];
+// The stacking order, shown once: variables, wrappers, %command%, game flags.
+const GUIDE_STACK_EXAMPLE = 'PROTON_NO_ESYNC=1 gamemoderun %command% -novid';
+
+// The guide's "same job, different words" table. Each cell names the
+// catalogue commands it stands on (`needs`) and what it prints (`show`, which
+// may add a value: `-w` prints as `-w 1920`). A cell prints only when every
+// command it needs is published AND labelled for that engine, so a withdrawn
+// or relabelled option empties its cell rather than leaving a claim the
+// catalogue no longer makes. A row with no cells left is dropped.
+const ENGINE_TABLE_ENGINES = [
+  { engine: 'Unity Engine', label: 'Unity' },
+  { engine: 'Unreal Engine', label: 'Unreal' },
+  { engine: 'Source Engine', label: 'Source' },
+];
+const ENGINE_TABLE_ROWS = [
+  { job: 'Windowed', cells: {
+    'Unity Engine': { needs: ['-screen-fullscreen'], show: '-screen-fullscreen 0' },
+    'Unreal Engine': { needs: ['-windowed'] },
+    'Source Engine': { needs: ['-windowed'] },
+  } },
+  { job: 'Borderless', cells: {
+    'Unity Engine': { needs: ['-popupwindow'] },
+    'Source Engine': { needs: ['-windowed', '-noborder'], show: '-windowed -noborder' },
+  } },
+  { job: 'Resolution', cells: {
+    'Unity Engine': { needs: ['-screen-width', '-screen-height'], show: '-screen-width 1920 -screen-height 1080' },
+    'Unreal Engine': { needs: ['-ResX=1920', '-ResY=1080'], show: '-ResX=1920 -ResY=1080' },
+    'Source Engine': { needs: ['-w', '-h'], show: '-w 1920 -h 1080' },
+  } },
+  { job: 'DirectX 11', cells: {
+    'Unity Engine': { needs: ['-force-d3d11'] },
+    'Unreal Engine': { needs: ['-dx11'] },
+  } },
+  { job: 'DirectX 12', cells: {
+    'Unity Engine': { needs: ['-force-d3d12'] },
+    'Unreal Engine': { needs: ['-dx12'] },
+  } },
+  { job: 'Vulkan', cells: {
+    'Unity Engine': { needs: ['-force-vulkan'] },
+  } },
+  { job: 'Skip intros', cells: {
+    'Unreal Engine': { needs: ['-nostartupmovies'] },
+    'Source Engine': { needs: ['-novid'] },
+  } },
+  { job: 'Frame cap', cells: {
+    'Source Engine': { needs: ['+fps_max'], show: '+fps_max 144' },
+  } },
+];
+const ENGINE_TABLE_COMMANDS = [...new Set(ENGINE_TABLE_ROWS.flatMap((row) =>
+  Object.values(row.cells).flatMap((cell) => cell.needs)))];
+
+/**
+ * A flag that copies itself when clicked or tapped (game-copy.js binds
+ * `.flag-copy`). Each flag-and-value group stays on one line, but two groups
+ * may wrap apart: `-screen-width 1920` / `-screen-height 1080`.
+ *
+ * @param {string} shown - what the page prints
+ * @param {string} [pasted] - what the clipboard gets, when it differs
+ * @returns {string}
+ */
+function copyFlagHTML(shown, pasted = shown) {
+  const groups = shown.split(/ (?=[-+])/).map((g) => `<span class="flag-word">${escapeHtml(g)}</span>`);
+  return `<button type="button" class="flag-copy" data-command="${escapeHtml(pasted)}" ` +
+    `aria-label="Copy ${escapeHtml(pasted)}"><code>${groups.join(' ')}</code></button>`;
+}
+
+/**
+ * The engine table's markup, or '' when the catalogue backs none of it.
+ *
+ * @param {Map<string, Object>} options - published options by command
+ * @param {Array<{engine: string, slug: string}>} hubs - indexable engine hubs
+ * @returns {string}
+ */
+export function renderEngineTable(options, hubs) {
+  const backs = (cell, engine) => cell.needs.every((command) =>
+    (options.get(command)?.engine_compatibility || []).includes(engine));
+  const rows = ENGINE_TABLE_ROWS
+    .map((row) => ({
+      job: row.job,
+      cells: ENGINE_TABLE_ENGINES.map(({ engine }) => {
+        const cell = row.cells[engine];
+        return cell && backs(cell, engine) ? (cell.show || cell.needs[0]) : '';
+      }),
+    }))
+    .filter((row) => row.cells.some(Boolean));
+  if (rows.length === 0) return '';
+
+  const hubSlug = new Map(hubs.map((h) => [h.engine, h.slug]));
+  const head = ENGINE_TABLE_ENGINES.map(({ engine, label }) => {
+    const slug = hubSlug.get(engine);
+    const name = slug ? `<a href="/engine/${escapeHtml(slug)}">${label}</a>` : label;
+    return `<th scope="col">${name}</th>`;
+  }).join('');
+  const body = rows.map((row) => {
+    const cells = row.cells.map((text, i) => (text
+      ? `<td data-engine="${ENGINE_TABLE_ENGINES[i].label}">${copyFlagHTML(text)}</td>`
+      : '<td class="flag-none"><span class="sr-only">None documented</span></td>')).join('');
+    return `          <tr><th scope="row">${escapeHtml(row.job)}</th>${cells}</tr>`;
+  }).join('\n');
+
+  return `      <div class="flag-table-wrap">
+        <table class="flag-table flag-table--engines">
+          <caption class="sr-only">The same launch option in Unity, Unreal and Source</caption>
+          <thead><tr><td></td>${head}</tr></thead>
+          <tbody>
+${body}
+          </tbody>
+        </table>
+      </div>
+      <p class="flag-table-note">Click any flag to copy it. No entry means we haven't found it documented for that engine.</p>`;
+}
+
+/**
+ * The guide's Linux list: each command, what it does and who documents it,
+ * all the catalogue's own. Only Safe options with a description are listed,
+ * so a row that is reclassified or loses its text drops out. The trailing
+ * "(Linux)" or "(Linux, Proton)" on a description is left off: the section
+ * already says it.
+ *
+ * @param {Map<string, Object>} options - published options by command
+ * @returns {string}
+ */
+export function renderLinuxTable(options) {
+  const rows = GUIDE_LINUX
+    .map((command) => options.get(command))
+    .filter((o) => o && o.risk_level === 'safe' && o.description);
+  if (rows.length === 0) return '';
+
+  const body = rows.map((o) => {
+    const desc = o.description.replace(/\s*\(Linux(?:, Proton)?\)$/, '');
+    const url = safeHttpUrl(o.source_url);
+    const name = escapeHtml(humanizeSource(o.source));
+    const source = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${name}</a>` : name;
+    return `          <tr><td class="flag-cmd">${copyFlagHTML(o.command, pasteableCommand(o, o.command))}</td>` +
+      `<td class="flag-does">${escapeHtml(desc)}</td><td class="flag-src">${source}</td></tr>`;
+  }).join('\n');
+
+  return `      <div class="flag-table-wrap">
+        <table class="flag-table flag-table--list">
+          <caption class="sr-only">Common Proton variables and Linux wrappers</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it does</th><th scope="col">Documented by</th></tr></thead>
+          <tbody>
+${body}
+          </tbody>
+        </table>
+      </div>`;
+}
 
 // Where Valve documents the `%command%` form, in the README section that
 // states it: "Set the variable, followed by `%command%`."
@@ -1188,7 +1340,7 @@ const PROTON_RUNTIME_DOCS = 'https://github.com/ValveSoftware/Proton#runtime-con
 export async function guideController(req, res) {
   let hubsFailed = false;
   const [data, hubs] = await Promise.all([
-    getGuideData([...GUIDE_WRAPPERS, ...GUIDE_READ_FIRST]),
+    getGuideData([...GUIDE_LINUX, ...GUIDE_READ_FIRST, ...ENGINE_TABLE_COMMANDS]),
     getEngineHubIndex()
       .then((index) => index.hubs.filter((h) => h.indexable))
       .catch((err) => {
@@ -1207,10 +1359,10 @@ export async function guideController(req, res) {
 
 function renderGuide({ options, featured }, hubs) {
   const canonical = `${SITE_URL}/steam-launch-options`;
-  const pageTitle = 'Steam Launch Options, Explained';
+  const pageTitle = 'Steam Launch Options & Commands';
   const metaDesc = truncate(
-    'What Steam launch options are, how to set one, how %command% works on Linux ' +
-    'and Steam Deck, and why a flag that works in one game may do nothing in the next.', 160
+    'How to set a Steam launch option, the commands Unity, Unreal and Source each read, ' +
+    'and how %command% works on Linux and Steam Deck.', 160
   );
   const css = getCssHref();
 
@@ -1230,24 +1382,18 @@ function renderGuide({ options, featured }, hubs) {
     { escapeHtml, idPrefix: `guide${++cardList}` },
   );
   const readFirstCards = cards(GUIDE_READ_FIRST);
+  const engineTable = renderEngineTable(options, hubs);
 
-  const linkCard = (href, title, meta) => `        <li class="related-game">
-          <a class="related-game-link" href="${href}">
-            <span class="related-game-title">${escapeHtml(title)}</span>
-            <span class="related-game-meta">${meta}</span>
-          </a>
-        </li>`;
+  // Dense link lists, the engine pages' own, not cards: sixteen cards stood
+  // 1,400px tall on a phone. The count is spelled out because, unlike a hub's
+  // list, nothing above it says what the number counts.
+  const linkItem = (href, title, n) => `        <li><a href="${href}">${escapeHtml(title)}</a>` +
+    `<span class="hub-game-count">${n.toLocaleString('en-US')} option${n === 1 ? '' : 's'}</span></li>`;
 
-  const engineCards = hubs.map((h) => linkCard(
-    `/engine/${h.slug}`,
-    h.engine,
-    `${h.flags} launch option${h.flags === 1 ? '' : 's'}<span class="related-game-sep" aria-hidden="true">·</span>${h.games.toLocaleString('en-US')} game${h.games === 1 ? '' : 's'} with options`,
-  )).join('\n');
+  const engineCards = hubs.map((h) => linkItem(`/engine/${h.slug}`, h.engine, h.flags)).join('\n');
 
-  const gameCards = featured.map((g) => linkCard(
-    `/game/${g.app_id}/${slugify(g.title)}`,
-    g.title,
-    `${g.display_options_count} option${g.display_options_count === 1 ? '' : 's'}`,
+  const gameCards = featured.map((g) => linkItem(
+    `/game/${g.app_id}/${slugify(g.title)}`, g.title, g.display_options_count,
   )).join('\n');
 
   return `<!DOCTYPE html>
@@ -1309,14 +1455,11 @@ ${seoHeader({ current: 'guide' })}
 
     <section class="hiw-section" aria-labelledby="guide-engines">
       <h2 id="guide-engines">Flags belong to engines</h2>
-      <p>Most launch options are read by the engine a game is built on, so the same
-      job goes by different names. Unity documents <code>-force-d3d11</code> to
-      choose its Direct3D 11 renderer; Unreal documents <code>-dx11</code>. A flag
-      from one engine's documentation is not one the other engine promises to
-      read.</p>
-${engineCards ? `      <p>Where an engine has enough documented flags to fill a page, it has one,
-      along with the games built on it that have launch options here:</p>
-      <ul class="related-games-list">
+      <p>Every engine has its own vocabulary, so the same fix goes by a different
+      name in each. Here it is in the three you'll run into most:</p>
+${engineTable}
+${engineCards ? `      <p>Every engine with enough documented flags has a page of its own:</p>
+      <ul class="hub-games-list guide-links">
 ${engineCards}
       </ul>` : ''}
     </section>
@@ -1333,7 +1476,10 @@ ${engineCards}
       <p>Leave <code>%command%</code> out and Steam hands the same text to the game
       as an ordinary flag instead, so the wrapper never runs and the variable is
       never set.</p>
-      ${cards(GUIDE_WRAPPERS)}
+${renderLinuxTable(options)}
+      <p class="guide-stack-lead">Need more than one? Variables first, then wrappers, then
+      <code>%command%</code>, then the game's own flags:</p>
+      <pre class="guide-stack"><code>${tintCommandHTML(GUIDE_STACK_EXAMPLE, escapeHtml)}</code></pre>
     </section>
 
     <section class="hiw-section" aria-labelledby="guide-read">
@@ -1346,7 +1492,7 @@ ${engineCards}
 ${gameCards ? `
     <section class="hiw-section" aria-labelledby="guide-games">
       <h2 id="guide-games">Launch options for popular games</h2>
-      <ul class="related-games-list">
+      <ul class="hub-games-list guide-links">
 ${gameCards}
       </ul>
     </section>

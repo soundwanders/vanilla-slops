@@ -325,6 +325,34 @@ try {
     } finally {
       await still.close();
     }
+
+    // The guide's flag tables: every flag is a button that copies itself.
+    const guideCtx = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+    try {
+      const guide = await guideCtx.newPage();
+      await guide.goto(`${BASE}/steam-launch-options`, { waitUntil: 'networkidle' });
+      const flag = guide.locator('.flag-table--engines .flag-copy').first();
+      if (check('the guide prints its engine table', await flag.count() > 0)) {
+        const want = await flag.getAttribute('data-command');
+        await flag.click();
+        const got = await guide.evaluate(() => navigator.clipboard.readText());
+        check('a guide flag copies itself', got === want && await flag.evaluate((el) => el.classList.contains('copied')),
+          `clipboard "${got}", wanted "${want}"`);
+      }
+    } finally {
+      await guideCtx.close();
+    }
+
+    // responsive.css gives phone buttons a 48px floor; on a flag it opened a
+    // tall empty band around each line of the Linux list.
+    const guidePhone = await browser.newPage({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+    try {
+      await guidePhone.goto(`${BASE}/steam-launch-options`, { waitUntil: 'networkidle' });
+      const h = await guidePhone.locator('.flag-table--list .flag-copy').first().evaluate((el) => el.getBoundingClientRect().height);
+      check('guide flags keep their line height on a phone', h < 40, `${Math.round(h)}px tall`);
+    } finally {
+      await guidePhone.close();
+    }
   }
 
   // === 9. Nothing threw along the way =====================================
