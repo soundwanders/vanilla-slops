@@ -51,7 +51,7 @@ describe('ProtonDB licence notice', () => {
 
   it('offers the derived data on request on How It Works, with a way to ask', async () => {
     const html = await renderHowItWorks();
-    expect(html).toMatch(/available under the same licence on request/);
+    expect(html).toMatch(/available under the same license on request/);
     expect(html).toContain('https://github.com/soundwanders/vanilla-slops/issues/new?title=Request%3A+ProtonDB-derived+data');
   });
 });

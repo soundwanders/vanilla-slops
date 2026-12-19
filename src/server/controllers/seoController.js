@@ -568,8 +568,8 @@ export async function howItWorksController(req, res) {
 /**
  * The three-figure line under the subtitle. Omitted entirely when the counts
  * aren't available — a half-empty stat row looks broken in a way that no stat
- * row does. Deliberately excludes a "sources" count: the numbered list of
- * sources sits a few inches below it.
+ * row does. Deliberately excludes a "sources" count: the list of sources
+ * sits a few inches below it.
  */
 function renderFigures({ games, options, lastUpdated } = {}) {
   if (!games || !options) return '';
@@ -584,20 +584,12 @@ function renderFigures({ games, options, lastUpdated } = {}) {
   return `    <p class="hiw-figures">${parts.join('<span class="hiw-figures-sep" aria-hidden="true">·</span>')}</p>\n`;
 }
 
-/** A chapter marker between the page's three movements. */
-function movement(number, label) {
-  return `    <div class="hiw-movement" role="separator" aria-label="${escapeHtml(label)}">
-      <span class="hiw-movement-num">${number}</span>
-      <span class="hiw-movement-label">${escapeHtml(label)}</span>
-    </div>`;
-}
-
 function renderHowItWorks(stats) {
   const canonical = `${SITE_URL}/how-it-works`;
-  const pageTitle = 'How Vanilla Slops Works — Sourcing, Tagging & Validation';
+  const pageTitle = 'How Vanilla Slops Works: Sources, Ratings & Limits';
   const metaDesc = truncate(
-    'Where our Steam launch options come from, how they are categorized and ' +
-    'risk-rated, what "verified" actually means, and how to apply them.', 160
+    'Where every Steam launch option here comes from, how each is ' +
+    "risk-rated, and what we do and don't claim about them.", 160
   );
   const css = getCssHref();
 
@@ -646,175 +638,107 @@ ${seoHeader({ current: 'how-it-works' })}
 
     <h1 class="seo-title">How Vanilla Slops Works</h1>
     <p class="seo-subtitle">
-      A searchable catalog of community-sourced Steam launch options. Here's
-      where the data comes from, what each field means, and where we draw the
+      Where the options come from, how they're rated, and where we draw the
       line on what we claim.
     </p>
 ${renderFigures(stats)}
-    <div class="hiw-layout">
-      <nav class="hiw-toc" aria-label="On this page">
-        <div class="hiw-toc-inner">
-          <p class="hiw-toc-title">On this page</p>
-          <ol class="hiw-toc-list">
-            <li><a href="#hiw-sources">Where the options come from</a></li>
-            <li><a href="#hiw-tagging">How they're categorized and rated</a></li>
-            <li><a href="#hiw-glossary">Field glossary</a></li>
-            <li><a href="#how-to-apply-heading">Applying one on Steam</a></li>
-            <li><a href="#hiw-validation">What we claim, and don't</a></li>
-            <li><a href="#hiw-contribute">Suggesting an option</a></li>
-            <li><a href="#hiw-ethos">What it stands for</a></li>
-          </ol>
-        </div>
-      </nav>
-
-      <div class="hiw-body">
-${movement('I', 'Where the data comes from')}
-
     <section class="hiw-section" aria-labelledby="hiw-sources">
-      <h2 id="hiw-sources">Where the launch options come from</h2>
-      <p>Every option is gathered by a crawler we call <em>slop-scraper</em>,
-      which reads from the places players already trust, in this order:</p>
-      <ol class="hiw-pipeline">
-        <li><strong>Curated &amp; engine-specific lists.</strong> Hand-picked
-          options for known engines, plus a small set we curate ourselves.</li>
-        <li><strong>PCGamingWiki.</strong> The community wiki's per-game pages.</li>
-        <li><strong>Steam Community guides.</strong> Players' own write-ups, game
-          by game.</li>
-        <li><strong>ProtonDB.</strong> Linux and Steam Deck reports and tweaks.</li>
-      </ol>
+      <h2 id="hiw-sources">Where the options come from</h2>
+      <p>Our scraper, <em>slop-scraper</em>, reads the places players already
+      check:</p>
+      <ul class="hiw-list">
+        <li><strong>PCGamingWiki</strong>, game by game.</li>
+        <li><strong>Steam Community guides</strong>, players' own write-ups.</li>
+        <li><strong>ProtonDB</strong>, Linux and Steam Deck reports.</li>
+        <li><strong>Official docs</strong> from Unity, Epic, Valve and the tools
+          themselves.</li>
+      </ul>
+      <p>A command is stored once and shared by every game that documents it.
+      The scraper runs by hand, not on a schedule, so options arrive in
+      batches, each dated when it was added.</p>
       <p>ProtonDB publishes its reports under the
       <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Open
-      Database License (ODbL)</a>, and the part of this catalog derived from
-      them is available under the same licence on request:
+      Database License (ODbL)</a>. The part of this catalog built from them is
+      available under the same license on request:
       <a href="${dataRequestIssueUrl()}" target="_blank" rel="noopener noreferrer">ask on GitHub</a>
-      and we'll send it to you.</p>
-      <p>A few options carry the source <strong>Universal</strong> rather than a
-      site name &mdash; flags that work across many games whatever the engine
-      (<code>-high</code>, <code>-fullscreen</code>, <code>-console</code>),
-      collected by hand rather than lifted from any one game's page.</p>
-      <p>Find the same command on a dozen games and we store it once and share
-      it, so <code>-windowed</code> never fills the catalog with copies. Updates
-      run on demand rather than on a schedule &mdash; the scraper runs when
-      there's time to run it, and new options arrive in batches. That's why every
-      option wears an <strong>Added</strong> date instead of pretending to be a
-      live feed.</p>
+      and we'll send it.</p>
     </section>
 
-    <section class="hiw-section" aria-labelledby="hiw-tagging">
-      <h2 id="hiw-tagging">How options are categorized and risk-rated</h2>
-      <p>Categories and risk levels come from a fixed rule set that reads the
-      command itself and where it came from, so the same input always produces
-      the same grade. <strong>Caution</strong> comes first: it marks flags
-      that can cost you data or touch anti-cheat or security, such as
-      <code>-noeac</code> and <code>+exec</code>, and <code>-threads</code> and
-      <code>-high</code>, which can make a game stutter or starve other
-      programs. Network and debug flags are otherwise
-      <strong>Experimental</strong>, even when documented: documentation says
-      what a flag does, not that changing netcode or developer tooling is free
-      of side effects. Display, performance, audio and skip-intro flags we
-      recognize earn a <strong>Safe</strong> grade, and anything the rules
-      cannot place stays Experimental.</p>
-    </section>
-
-${movement('II', 'What you\'re looking at')}
-
-    <section class="hiw-section" aria-labelledby="hiw-glossary">
-      <h2 id="hiw-glossary">Field glossary</h2>
+    <section class="hiw-section" aria-labelledby="hiw-risk">
+      <h2 id="hiw-risk">Safe, Caution, Experimental</h2>
+      <p>A fixed set of rules grades each option from the command and its
+      source, so the same flag always gets the same grade.</p>
       <dl class="hiw-glossary">
         <dt><span class="risk-badge risk-safe">Safe</span></dt>
-        <dd>Well-understood, low-impact tweaks (display, performance, audio,
-          skip-intro).</dd>
+        <dd>Display, performance, audio and skip-intro flags the rules
+          recognize.</dd>
         <dt><span class="risk-badge risk-caution">Caution</span></dt>
-        <dd>Can cost you data, touch anti-cheat or security, or starve other
-          programs. Know what it does first.</dd>
+        <dd>Can cost you data, touch anti-cheat, or starve the rest of your PC:
+          <code>-noeac</code>, <code>+exec</code>, <code>-threads</code>,
+          <code>-high</code>. Caution overrides everything else.</dd>
         <dt><span class="risk-badge risk-experimental">Experimental</span></dt>
-        <dd>Network and debug flags, and anything the rules can't place. Try it
-          on purpose.</dd>
-        <dt>Category</dt>
-        <dd>What an option does: Display, Performance, Audio, Network,
-          Proton-Deck, Skip-Intro, or Debug-Dev. Some obscure flags stay
-          Uncategorized.</dd>
-        <dt>Engine</dt>
-        <dd>The game's engine, shown on its page when we know it: the exact
-          version where we have it (<em>id Tech 3</em>), otherwise the family
-          (<em>id Tech</em>). When the engine is unknown we leave it off rather
-          than guess.</dd>
-        <dt>Source</dt>
-        <dd>Where the option was found. When a stable link exists (say, ProtonDB),
-          the source is clickable; otherwise it's shown as plain text.</dd>
-        <dt>Added</dt>
-        <dd>When the option entered the database.</dd>
-        <dt>Last checked</dt>
-        <dd>When it was last re-confirmed against its source (shown only when
-          available).</dd>
+        <dd>Network and debug flags, even documented ones, and anything the
+          rules can't place. It means we can't vouch for the side effects, not
+          that it's broken.</dd>
       </dl>
     </section>
-${HOW_TO_APPLY_HTML}
-${movement('III', 'What we claim, and what we don\'t')}
 
-    <section class="hiw-section" aria-labelledby="hiw-validation">
-      <h2 id="hiw-validation">What "verified" means here (and what it doesn't)</h2>
-      <p>We'd rather undersell it than oversell it. Here's where we stand:</p>
-      <ul class="hiw-claims">
-        <li>
-          <h3>What we do</h3>
-          <p>A save-gate turns away malformed or junk entries at the door, so
-          what you see are real, well-formed commands from the sources above.</p>
-        </li>
-        <li>
-          <h3>What we're building</h3>
-          <p>A <strong>Last checked</strong> date that appears once an option has
-          been re-confirmed against its source. No date
-          yet means it hasn't come up for review, not that it's broken.</p>
-        </li>
-        <li>
-          <h3>What we don't claim</h3>
-          <p>Options are <em>sourced</em>, not personally tested on every game.
-          Community voting isn't live, so we don't dangle vote counts as a trust
-          signal. Read an option's description before you paste it in.</p>
-        </li>
+    <section class="hiw-section" aria-labelledby="hiw-reading">
+      <h2 id="hiw-reading">Reading an option</h2>
+      <dl class="hiw-glossary">
+        <dt>Category</dt>
+        <dd>What it touches. Display, Performance, Audio, Network,
+          <span class="hiw-name">Proton-Deck</span>,
+          <span class="hiw-name">Skip-Intro</span> or
+          <span class="hiw-name">Debug-Dev</span>; the rest sit under Other.</dd>
+        <dt>Engine</dt>
+        <dd>On a game's page when we know it, down to the version where we can
+          (<em>Unreal Engine 4</em>).</dd>
+        <dt>Source</dt>
+        <dd>Where it was found, linked when there's a page to link to.</dd>
+        <dt>Added</dt>
+        <dd>When it entered the catalog.</dd>
+        <dt>Last checked</dt>
+        <dd>When it was last re-checked against its source.</dd>
+      </dl>
+    </section>
+
+    <section class="hiw-section" aria-labelledby="hiw-claims">
+      <h2 id="hiw-claims">What we claim, and what we don't</h2>
+      <ul class="hiw-list">
+        <li>Options are <strong>sourced</strong>, not tested by us on every
+          game. Read what one does, or follow its source, before you paste it
+          in.</li>
+        <li>Nothing is published without a source, and malformed entries are
+          turned away before they're saved.</li>
+        <li>Plenty of options have no description. When a source's only text
+          was wrong, circular ("use the <code>-nomovie</code> flag") or a list of
+          other flags, we kept the link and left the rest blank. A game with no
+          options means we haven't found a sourced one.</li>
+        <li>Voting isn't live, so there are no vote counts to lean on.</li>
       </ul>
     </section>
 
-    <section class="hiw-section" aria-labelledby="hiw-null">
-      <h2 id="hiw-null">When a field is blank on purpose</h2>
-      <p>Now and then you'll open an option and find no description, just a
-      source link. When the only text a source offered was wrong, circular
-      (<em>"use the -nomovie flag"</em>), or a pasted list of <em>other</em>
-      flags, we store nothing and show the link instead. The same goes for a
-      game that lists no options at all: most games simply don't have any
-      documented. <strong>A blank field means we left it blank on
-      purpose.</strong></p>
-    </section>
-
-    <section class="hiw-section" aria-labelledby="hiw-contribute">
-      <h2 id="hiw-contribute">Know one we're missing?</h2>
-      <p>If you know a launch option that isn't here, <a href="${suggestIssueUrl()}" target="_blank" rel="noopener noreferrer">suggest
-      it on GitHub</a> and we'll review it against the sources above.</p>
-    </section>
-
     <section class="hiw-section hiw-ethos" aria-labelledby="hiw-ethos">
-      <h2 id="hiw-ethos">Where it came from, and what it stands for</h2>
+      <h2 id="hiw-ethos">Why it exists</h2>
       <p>Launch options are scattered across wikis, Steam guides and decade-old
-      forum threads, and finding the right flag for one game costs you a handful
-      of tabs and a guess about whether any of it is still true. We went looking
-      for a single searchable place that listed them and cited its sources,
-      couldn't find one, and built it.</p>
-      <p>What that means in practice is a short list of commitments. The catalog
-      is free and needs no account. There are no ads and no analytics, the site
-      sets no cookies, and the only thing it remembers is whether you picked the
-      light or dark theme, which stays in your own browser. Every option names
-      where it came from, and when we don't know something we leave it blank
-      rather than fill it in with something that sounds right.</p>
-      <p>This is a small project, maintained by hand. We'd rather be the
-      quickest way to an option you can trust than the biggest list of them.</p>
+      forum threads, and finding the right one for one game costs a handful of
+      tabs and a guess about whether any of it still holds. We wanted one
+      searchable place that cited its sources, couldn't find it, and built
+      it.</p>
+      <p>It's free and needs no account. No ads, no analytics, no cookies: the
+      only thing it remembers is your light or dark theme, kept in your own
+      browser.</p>
+      <p>A small project, kept by hand. We'd rather be the quickest way to an
+      option you can trust than the biggest list of them.</p>
     </section>
 
-      </div>
-    </div>
+    <p class="hiw-next">Missing one? <a href="${suggestIssueUrl()}" target="_blank" rel="noopener noreferrer">Suggest
+    it on GitHub</a>. New to launch options?
+    <a href="/steam-launch-options">Start with the guide</a>.</p>
 
-    <!-- Outside .hiw-layout on purpose: centred on the page shell, so these line
-         up with the site footer below them instead of with the prose column. -->
+    <!-- Centred on the page shell, so these line up with the site footer
+         below them. -->
     <p class="hiw-signoff">The rest is up to you. <span class="hiw-frog" aria-hidden="true">${LOGO_HTML}</span></p>
 
     <p class="seo-footer-cta">

@@ -330,89 +330,12 @@
 /* ===========================================================================
    "How it works" methodology page
 
-   Layout rules, in order of how much they matter:
-
-   1. MEASURE. The shared .seo-main column is 900px wide; at the 18px body size
-      that is ~95 characters per line, well past the 60-75 that reads
-      comfortably. The page keeps its overall width and spends the excess on a
-      sticky table of contents instead, which right-sizes the prose column to
-      ~66ch AND makes the page's length navigable rather than endless.
-   2. PROSE NARROW, STRUCTURE WIDE. Paragraphs and the source pipeline hold the
-      66ch measure. The glossary, the claims cards and the how-to-apply box use
-      the full track — they are scanned, not read line by line, and going
-      horizontal is where the page's height actually comes back.
-   3. NO HOVER AFFORDANCE ON TEXT. Sections used to tint and rotate a diamond on
-      hover, which promises interactivity that isn't there — the same mistake as
-      the old cursor:help on .option-source. Static now.
+   One column, read top to bottom. Prose holds a ~66ch measure inside the
+   shared .seo-main column (95 characters at full width is past what reads
+   comfortably). It used to carry a sticky contents list, chapter numerals and
+   claim cards; at ~500 words the page is short enough to need none of them.
+   No hover affordance on text: a heading is not a control.
    =========================================================================== */
-
-.how-it-works-page {
-  max-width: 1000px;
-}
-
-.hiw-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 165px;
-  gap: var(--space-8);
-}
-
-/* Explicit placement keeps the nav first in the DOM (screen readers and the
-   single-column fallback both want it there) while it sits to the right of the
-   prose visually, so the h1 and the body text share a left edge. */
-.hiw-body {
-  grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
-}
-
-/* The rail stretches to the full row height and the sticky behaviour lives on
-   the inner wrapper. Sticking the grid item itself only works while its area is
-   tall enough to scroll within — with align-items:start that area collapses to
-   the nav's own height, so the contents list vanished a screen in and left a
-   dead column down the rest of the page. */
-.hiw-toc {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: stretch;
-  padding-left: var(--space-5);
-  border-left: 1px solid var(--color-border-subtle);
-}
-
-.hiw-toc-inner {
-  position: sticky;
-  top: var(--space-6);
-}
-
-.hiw-toc-title {
-  margin: 0 0 var(--space-3);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-text-tertiary);
-}
-
-.hiw-toc-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2_5);
-  font-size: var(--font-size-sm);
-  line-height: 1.4;
-}
-
-.hiw-toc-list a {
-  color: var(--color-text-secondary);
-  text-decoration: none;
-}
-
-.hiw-toc-list a:hover,
-.hiw-toc-list a:focus-visible {
-  color: var(--color-accent);
-  text-decoration: underline;
-}
 
 /* Header block aligns to the prose measure, not the full shell — a 95ch
    subtitle is exactly the problem this page is fixing. */
@@ -441,42 +364,6 @@
 
 .hiw-figures-sep {
   color: var(--color-border);
-}
-
-/* Chapter marker between the page's three movements: a numeral, a small label,
-   and a rule running to the edge. Enough to break seven sections into three
-   readable acts without introducing another heading level. */
-.hiw-movement {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: var(--space-12) 0 var(--space-6);
-}
-
-.hiw-movement:first-child {
-  margin-top: 0;
-}
-
-.hiw-movement::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--color-border-subtle);
-}
-
-.hiw-movement-num {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-accent);
-  letter-spacing: 0.06em;
-}
-
-.hiw-movement-label {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-text-tertiary);
 }
 
 .how-it-works-page .hiw-section {
@@ -520,6 +407,14 @@
   color: var(--color-text-primary);
 }
 
+/* Flags and category names on this page are short; one split at its hyphen
+   reads as two words. Scoped to this page because the guide's long Proton
+   variable must wrap. */
+.how-it-works-page .hiw-section code,
+.hiw-name {
+  white-space: nowrap;
+}
+
 .hiw-list {
   margin: 0 0 var(--space-3);
   padding-left: var(--space-6);
@@ -529,100 +424,6 @@
   color: var(--color-text-secondary);
   line-height: 1.6;
   max-width: 66ch;
-}
-
-/* The source list IS a priority order, so it gets a rail that says so faster
-   than the words "in this order" do. */
-.hiw-pipeline {
-  list-style: none;
-  margin: 0 0 var(--space-4);
-  padding: 0;
-  counter-reset: hiw-step;
-  max-width: 66ch;
-}
-
-.hiw-pipeline li {
-  position: relative;
-  counter-increment: hiw-step;
-  padding-left: var(--space-9);
-  padding-bottom: var(--space-4);
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-}
-
-.hiw-pipeline li:last-child {
-  padding-bottom: 0;
-}
-
-.hiw-pipeline li::before {
-  content: counter(hiw-step);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full);
-  background: var(--color-accent-subtle);
-  border: 1px solid var(--color-accent-muted);
-  color: var(--color-accent);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Connector between steps, stopping at the last one. */
-.hiw-pipeline li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 0.75rem;
-  top: 1.75rem;
-  bottom: 0.25rem;
-  width: 1px;
-  background: var(--color-border-subtle);
-}
-
-.hiw-pipeline strong {
-  color: var(--color-text-primary);
-}
-
-/* Three claims side by side. Breaks the prose measure on purpose: these are
-   compared against each other, not read in sequence.
-
-   The vertical padding runs one step larger than the horizontal so the cards get
-   room to breathe without any of it coming out of the text width — the middle
-   card carries the most words and sets the feel of the row. */
-.hiw-claims {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-3);
-}
-
-.hiw-claims li {
-  padding: var(--space-5) var(--space-4);
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
-}
-
-.hiw-claims h3 {
-  margin: 0 0 var(--space-2_5);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-}
-
-.hiw-claims p {
-  margin: 0;
-  max-width: none;
-  font-size: var(--font-size-sm);
-  line-height: 1.65;
-  color: var(--color-text-secondary);
 }
 
 /* Term in a fixed left gutter, definition beside it, one pair per row. A
@@ -659,42 +460,6 @@
   transform: translateY(-2px) scale(1.06);
 }
 
-.how-it-works-page .how-to-apply h2 {
-  scroll-margin-top: var(--space-6);
-}
-
-/* Single column below the rail's breakpoint: the contents list moves above the
-   body as a compact box, which is useful on a phone rather than dead weight. */
-@media (max-width: 900px) {
-  .hiw-layout {
-    grid-template-columns: 1fr;
-    gap: var(--space-6);
-  }
-
-  .hiw-toc {
-    grid-column: 1;
-    grid-row: 1;
-    align-self: auto;
-    padding: var(--space-4) var(--space-5);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-subtle);
-  }
-
-  .hiw-toc-inner {
-    position: static;
-  }
-
-  .hiw-body {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .hiw-toc-list {
-    gap: var(--space-2);
-  }
-}
-
 @media (max-width: 600px) {
   .hiw-glossary {
     grid-template-columns: 1fr;
@@ -704,6 +469,14 @@
   .hiw-glossary dd {
     margin-bottom: var(--space-3);
   }
+}
+
+/* The two pointers after the last section: a suggestion and the guide. */
+.hiw-next {
+  margin-top: var(--space-8);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  max-width: 66ch;
 }
 
 /* The closing "why this exists" note. It's the one section that is a statement
